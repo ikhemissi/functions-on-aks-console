@@ -41,7 +41,8 @@ flowchart LR
 
 | Folder | What it holds |
 |---|---|
-| `docs/` | Decisions, verification, the overview image, the demo runbook |
+| `docs/` | Requirements (PRDs), ADRs, decisions, verification, the overview image, the demo runbook |
+| `openspec/` | Specs and changes (OpenSpec) |
 | `src/` | TODO |
 | `infra/` | The infrastructure: one Terraform root, its modules and azd hooks |
 
@@ -84,7 +85,10 @@ The decisions a reader would question, each in one paragraph, with a link to [th
 
 | Document | Content |
 |---|---|
+| [Product requirements](docs/prd/README.md) | The product overview, then per milestone the plan and the capabilities |
+| [Architecture decision records](docs/adr/README.md) | The hard-to-reverse decisions, with context and alternatives |
 | [Decisions](docs/DECISIONS.md) | Each design choice and why |
+| [Specs](openspec/) | OpenSpec changes and the specs of the delivered capabilities |
 | [Verification](docs/verification.md) | What was checked, how and when |
 | [Demo runbook](docs/DEMO-RUNBOOK.md) | How to show the sample live |
 | [Security](SECURITY.md) | How to report a vulnerability, and how to use the sample safely |

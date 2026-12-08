@@ -1,0 +1,39 @@
+schema: spec-driven
+githubCopilot:
+  cloudAgent: true
+
+context: |
+  Functions on AKS console: a public sample, a Kudu-style web console for Azure Functions running as containers on
+  AKS (scaled by KEDA), with an Azure Monitor workbook for usage, errors and cost.
+  Business requirements live in docs/prd: PRD-000 is the product overview (it plays the role of the business
+  requirements document); per milestone, PRD-NNN-<slug>.md (plan) and PRD-NNN-<slug>-capabilities.md (behaviour as
+  numbered capabilities P001-C03, user stories P001-C03-US1, acceptance criteria). Hard-to-reverse decisions live in
+  docs/adr (ADR-NNNN-<slug>.md); every decision, reversible or not, has a one-line entry in docs/DECISIONS.md.
+  Specs and designs MUST stay consistent with ADRs (propose a new ADR instead of silently diverging).
+  The console runs in the cluster it manages (ADR-0001), acts as the signed-in Entra user on the AKS API server with
+  Azure RBAC for Kubernetes (ADR-0002), reads only the Kubernetes API and stores nothing (ADR-0003), and is a Python
+  3.13 FastAPI service (ADR-0004).
+  Identity only: Entra ID for people, managed and workload identities for services; no keys, passwords or connection
+  strings in code, config or IaC outputs.
+  Infrastructure is one Terraform root under infra/ deployed with azd; tenant-specific values (tags, IDs) come from
+  the azd environment, never from files. The repository is public: fictional scenario (Tailwind Traders) and data.
+
+rules:
+  proposal:
+    - Reference the PRD of the milestone and the capability identifiers (P001-C03) the change delivers
+  design:
+    - Reference the ADRs the design relies on instead of restating them; record reversible choices as D-lines for docs/DECISIONS.md
+    - Record measured results (latencies, scaling times, costs) in the design and in docs/verification.md
+  specs:
+    - Keep each requirement's text under 500 characters (strict validation); put examples in scenarios
+    - Cite the capability or acceptance criterion a requirement implements instead of restating the PRD
+  tasks:
+    - Infrastructure tasks MUST be Terraform under infra/ and deployable with azd
+    - Every task names the check that verifies it (test, measurement, query against the environment, user check)
+    - Mark each task [cloud agent] (offline, verifiable without Azure) or [Azure] (needs the environment)
+
+operations:
+  archive:
+    guidance:
+      - Refuse to archive while an acceptance task is unticked or its check has not passed
+      - After archiving, fill in the Purpose of each new spec and run openspec validate --all --strict

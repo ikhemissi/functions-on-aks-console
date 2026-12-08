@@ -13,6 +13,15 @@ This repository is a **public sample**: it shows one pattern, working, for anyon
 - **Report as you go:** end every turn that did work with four lines: *done* (finished and verified), *running* (background work, with its time limit), *next* (with an estimate) and *needs you* (a decision, a sign-in, a page that could not be read) or nothing. Give every background command and helper a time limit; when one runs over, stop it and say so.
 - **Grounded claims:** link the source of every product fact (feature, region, limit, version); mark what was not checked as an assumption.
 
+## Requirements, decisions and specs
+
+Spec-driven, milestone by milestone:
+
+- **Business need and behaviour:** [docs/prd/](docs/prd/README.md). [PRD-000](docs/prd/PRD-000-product-overview.md) is the product overview (it plays the role of the business requirements document); per milestone, a plan and a capabilities file with stable identifiers (`P001-C03`, `P001-C03-US1`). Business language only; never renumber.
+- **Hard-to-reverse decisions:** [docs/adr/](docs/adr/README.md), each with its one-line entry in [docs/DECISIONS.md](docs/DECISIONS.md); reversible choices are one-line entries only. A design that would contradict an ADR proposes a new ADR.
+- **Changes:** OpenSpec (`openspec/`, `/opsx-propose`, `/opsx-apply`, `/opsx-archive`). Proposals cite capability identifiers; tasks name their check and are tagged `[cloud agent]` (offline) or `[Azure]` (needs the environment). After archiving, fill in each new spec's Purpose and run `openspec validate --all --strict`.
+- **Cloud agent:** do only `[cloud agent]` tasks, in order: implement, run the named check, tick, commit on the PR branch; never tick `[Azure]` tasks; no `azd` or `az`; say in the PR when something cannot be verified offline.
+
 ## Rules
 
 - **This repository is public.** Never commit secrets, keys, tokens, tenant or subscription IDs, e-mail addresses or real user data; tenant-specific values (tags, IDs) go to the azd environment, never to files. Use your own Entra identity and managed identities; local settings go to `.env` (git-ignored).

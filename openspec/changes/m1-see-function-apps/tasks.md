@@ -1,0 +1,37 @@
+# Tasks
+
+## 1. Sample cluster and apps (P001-C06)
+
+- [ ] 1.1 [cloud agent] Add `infra/aks.tf` (cluster per design D1, namespaces per D2) and `infra/roles.tf` (the two custom roles of ADR-0002) with variables in `infra/main.tfvars.json`; verify `terraform fmt -check` and `terraform validate` pass in CI
+- [ ] 1.2 [cloud agent] Add the three sample Function apps under `services/sample-apps/` with Dockerfiles, manifests carrying the label `functions-console/app`, and a `ScaledObject` for `invoice-worker`; verify their unit tests pass and `docker build` (Podman locally) succeeds
+- [ ] 1.3 [Azure] Run `azd provision --preview`, read it, provision; assign the reader role on `orders` to a test user; verify with `kubectl auth can-i` as that user: pods/log and scaledobjects yes, secrets no (record in verification)
+- [ ] 1.4 [Azure] Deploy the sample apps; verify P001-C06-AC2 (each app logs its work)
+
+## 2. Sign-in and acting as the user (P001-C01)
+
+- [ ] 2.1 [Azure] Spike: exchange a signed-in user's token on behalf of the console for an AKS API server token and list pods; verify V4 in verification (stop and propose a new ADR if it fails)
+- [ ] 2.2 [cloud agent] Console skeleton `services/console/` (FastAPI, Jinja2, health endpoint, Dockerfile, Kubernetes manifests) and MSAL sign-in per D6; verify unit tests for the sign-in redirect and session handling (P001-C01-AC1) with a fake identity provider
+- [ ] 2.3 [cloud agent] Kubernetes client built per request from the user's token, and the "no access" page; verify unit tests against a fake API server returning 403 (P001-C01-AC3)
+- [ ] 2.4 [Azure] Deploy the console; verify P001-C01-AC1 to AC4 with the test user and a user without role, and the audit log entry (AC4)
+
+## 3. App list and status (P001-C02)
+
+- [ ] 3.1 [cloud agent] Discovery by label and the status rules of D7; verify unit tests for each status and for unlabelled Deployments (P001-C02-AC1 to AC4)
+- [ ] 3.2 [Azure] Verify P001-C02 in the deployed sample, including a bad image tag (AC3) and the 10-second refresh (AC5)
+
+## 4. Instances and scaling (P001-C03)
+
+- [ ] 4.1 [cloud agent] App page with instances and the `ScaledObject` (trigger, min, max, current value); verify unit tests for KEDA and fixed apps (AC1, AC2, AC4)
+- [ ] 4.2 [Azure] Queue 10 messages to `invoice-worker`; verify AC3 and record the scale-out time in the design's measurements and verification
+
+## 5. Logs (P001-C04)
+
+- [ ] 5.1 [cloud agent] WebSocket log stream merging instances, joining new ones, closing on disconnect, and previous logs (D8); verify unit tests with a fake log source (AC2, AC3, AC4)
+- [ ] 5.2 [Azure] Verify AC1 latency (under 5 s) with 3 instances and record it; verify AC4 by checking open connections after leaving the page
+
+## 6. Settings and closing (P001-C05, milestone)
+
+- [ ] 6.1 [cloud agent] Settings page: name, source, plain values, secret values masked; verify unit tests (AC1, AC2) and a test that fails on any key or connection string in the sample manifests (AC3)
+- [ ] 6.2 [Azure] Verify P001-C05 in the deployed sample; measure page load times and API calls per page, record in the design
+- [ ] 6.3 [cloud agent] Update README (how it works, quick start, daily use), D-lines in `docs/DECISIONS.md`, `docs/DEMO-RUNBOOK.md` (draft); verify links with the CI checks
+- [ ] 6.4 [Azure] Walk through the PRD-001 demo with the owner; verify every step and mark the runbook final

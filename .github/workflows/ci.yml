@@ -53,3 +53,11 @@ jobs:
         run: |
           if [ -z "$(git ls-files '*.sh')" ]; then echo "No shell scripts."; exit 0; fi
           git ls-files -z '*.sh' | xargs -0 shellcheck -x
+
+  specs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: OpenSpec strict validation
+        run: npx --yes @fission-ai/openspec@1.14.3 validate --all --strict
