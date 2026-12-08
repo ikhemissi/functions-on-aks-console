@@ -1,0 +1,35 @@
+{
+  "composition": "sample",
+  "source": {
+    "commit": "365d0e030925cc8c688406ab5afac20de258e0ef",
+    "describe": "v0.3.0-116-g365d0e0",
+    "dirty": true
+  },
+  "generated_at": "2026-12-08T19:22:58+00:00",
+  "blocks": [
+    "azure-root",
+    "monitoring",
+    "key-vault"
+  ],
+  "modules": [
+    "monitoring",
+    "key-vault"
+  ],
+  "answers": {
+    "project_name": "functions-on-aks-console",
+    "title": "Functions on AKS console: Kudu-style tools for Azure Functions hosted on Kubernetes",
+    "promise": "See, manage and debug Azure Functions running on AKS the way Kudu does on App Service (apps, logs, config, restarts, a debug console) with an Azure Monitor workbook for usage, errors and cost; deployed with azd and Terraform.",
+    "demo_runbook": true,
+    "azure_stack": false,
+    "litellm_gateway": false,
+    "apim_gateway": false,
+    "azure_base": false,
+    "azure_core": true,
+    "notes_mcp": false,
+    "chat_ui": false,
+    "foundry_agents": false,
+    "environment": "funcaks-console",
+    "location": "francecentral",
+    "author": "Iheb Khemissi"
+  }
+}
