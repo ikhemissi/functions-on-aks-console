@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nightly-report
+  namespace: reports
+  labels:
+    app: nightly-report
+    # The console lists the Deployments with this label as Function apps (ADR-0003).
+    functions-console/app: nightly-report
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nightly-report
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: nightly-report
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: nightly-report
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: nightly-report
+          image: "{{ .Env.SERVICE_NIGHTLY_REPORT_IMAGE_NAME }}"
+          ports:
+            - name: http
+              containerPort: 80
+          env:
+            # Several apps share one host storage account: each needs its own host id.
+            - name: AzureFunctionsWebHost__hostid
+              value: nightly-report
+            # Identity-based host storage through Workload Identity: no key or connection string.
+            - name: AzureWebJobsStorage__accountName
+              value: "{{ .Env.SAMPLE_STORAGE_ACCOUNT }}"
+            - name: AzureWebJobsStorage__credential
+              value: workloadidentity
+            - name: AzureWebJobsStorage__clientId
+              value: "{{ .Env.NIGHTLY_REPORT_CLIENT_ID }}"
+            - name: FUNCTIONS_WORKER_RUNTIME
+              value: python
+            - name: SAMPLE_STORAGE_ACCOUNT
+              value: "{{ .Env.SAMPLE_STORAGE_ACCOUNT }}"
+            # Every 5 minutes for the demo; a real nightly report would use "0 0 2 * * *".
+            - name: REPORT_SCHEDULE
+              value: "0 */5 * * * *"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          startupProbe:
+            httpGet:
+              path: /admin/host/ping
+              port: http
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /admin/host/ping
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /admin/host/ping
+              port: http
+            periodSeconds: 10

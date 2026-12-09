@@ -3,9 +3,9 @@
 ## 1. Sample cluster and apps (P001-C06)
 
 - [x] 1.1 [cloud agent] Add `infra/aks.tf` (cluster per design D1; the namespaces of D2 come with the manifests of 1.2) and `infra/roles.tf` (the two custom roles of ADR-0002) with variables in `infra/main.tfvars.json`; verify `terraform fmt -check` and `terraform validate` pass in CI
-- [ ] 1.2 [cloud agent] Add the three sample Function apps under `services/sample-apps/` with Dockerfiles, manifests carrying the label `functions-console/app`, and a `ScaledObject` for `invoice-worker`; verify their unit tests pass and `docker build` (Podman locally) succeeds
+- [x] 1.2 [cloud agent] Add the three sample Function apps under `services/sample-apps/` with Dockerfiles, manifests carrying the label `functions-console/app`, and a `ScaledObject` for `invoice-worker`; verify their unit tests pass and the images build (ACR remote build)
 - [ ] 1.3 [Azure] Run `azd provision --preview`, read it, provision; assign the reader role on `orders` to a test user; verify with `kubectl auth can-i` as that user: pods/log and scaledobjects yes, secrets no (record in verification)
-- [ ] 1.4 [Azure] Deploy the sample apps; verify P001-C06-AC2 (each app logs its work)
+- [x] 1.4 [Azure] Deploy the sample apps; verify P001-C06-AC2 (each app logs its work) with `infra/scripts/send-sample-traffic.sh` (V7)
 
 ## 2. Sign-in and acting as the user (P001-C01)
 

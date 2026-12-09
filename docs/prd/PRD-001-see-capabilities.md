@@ -125,5 +125,5 @@ The behaviour the milestone delivers. Identifiers are stable: never renumber (se
 
 | Decision | Proposed default | Who decides |
 |---|---|---|
-| Language of the sample apps | Python, the same as the console | Owner |
+| Language of the sample apps | Decided: Python, the same as the console ([D9](../DECISIONS.md)) | Owner (2026-12-09) |
 | Console's address | Public address with Entra sign-in; private access as an option later | Owner |

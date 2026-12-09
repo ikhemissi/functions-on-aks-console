@@ -1,0 +1,31 @@
+# KEDA scales invoice-worker on the length of the invoices queue, down to zero (P001-C03). It reads the queue with the
+# app's own identity, trusted by the KEDA operator's service account (infra/sample-apps.tf).
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: invoice-worker
+  namespace: invoices
+spec:
+  podIdentity:
+    provider: azure-workload
+    identityId: "{{ .Env.INVOICE_WORKER_CLIENT_ID }}"
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: invoice-worker
+  namespace: invoices
+spec:
+  scaleTargetRef:
+    name: invoice-worker
+  minReplicaCount: 0
+  maxReplicaCount: 10
+  cooldownPeriod: 120
+  triggers:
+    - type: azure-queue
+      metadata:
+        accountName: "{{ .Env.SAMPLE_STORAGE_ACCOUNT }}"
+        queueName: invoices
+        queueLength: "5"
+      authenticationRef:
+        name: invoice-worker

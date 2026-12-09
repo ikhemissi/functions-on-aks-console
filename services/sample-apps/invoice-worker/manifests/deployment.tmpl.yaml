@@ -1,0 +1,75 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: invoice-worker
+  namespace: invoices
+  labels:
+    app: invoice-worker
+    # The console lists the Deployments with this label as Function apps (ADR-0003).
+    functions-console/app: invoice-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: invoice-worker
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: invoice-worker
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: invoice-worker
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: invoice-worker
+          image: "{{ .Env.SERVICE_INVOICE_WORKER_IMAGE_NAME }}"
+          ports:
+            - name: http
+              containerPort: 80
+          env:
+            # Several apps share one host storage account: each needs its own host id.
+            - name: AzureFunctionsWebHost__hostid
+              value: invoice-worker
+            # Identity-based host storage through Workload Identity: no key or connection string.
+            - name: AzureWebJobsStorage__accountName
+              value: "{{ .Env.SAMPLE_STORAGE_ACCOUNT }}"
+            - name: AzureWebJobsStorage__credential
+              value: workloadidentity
+            - name: AzureWebJobsStorage__clientId
+              value: "{{ .Env.INVOICE_WORKER_CLIENT_ID }}"
+            - name: FUNCTIONS_WORKER_RUNTIME
+              value: python
+            - name: InvoicesQueue__queueServiceUri
+              value: "https://{{ .Env.SAMPLE_STORAGE_ACCOUNT }}.queue.core.windows.net"
+            - name: InvoicesQueue__credential
+              value: workloadidentity
+            - name: InvoicesQueue__clientId
+              value: "{{ .Env.INVOICE_WORKER_CLIENT_ID }}"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          startupProbe:
+            httpGet:
+              path: /admin/host/ping
+              port: http
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /admin/host/ping
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /admin/host/ping
+              port: http
+            periodSeconds: 10

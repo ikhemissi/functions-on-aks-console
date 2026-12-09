@@ -39,3 +39,43 @@ hooks:
       run: bash ./infra/hooks/run.sh postdown
       interactive: false
       continueOnError: false
+
+# The sample's Function apps (P001-C06): each image is built in the registry (ACR Tasks, no local Docker) and deployed
+# to its own namespace with the manifests next to its code.
+services:
+  orders-api:
+    host: aks
+    language: python
+    project: ./services/sample-apps/orders-api
+    docker:
+      path: ./Dockerfile
+      remoteBuild: true
+    k8s:
+      deploymentPath: manifests
+      namespace: orders
+      deployment:
+        name: orders-api
+  invoice-worker:
+    host: aks
+    language: python
+    project: ./services/sample-apps/invoice-worker
+    docker:
+      path: ./Dockerfile
+      remoteBuild: true
+    k8s:
+      deploymentPath: manifests
+      namespace: invoices
+      deployment:
+        name: invoice-worker
+  nightly-report:
+    host: aks
+    language: python
+    project: ./services/sample-apps/nightly-report
+    docker:
+      path: ./Dockerfile
+      remoteBuild: true
+    k8s:
+      deploymentPath: manifests
+      namespace: reports
+      deployment:
+        name: nightly-report
