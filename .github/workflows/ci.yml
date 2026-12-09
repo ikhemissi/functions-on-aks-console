@@ -24,6 +24,8 @@ jobs:
           for app in services/sample-apps/*/; do
             (cd "$app" && python3 -m unittest discover -s tests -t . -v)
           done
+      - name: Console tests
+        run: uv run --project services/console --frozen pytest services/console -q
 
   infra:
     runs-on: ubuntu-latest

@@ -1,0 +1,51 @@
+# One replica: sessions live in the console's memory (design D6 of m1-see-function-apps).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: console
+  namespace: functions-console
+  labels:
+    app: console
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: console
+  template:
+    metadata:
+      labels:
+        app: console
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: console
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: console
+          image: "{{ .Env.SERVICE_CONSOLE_IMAGE_NAME }}"
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: CONSOLE_PUBLIC_URL
+              value: "{{ .Env.CONSOLE_PUBLIC_URL }}"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 20
