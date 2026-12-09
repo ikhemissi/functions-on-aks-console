@@ -9,7 +9,8 @@ from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from console import auth
-from console.cluster import NoAccessError, list_function_apps
+from console.apps import list_function_apps
+from console.cluster import NoAccessError
 from console.identity import IdentityProvider, MsalIdentityProvider, SignInError
 from console.sessions import SessionStore
 from console.settings import Settings, load_settings

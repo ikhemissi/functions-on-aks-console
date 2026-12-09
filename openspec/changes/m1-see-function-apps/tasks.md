@@ -16,7 +16,7 @@
 
 ## 3. App list and status (P001-C02)
 
-- [ ] 3.1 [cloud agent] Discovery by label and the status rules of D7; verify unit tests for each status and for unlabelled Deployments (P001-C02-AC1 to AC4)
+- [x] 3.1 [cloud agent] Discovery by label and the status rules of D7; verify unit tests for each status and for unlabelled Deployments (P001-C02-AC1 to AC4)
 - [ ] 3.2 [Azure] Verify P001-C02 in the deployed sample, including a bad image tag (AC3) and the 10-second refresh (AC5)
 
 ## 4. Instances and scaling (P001-C03)
