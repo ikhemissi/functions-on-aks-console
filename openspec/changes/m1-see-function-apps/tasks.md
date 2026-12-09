@@ -21,7 +21,7 @@
 
 ## 4. Instances and scaling (P001-C03)
 
-- [ ] 4.1 [cloud agent] App page with instances and the `ScaledObject` (trigger, min, max, current value); verify unit tests for KEDA and fixed apps (AC1, AC2, AC4)
+- [x] 4.1 [cloud agent] App page with instances and the `ScaledObject` (trigger, min, max, current value); verify unit tests for KEDA and fixed apps (AC1, AC2, AC4)
 - [ ] 4.2 [Azure] Queue 10 messages to `invoice-worker`; verify AC3 and record the scale-out time in the design's measurements and verification
 
 ## 5. Logs (P001-C04)
