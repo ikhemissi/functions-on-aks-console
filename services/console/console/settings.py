@@ -2,8 +2,10 @@
 
 import os
 from dataclasses import dataclass
+from pathlib import Path
 
 AKS_API_SCOPE = "6dae42f8-4368-4678-94ff-3960e28e3630/.default"  # Azure Kubernetes Service AAD Server
+IN_CLUSTER_CA_FILE = Path("/var/run/secrets/kubernetes.io/serviceaccount/ca.crt")
 
 
 @dataclass(frozen=True)
@@ -14,6 +16,8 @@ class Settings:
     federated_token_file: str
     public_url: str
     api_server_url: str
+    api_server_ca_file: str
+    app_namespaces: tuple[str, ...]
     session_hours: int
 
     @property
@@ -43,5 +47,12 @@ def load_settings() -> Settings:
         federated_token_file=os.environ.get("AZURE_FEDERATED_TOKEN_FILE", ""),
         public_url=os.environ["CONSOLE_PUBLIC_URL"],
         api_server_url=os.environ.get("KUBERNETES_API_SERVER_URL", "https://kubernetes.default.svc"),
+        api_server_ca_file=str(IN_CLUSTER_CA_FILE) if IN_CLUSTER_CA_FILE.exists() else "",
+        app_namespaces=parse_namespaces(os.environ.get("CONSOLE_APP_NAMESPACES", "")),
         session_hours=int(os.environ.get("CONSOLE_SESSION_HOURS", "8")),
     )
+
+
+def parse_namespaces(value: str) -> tuple[str, ...]:
+    """Comma-separated namespaces the console tries when the user cannot list the whole cluster."""
+    return tuple(name.strip() for name in value.split(",") if name.strip())

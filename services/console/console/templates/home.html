@@ -1,5 +1,17 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Function apps</h1>
-<p class="muted">Signed in as {{ user.username }}. Everything you see here, you see with your own rights on the cluster.</p>
+<p class="muted">Signed in as {{ user.username }}. You see what your own roles on the cluster allow.</p>
+{% if apps %}
+<table>
+  <thead><tr><th>Name</th><th>Namespace</th></tr></thead>
+  <tbody>
+  {% for app in apps %}
+    <tr><td>{{ app.name }}</td><td>{{ app.namespace }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No Function app in the namespaces you can read.</p>
+{% endif %}
 {% endblock %}

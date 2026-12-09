@@ -29,6 +29,9 @@ spec:
           env:
             - name: CONSOLE_PUBLIC_URL
               value: "{{ .Env.CONSOLE_PUBLIC_URL }}"
+            # Tried one by one when a user cannot list the whole cluster (namespace-scoped roles).
+            - name: CONSOLE_APP_NAMESPACES
+              value: orders,invoices,reports
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

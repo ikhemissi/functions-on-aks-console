@@ -9,7 +9,8 @@ from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from console import auth
-from console.identity import IdentityProvider, MsalIdentityProvider
+from console.cluster import NoAccessError, list_function_apps
+from console.identity import IdentityProvider, MsalIdentityProvider, SignInError
 from console.sessions import SessionStore
 from console.settings import Settings, load_settings
 
@@ -32,9 +33,18 @@ def create_app(settings: Settings, identity: IdentityProvider) -> FastAPI:
     def health() -> str:
         return "ok"
 
+    @app.exception_handler(SignInError)
+    def sign_in_again(request: Request, error: SignInError) -> RedirectResponse:
+        return RedirectResponse(f"/signin?return_to={quote(request.url.path)}", status_code=302)
+
     @app.get("/", response_class=HTMLResponse)
     def home(request: Request, user: auth.CurrentUser) -> HTMLResponse:
-        return app.state.templates.TemplateResponse(request, "home.html", {"user": user})
+        aks_token = identity.aks_token(user.account_id)
+        try:
+            function_apps = list_function_apps(settings, aks_token)
+        except NoAccessError:
+            return app.state.templates.TemplateResponse(request, "no_access.html", {"user": user})
+        return app.state.templates.TemplateResponse(request, "home.html", {"user": user, "apps": function_apps})
 
     return app
 
