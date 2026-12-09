@@ -1,11 +1,13 @@
 """What the console shows of Function apps, read with the signed-in user's token: the app list with plain-word statuses
-(P001-C02) and an app's page with its instances and scaling (P001-C03). The reads are in console.cluster, the rules in
-console.app_status and console.scaling."""
+(P001-C02) and an app's page with its instances, scaling (P001-C03) and settings (P001-C05). The reads are in
+console.cluster, the rules in console.app_status, console.scaling and console.app_settings."""
 
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from functools import cache, partial
 
 from console import cluster
+from console.app_settings import Setting, settings_of
 from console.app_status import FunctionAppSummary, list_order, summarise
 from console.scaling import Instance, KedaScaling, instances_of, keda_scaling, scaled_object_for
 from console.settings import Settings
@@ -16,6 +18,7 @@ class FunctionAppDetails:
     summary: FunctionAppSummary
     instances: list[Instance]
     scaling: KedaScaling | None
+    settings: list[Setting]
 
 
 def list_function_apps(settings: Settings, aks_token: str) -> list[FunctionAppSummary]:
@@ -44,8 +47,13 @@ def read_function_app(settings: Settings, aks_token: str, namespace: str, name: 
         deployment = cluster.read_labelled_deployment(api_client, namespace, name)
         pods = cluster.list_instances(api_client, deployment)
         scaled_object = scaled_object_for(cluster.list_scaled_objects(api_client, namespace), name)
+        # Each config map is read once, however many settings come from it.
+        read_config_map = cache(partial(cluster.read_config_map_data, api_client, namespace))
+        # The Functions host is the app's first container; a sidecar's settings are not the app's.
+        app_settings = settings_of(deployment.spec.template.spec.containers[0], read_config_map)
     return FunctionAppDetails(
         summary=summarise(deployment, pods, scaled_object is not None, now),
         instances=instances_of(pods, now),
         scaling=keda_scaling(scaled_object) if scaled_object else None,
+        settings=app_settings,
     )

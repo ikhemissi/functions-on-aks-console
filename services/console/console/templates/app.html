@@ -42,4 +42,22 @@
 {% else %}
 <p>No instance is running.</p>
 {% endif %}
+
+<h2>Settings</h2>
+{% if app.settings %}
+<table>
+  <thead><tr><th>Name</th><th>Source</th><th>Value</th></tr></thead>
+  <tbody>
+  {% for setting in app.settings %}
+    <tr>
+      <td>{{ setting.name }}</td>
+      <td>{{ setting.source }}</td>
+      <td>{{ setting.value }}{% if setting.note %} <span class="muted">({{ setting.note }})</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No settings.</p>
+{% endif %}
 {% endblock %}
