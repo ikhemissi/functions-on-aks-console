@@ -26,6 +26,6 @@ jobs:
           terraform_version: "1.15.8"
           terraform_wrapper: false
       - name: Python dependencies
-        run: uv sync
+        run: uv sync && uv sync --project services/console --frozen
       - name: OpenSpec CLI
         run: npm install -g @fission-ai/openspec@1.14.3 && openspec --version
