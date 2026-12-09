@@ -13,7 +13,7 @@ An ADR records a decision that is **hard to reverse**: changing it later means r
 
 | ADR | Decision | Status |
 |---|---|---|
-| [ADR-0001](ADR-0001-web-console-in-the-cluster.md) | The console is a web app running in the cluster it manages | proposed |
-| [ADR-0002](ADR-0002-act-as-the-signed-in-user.md) | The console acts on the cluster as the signed-in user | proposed |
-| [ADR-0003](ADR-0003-kubernetes-api-is-the-source-of-truth.md) | The Kubernetes API is the console's only source of truth; no database | proposed |
-| [ADR-0004](ADR-0004-python-fastapi-backend.md) | The console's backend is Python with FastAPI | proposed |
+| [ADR-0001](ADR-0001-web-console-in-the-cluster.md) | The console is a web app running in the cluster it manages | accepted |
+| [ADR-0002](ADR-0002-act-as-the-signed-in-user.md) | The console acts on the cluster as the signed-in user | accepted |
+| [ADR-0003](ADR-0003-kubernetes-api-is-the-source-of-truth.md) | The Kubernetes API is the console's only source of truth; no database | accepted |
+| [ADR-0004](ADR-0004-python-fastapi-backend.md) | The console's backend is Python with FastAPI | accepted |

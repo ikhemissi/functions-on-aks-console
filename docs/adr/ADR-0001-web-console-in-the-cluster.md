@@ -1,6 +1,6 @@
 # ADR-0001 — The console is a web app running in the cluster it manages
 
-**Status:** proposed · **Date:** 2026-12-08
+**Status:** accepted · **Date:** 2026-12-08 (accepted 2026-12-09)
 
 ## Context
 

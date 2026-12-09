@@ -54,5 +54,7 @@ Everything here must be maintainable by human developers, whoever (or whatever) 
 If `.fast-start/pitfalls.md` exists (local only, git-ignored: never commit, copy or quote it), read it before changing
 infrastructure or services: it lists pitfalls known for this kind of project.
 
-- None recorded yet.
+- An Azure custom role rejects `managedClusters/keda.sh/scaledobjects/read` (`InvalidDataActionOrNotDataAction`): use `managedClusters/customresources/read` (narrow with an ABAC condition on the assignment, preview).
+- AKS refuses a VM size that the quota list shows (`The VM size of … is not allowed in your subscription`): pick one from the allowed list in the error and set `AKS_NODE_VM_SIZE`.
+- `kubectl cp` fails in images without `tar`: pass a script as `python3 -c "$(cat file)"` and data through stdin.
 Add a pitfall here every time something bites you, in one line: the symptom, then what to do.

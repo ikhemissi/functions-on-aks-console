@@ -1,6 +1,6 @@
 # ADR-0003 — The Kubernetes API is the console's only source of truth; no database
 
-**Status:** proposed · **Date:** 2026-12-08
+**Status:** accepted · **Date:** 2026-12-08 (accepted 2026-12-09)
 
 ## Context
 

@@ -1,6 +1,6 @@
 # ADR-0004 — The console's backend is Python with FastAPI
 
-**Status:** proposed · **Date:** 2026-12-08
+**Status:** accepted · **Date:** 2026-12-08 (accepted 2026-12-09)
 
 ## Context
 

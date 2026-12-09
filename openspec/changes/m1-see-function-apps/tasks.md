@@ -2,14 +2,14 @@
 
 ## 1. Sample cluster and apps (P001-C06)
 
-- [ ] 1.1 [cloud agent] Add `infra/aks.tf` (cluster per design D1, namespaces per D2) and `infra/roles.tf` (the two custom roles of ADR-0002) with variables in `infra/main.tfvars.json`; verify `terraform fmt -check` and `terraform validate` pass in CI
+- [x] 1.1 [cloud agent] Add `infra/aks.tf` (cluster per design D1; the namespaces of D2 come with the manifests of 1.2) and `infra/roles.tf` (the two custom roles of ADR-0002) with variables in `infra/main.tfvars.json`; verify `terraform fmt -check` and `terraform validate` pass in CI
 - [ ] 1.2 [cloud agent] Add the three sample Function apps under `services/sample-apps/` with Dockerfiles, manifests carrying the label `functions-console/app`, and a `ScaledObject` for `invoice-worker`; verify their unit tests pass and `docker build` (Podman locally) succeeds
 - [ ] 1.3 [Azure] Run `azd provision --preview`, read it, provision; assign the reader role on `orders` to a test user; verify with `kubectl auth can-i` as that user: pods/log and scaledobjects yes, secrets no (record in verification)
 - [ ] 1.4 [Azure] Deploy the sample apps; verify P001-C06-AC2 (each app logs its work)
 
 ## 2. Sign-in and acting as the user (P001-C01)
 
-- [ ] 2.1 [Azure] Spike: exchange a signed-in user's token on behalf of the console for an AKS API server token and list pods; verify V4 in verification (stop and propose a new ADR if it fails)
+- [x] 2.1 [Azure] Spike: exchange a signed-in user's token on behalf of the console for an AKS API server token and list pods; verify V4 in verification with `infra/scripts/check-on-behalf-of.sh` (stop and propose a new ADR if it fails)
 - [ ] 2.2 [cloud agent] Console skeleton `services/console/` (FastAPI, Jinja2, health endpoint, Dockerfile, Kubernetes manifests) and MSAL sign-in per D6; verify unit tests for the sign-in redirect and session handling (P001-C01-AC1) with a fake identity provider
 - [ ] 2.3 [cloud agent] Kubernetes client built per request from the user's token, and the "no access" page; verify unit tests against a fake API server returning 403 (P001-C01-AC3)
 - [ ] 2.4 [Azure] Deploy the console; verify P001-C01-AC1 to AC4 with the test user and a user without role, and the audit log entry (AC4)

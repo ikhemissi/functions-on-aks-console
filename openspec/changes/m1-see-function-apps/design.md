@@ -22,7 +22,7 @@ Reversible choices, each to become a D-line in `docs/DECISIONS.md` once confirme
 
 | # | Decision | Alternatives | Why |
 |---|---|---|---|
-| D1 | AKS Standard tier Free, one system node pool of 2 small nodes, managed KEDA add-on, Workload Identity, Azure RBAC for Kubernetes, local accounts disabled | AKS Automatic | Smallest cluster that shows the pattern; Automatic's fit is to check (it includes KEDA by default) |
+| D1 | AKS Free tier, one system node pool of 2 × Standard_D2as_v7, managed KEDA add-on, Workload Identity, Azure RBAC for Kubernetes, local accounts disabled | AKS Automatic | Smallest cluster that shows the pattern; Automatic's fit is to check (it includes KEDA by default) |
 | D2 | One namespace per sample app (`orders`, `invoices`, `reports`), the console in `functions-console` | One shared namespace | Shows per-namespace roles (P001-C01-AC2) and per-app cost later (PRD-004) |
 | D3 | Sample apps in Python, isolated containers from the Functions base image, `invoice-worker` on a Storage queue with identity-based connection | .NET isolated | One language in the repository (PRD-001 open decision) |
 | D4 | Console address: public ingress (application routing add-on) with a managed TLS certificate, sign-in enforced by the app | Private ingress | Reachable by any reader of the sample (PRD-001 open decision) |
@@ -33,11 +33,16 @@ Reversible choices, each to become a D-line in `docs/DECISIONS.md` once confirme
 
 ## Risks / Trade-offs
 
-- **On-behalf-of to the AKS API server** [Inference] may need a specific app registration setup or not be supported for this audience: verified in task 2.1 before any page is built; fallback is a new ADR, not a silent change.
-- **Custom role data actions** for pod logs and KEDA objects [Unknown]: verified in task 1.3 with a test user.
+- **On-behalf-of to the AKS API server:** verified in task 2.1 (V4), with the federated credential of the console's service account and admin consent for the AKS API's `user.read` scope.
+- **Custom role data actions:** KEDA objects are reachable only through `customresources/*` (V5); whether `pods/read` covers pod logs is verified in task 1.3 with a test user.
 - **Public console address:** sign-in is enforced by the app; a failure there exposes nothing, since every call to the cluster carries the user's token (no console rights).
 - **API server load:** each page reads the API; measured in task 6.2 (expected negligible at three apps).
 
 ## Measurements
+
+| What | Result | Date |
+|---|---|---|
+| `azd provision` of the cluster, roles and console identity | 9 min 39 s | 2026-12-09 |
+| On-behalf-of exchange and first API call, from a pod | succeeds; user seen by the API server; console's own token denied (HTTP 403) | 2026-12-09 |
 
 To be filled during apply: KEDA scale-out time from zero (P001-C03-AC3), log latency (P001-C04-AC1), page load times.

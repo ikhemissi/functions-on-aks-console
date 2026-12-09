@@ -25,7 +25,7 @@ The behaviour the milestone delivers. Identifiers are stable: never renumber (se
 
 | Decision | Proposed default | Who decides |
 |---|---|---|
-| Roles the sample creates | Two custom roles: *Functions console reader* (M1) and *Functions console operator* (M2–M3), see [ADR-0002](../adr/ADR-0002-act-as-the-signed-in-user.md) | Owner |
+| Roles the sample creates | Decided: two custom roles, *Functions console reader* (M1) and *Functions console operator* (M2–M3), see [ADR-0002](../adr/ADR-0002-act-as-the-signed-in-user.md) | Owner (2026-12-09) |
 
 ## P001-C02 — List of Function apps and their status
 
