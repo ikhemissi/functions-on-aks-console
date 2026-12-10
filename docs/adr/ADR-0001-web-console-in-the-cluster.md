@@ -1,6 +1,6 @@
 # ADR-0001 — The console is a web app running in the cluster it manages
 
-**Status:** accepted · **Date:** 2026-12-08 (accepted 2026-12-09)
+**Status:** accepted, access amended by [ADR-0005](ADR-0005-private-only.md) · **Date:** 2026-12-08 (accepted 2026-12-09)
 
 ## Context
 

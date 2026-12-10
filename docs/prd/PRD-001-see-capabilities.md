@@ -126,4 +126,4 @@ The behaviour the milestone delivers. Identifiers are stable: never renumber (se
 | Decision | Proposed default | Who decides |
 |---|---|---|
 | Language of the sample apps | Decided: Python, the same as the console ([D9](../DECISIONS.md)) | Owner (2026-12-09) |
-| Console's address | Public address with Entra sign-in; private access as an option later | Owner |
+| Console's address | Decided: private only; the sample reaches it through a Bastion tunnel at `http://localhost:<port>` ([ADR-0005](../adr/ADR-0005-private-only.md)) | Owner (2026-12-09) |

@@ -31,6 +31,7 @@ Teams that run Azure Functions on App Service use Kudu (the advanced tools site)
 
 - **Public sample:** fictional scenario and data, no tenant identifiers, neutral wording ([AGENTS.md](../../AGENTS.md)).
 - **Identity only:** Microsoft Entra ID for people, managed and workload identities for services; no keys, passwords or connection strings.
+- **Private only:** nothing has a public endpoint; the cluster, its apps and the console are reached from inside the company's network ([ADR-0005](../adr/ADR-0005-private-only.md)).
 - **Deployed with azd and Terraform**, one Terraform root; default region `francecentral`.
 - **Small and readable:** a reader understands the console's code in an afternoon.
 
