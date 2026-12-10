@@ -1,6 +1,6 @@
 # PRD-001 — See: the Function apps of a cluster, their state and logs
 
-**Status:** draft · **Capabilities:** [PRD-001-see-capabilities.md](PRD-001-see-capabilities.md)
+**Status:** in progress · **Capabilities:** [PRD-001-see-capabilities.md](PRD-001-see-capabilities.md)
 
 ## Goal
 

@@ -12,47 +12,58 @@
 
 </div>
 
-> **Status:** in progress. The design is in [the decisions](docs/DECISIONS.md); what is checked, how and when, in [the verification table](docs/verification.md).
+> **Status:** in progress: milestone 1 (See) is being built; the console is not yet deployed to the private cluster. What works today, and how it was checked, is in [the verification table](docs/verification.md); the plan is in [the product requirements](docs/prd/README.md).
 
-![TODO: what the overview shows, in one or two sentences, for screen readers](docs/overview.svg)
+<!-- The overview image (docs/overview.svg) is drawn once the console runs in the private cluster. -->
 
 ## Why this sample
 
-TODO: the problem in three or four sentences, before the solution.
+Teams running Azure Functions on App Service use Kudu to see their apps, stream logs, read settings, restart and open a debug console. When the same Function apps run as containers on Azure Kubernetes Service (AKS), scaled by KEDA, each of those tasks needs `kubectl`, knowledge of Kubernetes objects and cluster credentials. This sample shows a small web console that gives developers those views for Functions on AKS, inside a private network, using only the rights each person already has on the cluster.
 
 ## What it shows
 
-- TODO: one bullet per pattern the sample shows.
+- **A console that acts as the signed-in user:** it exchanges the user's Entra token for one the AKS API server accepts (on-behalf-of, no client secret), so the cluster authorises and audits every call as that person, and the console's own identity has no rights ([V4](docs/verification.md)).
+- **Function apps in plain words:** the console lists the Deployments labelled `functions-console/app`, with a status a developer understands (Running, Idle, Starting, Failing with its reason), their instances, their KEDA scaling and their settings, secret values masked and never read (offline tests, [V1](docs/verification.md)).
+- **Functions on AKS without keys:** three sample apps reach their storage with Workload Identity, and KEDA scales the queue worker from zero ([V7](docs/verification.md)).
+- **Private only:** a private cluster, private endpoints with public access off, and operators who work from a jumpbox reached through Azure Bastion, opened on demand ([V8](docs/verification.md), [ADR-0005](docs/adr/ADR-0005-private-only.md)).
 
-TODO: one line on the scenario (fictional company, fictional data).
+The scenario is fictional: Tailwind Traders runs `orders-api` (HTTP), `invoice-worker` (Storage queue, scaled by KEDA to zero) and `nightly-report` (timer) on one cluster.
 
 ## How it works
 
-TODO: what runs where, and with which identities; one arrow per call, from the caller to what it calls.
+The console runs in the cluster it manages. Each arrow goes from the caller to what it calls, with the identity it uses.
 
 ```mermaid
 flowchart LR
-    user(["User"]) --> client["TODO: client"]
-    client -->|"TODO: identity"| service["TODO: what the sample shows"]
-    service --> dependency["TODO: what it calls"]
+    user(["Developer's browser"]) -->|"Bastion tunnel, Entra sign-in"| console["Console (FastAPI, AKS pod)"]
+    console -->|"federated token of its service account, on-behalf-of the user"| entra["Microsoft Entra ID"]
+    console -->|"the user's AKS token"| api["AKS API server (private)"]
+    api --> apps["orders-api · invoice-worker · nightly-report"]
+    keda["KEDA (AKS add-on)"] -->|"invoice-worker's workload identity"| queue["Storage queue (private endpoint)"]
+    apps -->|"workload identities"| storage["Storage account (private endpoint)"]
 ```
+
+- **People** sign in to the console with Entra ID; the console keeps their tokens in its memory and sends the browser only a random session id.
+- **The console** proves it is its app registration with the federated token of its Kubernetes service account, exchanges the user's token on their behalf, and calls the API server with the result ([ADR-0002](docs/adr/ADR-0002-act-as-the-signed-in-user.md)). Two custom roles, *Functions console reader* and *Functions console operator*, give people what the console needs, per namespace.
+- **The sample apps** use one workload identity each for their host storage and the `invoices` queue; KEDA reads the queue with `invoice-worker`'s identity.
 
 ## What runs where
 
 | Folder | What it holds |
 |---|---|
-| `docs/` | Requirements (PRDs), ADRs, decisions, verification, the overview image, the demo runbook |
+| `services/console/` | The console: FastAPI, Jinja2 pages, MSAL sign-in, a Kubernetes client per request; its tests run against a fake API server |
+| `services/sample-apps/` | The three Python Function apps, their Dockerfiles and Kubernetes manifests |
+| `functions/bastion-reaper/` | The .NET function that ends Bastion sessions past their time |
+| `infra/` | One Terraform root: network, private cluster, private endpoints, roles, the console's identity, the jumpbox; azd hooks and scripts |
+| `docs/` | Requirements (PRDs), ADRs, decisions, verification, the demo runbook |
 | `openspec/` | Specs and changes (OpenSpec) |
-| `src/` | TODO |
-| `infra/` | The infrastructure: one Terraform root, its modules and azd hooks |
 
 ## Quick start
 
 Prerequisites:
 
-- TODO: roles, licences, tools with their versions.
-
-The infrastructure is one Terraform root (`infra/`), one file per part, built from the modules in `infra/modules/`. azd runs the steps of `infra/hooks/<event>/` around it (state backend before, configuration after, a clean teardown).
+- An Azure subscription where you can create role assignments, and an Entra tenant where you can register an application and grant admin consent (the console's permission to call the AKS API on users' behalf).
+- On your machine: Azure CLI, azd, Terraform 1.15 or later, and Docker: azd checks for it before it plans, as the services build their images locally (on the jumpbox). With Podman only, see the pitfall in [AGENTS.md](AGENTS.md).
 
 ```bash
 az login && azd auth login
@@ -60,26 +71,46 @@ azd env new funcaks-console --location francecentral
 azd env set RESOURCE_TAGS "key=value,key=value"   # tags your tenant's policies require, if any
 azd hooks run preprovision                        # remote state backend: once before the first preview
 azd provision --preview                           # read the plan
-azd up                                            # provision, then deploy the services
+azd provision                                     # about 14 minutes: network, private cluster, private endpoints, jumpbox
 ```
 
-Later changes: `azd provision --preview`, read the plan, then `azd provision`.
+Everything that talks to the private cluster or the private registry runs on the jumpbox:
 
-Tear it down with `azd down --purge` (see [Clean up](#clean-up)).
+```bash
+infra/scripts/bastion-up.sh 4                     # Bastion and the jumpbox's outbound access for 4 hours (about 11 minutes)
+az vm run-command invoke -g <resource group> -n <jumpbox> --command-id RunShellScript \
+  --scripts @infra/scripts/jumpbox-install-build-tools.sh    # Docker, .NET 10, uv: once
+infra/scripts/bastion-tunnel.sh                   # in a second terminal: SSH through Bastion, with your Entra identity
+ssh -F .azure/<environment>/ssh/config jumpbox
+# on the jumpbox: clone the repository, copy .azure/<environment>/, `az login`, then
+azd deploy --all                                  # builds the images there and deploys the apps and the reaper
+```
+
+`infra/scripts/send-sample-traffic.sh 10` (on the jumpbox) sends ten orders through the sample apps. Deploying the console and opening it through the tunnel is being added (task 7.4 of [the milestone 1 change](openspec/changes/m1-see-function-apps/tasks.md)).
+
+End the session with `infra/scripts/bastion-down.sh`, or let the reaper do it when its time is up.
 
 ## Daily use
 
-TODO: what to do once it runs: open it, share it, observe it.
+Being written with the console's deployment: open a Bastion session, open the tunnel, sign in at `http://localhost:<port>`, and see the apps your roles allow. The [demo runbook](docs/DEMO-RUNBOOK.md) has the steps checked so far.
 
 ## Design notes
 
-The decisions a reader would question, each in one paragraph, with a link to [the decisions](docs/DECISIONS.md).
+- **The console has no rights of its own on the cluster.** Every page reads the Kubernetes API with the signed-in user's token, so a user without a role sees an explanation, not someone else's data ([ADR-0002](docs/adr/ADR-0002-act-as-the-signed-in-user.md), [D13](docs/DECISIONS.md)).
+- **The Kubernetes API is the only source of truth.** No database: a Function app is a Deployment carrying the label `functions-console/app` ([ADR-0003](docs/adr/ADR-0003-kubernetes-api-is-the-source-of-truth.md)).
+- **Private only, with one exception.** Monitoring ingestion stays on public endpoints with Entra authentication only; an Azure Monitor Private Link Scope can be added without changing the console ([ADR-0005](docs/adr/ADR-0005-private-only.md)).
+- **KEDA objects need a broad permission.** Azure has no data action per custom resource kind, so the console's roles read custom resources in their scope; an ABAC condition on the assignment can narrow them (in preview) ([D7](docs/DECISIONS.md), [V5](docs/verification.md)).
 
 ## Tech stack
 
-| Technology | Role | Version |
+| Technology | Role | Version (2026-12-10) |
 |---|---|---|
-| TODO | TODO | TODO (dated) |
+| Azure Kubernetes Service, private cluster, Azure CNI Overlay | Runs the console and the Function apps | 1.36.6, Free tier |
+| KEDA, AKS managed add-on | Scales `invoice-worker` on its queue | add-on version of AKS 1.36 |
+| Azure Functions host, Python worker | The sample apps | image `mcr.microsoft.com/azure-functions/python:4-python3.13` |
+| Python, FastAPI, MSAL, Kubernetes client | The console | 3.13, 0.166, 1.39, 37.0 |
+| Azure Bastion Standard, Flex Consumption (.NET 10) | Operator access on demand, the session reaper | — |
+| Terraform, azurerm, azd | Infrastructure | 1.15.8, 4.81, 1.40 |
 
 ## Documentation
 
@@ -96,17 +127,16 @@ The decisions a reader would question, each in one paragraph, with a link to [th
 
 ## Versions and preview notes
 
-Dated, factual and neutral: pre-release packages, settings in preview, what depends on the tenant or the region.
-
-- TODO
+- Narrowing the console's custom-resource permission to KEDA's objects uses ABAC conditions on AKS role assignments, in preview on 2026-12-10 ([Microsoft Entra ID authorization for the Kubernetes API](https://learn.microsoft.com/en-us/azure/aks/entra-id-authorization)); the sample does not use them yet.
+- The test subscription did not offer `Standard_D2s_v5` for AKS in `francecentral`; the default node size is `Standard_D2as_v7` (`AKS_NODE_VM_SIZE`) ([V6](docs/verification.md)).
 
 ## Clean up
 
-`azd down --purge` deletes the resource group and everything in it.
+End any Bastion session (`infra/scripts/bastion-down.sh`), then `azd down --purge` deletes the resource group and everything in it, the console's app registration and its custom roles.
 
 ## Cost
 
-TODO: measured, per day and per month, with the date (Cost Management), and the list prices it compares with. Prices go here, not in the overview image.
+Not measured yet ([V2](docs/verification.md)). What runs all the time: two `Standard_D2as_v7` nodes, a Premium container registry, private endpoints, the storage accounts, Log Analytics and a deallocated jumpbox; Azure Bastion Standard and its NAT Gateway are billed only during a session.
 
 ## License
 

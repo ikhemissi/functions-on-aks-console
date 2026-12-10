@@ -43,7 +43,7 @@ Tailwind Traders (a fictional company) runs three Function apps on one AKS clust
 
 | Milestone | PRD | Delivers | Status |
 |---|---|---|---|
-| M1 See | [PRD-001](PRD-001-see.md) | Sign-in, the list of Function apps, status, scaling, live logs, settings (read-only), the sample cluster | draft |
+| M1 See | [PRD-001](PRD-001-see.md) | Sign-in, the list of Function apps, status, scaling, live logs, settings (read-only), the sample cluster | in progress |
 | M2 Manage | [PRD-002](PRD-002-manage.md) | Restart, scale, edit settings, deployment history | draft |
 | M3 Debug | [PRD-003](PRD-003-debug.md) | A console into a running instance, a file browser, environment and processes | draft |
 | M4 Observe | [PRD-004](PRD-004-observe.md) | An Azure Monitor workbook: usage, errors and cost per app | draft |
