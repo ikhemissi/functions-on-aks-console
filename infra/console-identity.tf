@@ -3,6 +3,12 @@
 # by the AKS API server. The console's pod proves it is the app through a federated credential that trusts its
 # Kubernetes service account directly: no client secret.
 
+variable "console_local_port" {
+  description = "Port on the operator's machine where infra/scripts/open-console.sh serves the console (CONSOLE_LOCAL_PORT). Empty: 8400."
+  type        = string
+  default     = ""
+}
+
 variable "console_trusts_azure_cli" {
   description = "Let the Azure CLI request tokens for the console's scope without a consent prompt, to test the on-behalf-of exchange from a terminal (CONSOLE_TRUSTS_AZURE_CLI). Default false."
   type        = bool
@@ -10,6 +16,9 @@ variable "console_trusts_azure_cli" {
 }
 
 locals {
+  # Private only (ADR-0005): the console is reached through a tunnel at http://localhost:<port>, the one http address
+  # Entra accepts as a redirect URI.
+  console_public_url      = "http://localhost:${coalesce(var.console_local_port, "8400")}"
   console_namespace       = "functions-console"
   console_service_account = "console"
   # Well-known application IDs.
@@ -41,6 +50,10 @@ resource "azuread_application" "console" {
       user_consent_display_name  = "Use the Functions on AKS console"
       user_consent_description   = "Lets the console act on the AKS cluster as you."
     }
+  }
+
+  web {
+    redirect_uris = ["${local.console_public_url}/auth/callback"]
   }
 
   required_resource_access {
@@ -93,3 +106,4 @@ resource "azuread_application_pre_authorized" "azure_cli" {
 output "CONSOLE_CLIENT_ID" { value = azuread_application.console.client_id }
 output "CONSOLE_NAMESPACE" { value = local.console_namespace }
 output "CONSOLE_SERVICE_ACCOUNT" { value = local.console_service_account }
+output "CONSOLE_PUBLIC_URL" { value = local.console_public_url }

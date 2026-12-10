@@ -44,6 +44,19 @@ hooks:
 # there and pushed through the registry's private endpoint (azd's remote build is refused by a private registry).
 # The sample's Function apps (P001-C06) each go to their own namespace with the manifests next to their code.
 services:
+  # The console (ADR-0001), behind the application routing add-on's internal NGINX.
+  console:
+    host: aks
+    language: python
+    project: ./services/console
+    docker:
+      path: ./Dockerfile
+      remoteBuild: false
+    k8s:
+      deploymentPath: manifests
+      namespace: functions-console
+      deployment:
+        name: console
   orders-api:
     host: aks
     language: python

@@ -1,0 +1,20 @@
+# The console behind the application routing add-on's NGINX, whose default controller has an internal load balancer
+# (ADR-0005): reached only from inside the network, e.g. through infra/scripts/open-console.sh. No host rule, so the
+# tunnel's localhost address matches.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: console
+  namespace: functions-console
+spec:
+  ingressClassName: webapprouting.kubernetes.azure.com
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: console
+                port:
+                  name: http
