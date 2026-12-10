@@ -108,7 +108,7 @@ Set with `azd env set <name> <value>` before `azd provision`; each one is a vari
 |---|---|---|
 | What it records | Every call to the API server, reads (get, list, watch) included | Only calls that change something (create, update, patch, delete, exec) |
 | The console's calls it shows | All of them: every page, log stream and settings read, under the person's name | Only changes: restarts, scaling, edits and shells (milestones 2 and 3); the read-only pages of milestone 1 leave no trace |
-| Volume and cost | Higher: most records come from the cluster's own components (controllers, kubelets, KEDA, add-ons), around the clock, whether or not anyone uses the console | Lower, and the option Microsoft recommends for cost |
+| Volume and cost | Higher: most records come from the cluster's own components (controllers, kubelets, KEDA, add-ons), around the clock, whether or not anyone uses the console. Measured on the idle sample: about 1.2 GB a day, about $100 a month at the francecentral list price ([V15](docs/verification.md)) | Lower, and the option Microsoft recommends for cost (not measured yet) |
 | When to choose it | When you must answer "who looked at this app's settings or logs" | When auditing changes is enough |
 
 Either way, the cost runs while the cluster runs and the setting is on, not while the console is used: it is a setting of the cluster, not of the console. Change it with `azd env set AKS_AUDIT_LOG_CATEGORY kube-audit-admin`, then `azd provision --preview` and `azd provision`.
@@ -163,7 +163,7 @@ End any Bastion session (`infra/scripts/bastion-down.sh`), then `azd down --purg
 
 ## Cost
 
-Not measured yet ([V2](docs/verification.md)). What runs all the time: two `Standard_D2as_v7` nodes, a Premium container registry, private endpoints, the storage accounts, Log Analytics (with the cluster's audit log, see [Settings](#settings)) and a deallocated jumpbox; Azure Bastion Standard and its NAT Gateway are billed only during a session.
+Not measured as a whole yet ([V2](docs/verification.md)); the cluster's `kube-audit` log alone ingests about 1.2 GB a day on the idle sample, about $100 a month at list price ([V15](docs/verification.md)), so `AKS_AUDIT_LOG_CATEGORY=kube-audit-admin` is the first saving to consider. What runs all the time: two `Standard_D2as_v7` nodes, a Premium container registry, private endpoints, the storage accounts, Log Analytics (with the cluster's audit log, see [Settings](#settings)) and a deallocated jumpbox; Azure Bastion Standard and its NAT Gateway are billed only during a session.
 
 ## License
 
