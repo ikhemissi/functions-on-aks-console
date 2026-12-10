@@ -12,7 +12,7 @@
 
 </div>
 
-> **Status:** in progress: milestone 1 (See) is being built; the console is not yet deployed to the private cluster. What works today, and how it was checked, is in [the verification table](docs/verification.md); the plan is in [the product requirements](docs/prd/README.md).
+> **Status:** in progress: milestone 1 (See) is being built; the console runs in the private cluster and lists the apps; logs and the access checks with other users are next. What works today, and how it was checked, is in [the verification table](docs/verification.md); the plan is in [the product requirements](docs/prd/README.md).
 
 ![A developer's browser signs in with Microsoft Entra ID and reaches the console through an Azure Bastion tunnel, opened per session, and the console's internal address; nothing in the virtual network takes inbound traffic from the internet. The console, a Kudu-style web app in the private AKS cluster with no rights of its own, exchanges the user's token on their behalf with Entra ID, using its service account's federated token (no secret), and calls the private API server as the user, where Azure RBAC custom roles decide what the user sees: the instances, logs, scaling and settings of the Function apps orders-api (HTTP), invoice-worker (Storage queue) and nightly-report (timer). Azure Monitor keeps public ingestion with Entra authentication only; the apps' telemetry to it is planned.](docs/overview.svg)
 
@@ -86,13 +86,17 @@ ssh -F .azure/<environment>/ssh/config jumpbox
 azd deploy --all                                  # builds the images there and deploys the apps and the reaper
 ```
 
-`infra/scripts/send-sample-traffic.sh 10` (on the jumpbox) sends ten orders through the sample apps. Deploying the console and opening it through the tunnel is being added (task 7.4 of [the milestone 1 change](openspec/changes/m1-see-function-apps/tasks.md)).
+`infra/scripts/send-sample-traffic.sh 10` (on the jumpbox) sends ten orders through the sample apps. Then open the console as in [Daily use](#daily-use).
 
 End the session with `infra/scripts/bastion-down.sh`, or let the reaper do it when its time is up.
 
 ## Daily use
 
-Being written with the console's deployment: open a Bastion session, open the tunnel, sign in at `http://localhost:<port>`, and see the apps your roles allow. The [demo runbook](docs/DEMO-RUNBOOK.md) has the steps checked so far.
+1. `infra/scripts/bastion-up.sh 2`: a Bastion session for two hours (about 11 minutes to create; the reaper removes it afterwards).
+2. `infra/scripts/bastion-tunnel.sh`, in its own terminal: SSH to the jumpbox through Bastion, with your Entra identity.
+3. `infra/scripts/open-console.sh`, in another terminal, then open `http://localhost:8400` and sign in: you see the Function apps your roles allow, their status, instances, scaling and settings ([V9](docs/verification.md)).
+
+Give developers the *Functions console reader* role on their namespaces (`<cluster id>/namespaces/<name>`); the console shows nothing more than that role allows.
 
 ## Design notes
 

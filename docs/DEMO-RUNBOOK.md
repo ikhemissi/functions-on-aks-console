@@ -2,13 +2,14 @@
 
 A step-by-step script to show the sample, written so that someone else can run it.
 
-**Status:** draft. Steps 1 to 5 were run on 2026-12-10; the console steps follow its deployment to the private cluster (task 7.4 of `m1-see-function-apps`) and are checked in the milestone walkthrough (task 6.4).
+**Status:** draft. Steps 1 to 6 were run on 2026-12-10 (step 6: the app list); the full walkthrough, with a reader and a user without role, is task 6.4 of `m1-see-function-apps`.
 
 ## Before the demo (about 20 minutes)
 
 - [ ] Environment provisioned (`azd provision`, see the README's quick start).
 - [ ] Bastion session open for the demo's length plus one hour: `infra/scripts/bastion-up.sh 3` (about 11 minutes).
 - [ ] Tunnel open in its own terminal: `infra/scripts/bastion-tunnel.sh`; then `ssh -F .azure/<environment>/ssh/config jumpbox` works.
+- [ ] Console forward open in a third terminal: `infra/scripts/open-console.sh`; `http://localhost:8400` shows the sign-in.
 - [ ] On the jumpbox, signed in (`az login`) and the sample deployed (`azd deploy --all`); `invoice-worker` scaled to zero (`kubectl -n invoices get pods` shows none).
 
 ## Steps
@@ -20,7 +21,7 @@ A step-by-step script to show the sample, written so that someone else can run i
 | 3 | `infra/scripts/send-sample-traffic.sh 10` | Ten orders accepted, each with an id and a total | `orders-api` queues an invoice request for each order, with its own workload identity: no key anywhere |
 | 4 | `kubectl -n invoices get pods -w` | `invoice-worker` instances appear within about 25 seconds | KEDA reads the queue with the app's identity and scales it from zero |
 | 5 | `kubectl -n invoices logs deploy/invoice-worker` | One "Invoice INV-…" line per order | The work is done; next, the same views without `kubectl` |
-| 6 | Open the console through the tunnel and sign in | The app list, with statuses | To be written with the console's deployment |
+| 6 | On the laptop: `infra/scripts/open-console.sh`, then `http://localhost:8400`, sign in | The three apps with their statuses; open `invoice-worker`: instances, KEDA scaling, settings with secrets masked | The same views as Kudu, without `kubectl`; the console reads everything with your own token, so it shows only what your roles allow |
 
 ## If something fails
 

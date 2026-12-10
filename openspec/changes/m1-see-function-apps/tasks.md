@@ -12,7 +12,7 @@
 - [x] 2.1 [Azure] Spike: exchange a signed-in user's token on behalf of the console for an AKS API server token and list pods; verify V4 in verification with `infra/scripts/check-on-behalf-of.sh` (stop and propose a new ADR if it fails)
 - [x] 2.2 [cloud agent] Console skeleton `services/console/` (FastAPI, Jinja2, health endpoint, Dockerfile, Kubernetes manifests) and MSAL sign-in per D6; verify unit tests for the sign-in redirect and session handling (P001-C01-AC1) with a fake identity provider
 - [x] 2.3 [cloud agent] Kubernetes client built per request from the user's token, and the "no access" page; verify unit tests against a fake API server returning 403 (P001-C01-AC3)
-- [ ] 2.4 [Azure] Deploy the console; verify P001-C01-AC1 to AC4 with the test user and a user without role, and the audit log entry (AC4)
+- [ ] 2.4 [Azure] Deploy the console; verify P001-C01-AC1 to AC4 with the test user and a user without role, and the audit log entry (AC4). AC1 verified 2026-12-10 (V9); AC2 and AC3 wait for the test users of 1.3; AC4 needs the cluster's audit log sent to Log Analytics
 
 ## 3. App list and status (P001-C02)
 
@@ -40,5 +40,5 @@
 
 - [x] 7.1 [cloud agent] `infra/network.tf` (virtual network, subnets with their network security groups, private DNS zones), private AKS cluster in the nodes subnet, private endpoints with public access off for storage, Key Vault and the registry (Premium), `infra/bastion-on-demand.tf` from the catalog, `autoscaling/horizontalpodautoscalers/read` in the reader role (D16); verify `terraform validate`, `terraform test` of every module and `terraform fmt -check` in CI
 - [x] 7.2 [Azure] `azd provision --preview` read (adds only), then provision from scratch; verify no resource of the sample has public network access (`az resource list` per type) and record it in verification
-- [ ] 7.3 [Azure] Open a Bastion session, build and deploy the sample apps from the jumpbox; verify V4 and V7 again from inside the network
-- [ ] 7.4 [cloud agent] Console behind the internal NGINX of the application routing add-on, the tunnel script (`infra/scripts/open-console.sh`) and the redirect URI `http://localhost:<port>/auth/callback` in `infra/console-identity.tf`; verify shellcheck, `terraform validate` and the console tests
+- [x] 7.3 [Azure] Open a Bastion session, build and deploy the sample apps from the jumpbox; verify V4 and V7 again from inside the network
+- [x] 7.4 [cloud agent] Console behind the internal NGINX of the application routing add-on, the tunnel script (`infra/scripts/open-console.sh`) and the redirect URI `http://localhost:<port>/auth/callback` in `infra/console-identity.tf`; verify shellcheck, `terraform validate` and the console tests
