@@ -12,7 +12,7 @@
 - [x] 2.1 [Azure] Spike: exchange a signed-in user's token on behalf of the console for an AKS API server token and list pods; verify V4 in verification with `infra/scripts/check-on-behalf-of.sh` (stop and propose a new ADR if it fails)
 - [x] 2.2 [cloud agent] Console skeleton `services/console/` (FastAPI, Jinja2, health endpoint, Dockerfile, Kubernetes manifests) and MSAL sign-in per D6; verify unit tests for the sign-in redirect and session handling (P001-C01-AC1) with a fake identity provider
 - [x] 2.3 [cloud agent] Kubernetes client built per request from the user's token, and the "no access" page; verify unit tests against a fake API server returning 403 (P001-C01-AC3)
-- [ ] 2.4 [Azure] Deploy the console; verify P001-C01-AC1 to AC4 with the test user and a user without role, and the audit log entry (AC4). AC1 to AC3 verified 2026-12-10 (V9, V10); AC4 needs the cluster's audit log sent to Log Analytics
+- [x] 2.4 [Azure] Deploy the console; verify P001-C01-AC1 to AC4 with the test user and a user without role, and the audit log entry (AC4). Verified 2026-12-10: AC1 (V9), AC2 and AC3 (V10), AC4 (V13)
 
 ## 3. App list and status (P001-C02)
 

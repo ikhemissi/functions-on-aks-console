@@ -90,6 +90,29 @@ azd deploy --all                                  # builds the images there and 
 
 End the session with `infra/scripts/bastion-down.sh`, or let the reaper do it when its time is up.
 
+### Settings
+
+Set with `azd env set <name> <value>` before `azd provision`; each one is a variable of the Terraform root (`infra/main.tfvars.json`).
+
+| Setting | Default | What it changes |
+|---|---|---|
+| `AKS_AUDIT_LOG_CATEGORY` | `kube-audit` | Which AKS audit log goes to Log Analytics (table `AKSAudit` or `AKSAuditAdmin`), so that every call the console makes on a user's behalf shows the person ([`infra/aks-audit.tf`](infra/aks-audit.tf)) |
+| `AKS_NODE_VM_SIZE` | `Standard_D2as_v7` | The cluster's node size; pick one the subscription offers in the region |
+| `AKS_NODE_COUNT` | `2` | The number of nodes |
+| `CONSOLE_LOCAL_PORT` | `8400` | The port of `http://localhost:<port>` where `infra/scripts/open-console.sh` serves the console (the registered redirect URI follows it) |
+| `RESOURCE_TAGS` | none | Tags your tenant's policies require, as `key=value,key=value` |
+
+**Choosing the audit log** ([monitor AKS](https://learn.microsoft.com/en-us/azure/aks/monitor-aks)):
+
+| | `kube-audit` (default) | `kube-audit-admin` |
+|---|---|---|
+| What it records | Every call to the API server, reads (get, list, watch) included | Only calls that change something (create, update, patch, delete, exec) |
+| The console's calls it shows | All of them: every page, log stream and settings read, under the person's name | Only changes: restarts, scaling, edits and shells (milestones 2 and 3); the read-only pages of milestone 1 leave no trace |
+| Volume and cost | Higher: most records come from the cluster's own components (controllers, kubelets, KEDA, add-ons), around the clock, whether or not anyone uses the console | Lower, and the option Microsoft recommends for cost |
+| When to choose it | When you must answer "who looked at this app's settings or logs" | When auditing changes is enough |
+
+Either way, the cost runs while the cluster runs and the setting is on, not while the console is used: it is a setting of the cluster, not of the console. Change it with `azd env set AKS_AUDIT_LOG_CATEGORY kube-audit-admin`, then `azd provision --preview` and `azd provision`.
+
 ## Daily use
 
 1. `infra/scripts/bastion-up.sh 2`: a Bastion session for two hours (about 11 minutes to create; the reaper removes it afterwards).
@@ -140,7 +163,7 @@ End any Bastion session (`infra/scripts/bastion-down.sh`), then `azd down --purg
 
 ## Cost
 
-Not measured yet ([V2](docs/verification.md)). What runs all the time: two `Standard_D2as_v7` nodes, a Premium container registry, private endpoints, the storage accounts, Log Analytics and a deallocated jumpbox; Azure Bastion Standard and its NAT Gateway are billed only during a session.
+Not measured yet ([V2](docs/verification.md)). What runs all the time: two `Standard_D2as_v7` nodes, a Premium container registry, private endpoints, the storage accounts, Log Analytics (with the cluster's audit log, see [Settings](#settings)) and a deallocated jumpbox; Azure Bastion Standard and its NAT Gateway are billed only during a session.
 
 ## License
 
