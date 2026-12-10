@@ -12,7 +12,7 @@
 
 </div>
 
-> **Status:** in progress: milestone 1 (See) is being built; the console runs in the private cluster and lists the apps; logs and the access checks with other users are next. What works today, and how it was checked, is in [the verification table](docs/verification.md); the plan is in [the product requirements](docs/prd/README.md).
+> **Status:** in progress: milestone 1 (See) runs in the private cluster: sign-in as the user, per-namespace access, app statuses, instances and scaling, live and previous logs, and the audit trail are verified ([V9 to V13](docs/verification.md)); the settings view on the cluster and the milestone walkthrough are next.
 
 ![A developer's browser signs in with Microsoft Entra ID and reaches the console through an Azure Bastion tunnel, opened per session, and the console's internal address; nothing in the virtual network takes inbound traffic from the internet. The console, a Kudu-style web app in the private AKS cluster with no rights of its own, exchanges the user's token on their behalf with Entra ID, using its service account's federated token (no secret), and calls the private API server as the user, where Azure RBAC custom roles decide what the user sees: the instances, logs, scaling and settings of the Function apps orders-api (HTTP), invoice-worker (Storage queue) and nightly-report (timer). Azure Monitor keeps public ingestion with Entra authentication only; the apps' telemetry to it is planned.](docs/overview.svg)
 
@@ -24,6 +24,8 @@ Teams running Azure Functions on App Service use Kudu to see their apps, stream 
 
 - **A console that acts as the signed-in user:** it exchanges the user's Entra token for one the AKS API server accepts (on-behalf-of, no client secret), so the cluster authorises and audits every call as that person, and the console's own identity has no rights ([V4](docs/verification.md)).
 - **Function apps in plain words:** the console lists the Deployments labelled `functions-console/app`, with a status a developer understands (Running, Idle, Starting, Failing with its reason), their instances, their KEDA scaling and their settings, secret values masked and never read (offline tests, [V1](docs/verification.md)).
+- **A Kudu-style log stream:** the logs of every instance of an app in one view, new instances joining as they start, and the last lines before a restart; the streams to the cluster close as soon as the page closes ([V11](docs/verification.md), [V12](docs/verification.md)).
+- **An audit trail of people, not of the console:** every read the console makes appears in the cluster's audit log under the person's name ([V13](docs/verification.md)).
 - **Functions on AKS without keys:** three sample apps reach their storage with Workload Identity, and KEDA scales the queue worker from zero ([V7](docs/verification.md)).
 - **Private only:** a private cluster, private endpoints with public access off, and operators who work from a jumpbox reached through Azure Bastion, opened on demand ([V8](docs/verification.md), [ADR-0005](docs/adr/ADR-0005-private-only.md)).
 
@@ -117,7 +119,7 @@ Either way, the cost runs while the cluster runs and the setting is on, not whil
 
 1. `infra/scripts/bastion-up.sh 2`: a Bastion session for two hours (about 11 minutes to create; the reaper removes it afterwards).
 2. `infra/scripts/bastion-tunnel.sh`, in its own terminal: SSH to the jumpbox through Bastion, with your Entra identity.
-3. `infra/scripts/open-console.sh`, in another terminal, then open `http://localhost:8400` and sign in: you see the Function apps your roles allow, their status, instances, scaling and settings ([V9](docs/verification.md)).
+3. `infra/scripts/open-console.sh`, in another terminal, then open `http://localhost:8400` and sign in: you see the Function apps your roles allow, their status, instances, scaling and settings, and from an app's page its live logs ([V9](docs/verification.md), [V11](docs/verification.md)).
 
 Give developers the *Functions console reader* role on their namespaces (`<cluster id>/namespaces/<name>`); the console shows nothing more than that role allows.
 
