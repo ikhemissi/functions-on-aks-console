@@ -4,7 +4,7 @@ from datetime import timedelta
 from pathlib import Path
 from urllib.parse import quote
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, WebSocket
 from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
@@ -12,6 +12,8 @@ from console import auth
 from console.apps import list_function_apps, read_function_app
 from console.cluster import AppNotFoundError, NoAccessError
 from console.identity import IdentityProvider, MsalIdentityProvider, SignInError
+from console.log_socket import serve_app_logs
+from console.logs import PREVIOUS_LOG_LINES, InstanceNotFoundError, read_previous_log
 from console.sessions import SessionStore
 from console.settings import Settings, load_settings
 
@@ -59,6 +61,35 @@ def create_app(settings: Settings, identity: IdentityProvider) -> FastAPI:
             context = {"user": user, "namespace": namespace, "name": name}
             return templates.TemplateResponse(request, "app_not_found.html", context, status_code=404)
         return templates.TemplateResponse(request, "app.html", {"user": user, "app": details})
+
+    @app.get("/apps/{namespace}/{name}/logs", response_class=HTMLResponse)
+    def log_page(request: Request, user: auth.CurrentUser, namespace: str, name: str) -> HTMLResponse:
+        """The page only: its script opens the WebSocket at the same path, which checks the user's access."""
+        context = {"user": user, "namespace": namespace, "name": name}
+        return app.state.templates.TemplateResponse(request, "logs.html", context)
+
+    @app.websocket("/apps/{namespace}/{name}/logs")
+    async def log_stream(websocket: WebSocket, namespace: str, name: str) -> None:
+        await serve_app_logs(websocket, namespace, name)
+
+    @app.get("/apps/{namespace}/{name}/instances/{instance}/previous-logs", response_class=HTMLResponse)
+    def previous_log_page(
+        request: Request, user: auth.CurrentUser, namespace: str, name: str, instance: str
+    ) -> HTMLResponse:
+        aks_token = identity.aks_token(user.account_id)
+        templates = app.state.templates
+        context = {"user": user, "namespace": namespace, "name": name, "instance": instance}
+        try:
+            previous_log = read_previous_log(settings, aks_token, namespace, name, instance)
+        except NoAccessError:
+            return templates.TemplateResponse(request, "no_access.html", {"user": user}, status_code=403)
+        except AppNotFoundError:
+            return templates.TemplateResponse(request, "app_not_found.html", context, status_code=404)
+        except InstanceNotFoundError:
+            context["is_known_instance"] = False
+            return templates.TemplateResponse(request, "previous_logs.html", context, status_code=404)
+        context.update(is_known_instance=True, previous_log=previous_log, line_count=PREVIOUS_LOG_LINES)
+        return templates.TemplateResponse(request, "previous_logs.html", context)
 
     return app
 

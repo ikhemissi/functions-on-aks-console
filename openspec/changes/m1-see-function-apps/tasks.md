@@ -26,7 +26,7 @@
 
 ## 5. Logs (P001-C04)
 
-- [ ] 5.1 [cloud agent] WebSocket log stream merging instances, joining new ones, closing on disconnect, and previous logs (D8); verify unit tests with a fake log source (AC2, AC3, AC4)
+- [x] 5.1 [cloud agent] WebSocket log stream merging instances, joining new ones, closing on disconnect, and previous logs (D8); verify unit tests with a fake log source (AC2, AC3, AC4)
 - [ ] 5.2 [Azure] Verify AC1 latency (under 5 s) with 3 instances and record it; verify AC4 by checking open connections after leaving the page
 
 ## 6. Settings and closing (P001-C05, milestone)
