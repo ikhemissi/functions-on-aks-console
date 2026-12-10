@@ -42,6 +42,7 @@ Reversible choices, each to become a D-line in `docs/DECISIONS.md` once confirme
 | What | Result | Date |
 |---|---|---|
 | `azd provision` of the cluster, roles and console identity | 9 min 39 s | 2026-12-09 |
+| `azd provision` of the private environment from scratch (100 resources) | 13 min 33 s | 2026-12-10 |
 | `azd deploy --all` of the three sample apps (remote builds) | 10 min 10 s | 2026-12-09 |
 | invoice-worker from zero: first instance running after 10 queued orders | 11 s; 2 instances (5 messages each) | 2026-12-09 |
 | On-behalf-of exchange and first API call, from a pod | succeeds; user seen by the API server; console's own token denied (HTTP 403) | 2026-12-09 |

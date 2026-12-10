@@ -39,6 +39,6 @@
 ## 7. Private network (ADR-0005)
 
 - [x] 7.1 [cloud agent] `infra/network.tf` (virtual network, subnets with their network security groups, private DNS zones), private AKS cluster in the nodes subnet, private endpoints with public access off for storage, Key Vault and the registry (Premium), `infra/bastion-on-demand.tf` from the catalog, `autoscaling/horizontalpodautoscalers/read` in the reader role (D16); verify `terraform validate`, `terraform test` of every module and `terraform fmt -check` in CI
-- [ ] 7.2 [Azure] `azd provision --preview` read (adds only), then provision from scratch; verify no resource of the sample has public network access (`az resource list` per type) and record it in verification
+- [x] 7.2 [Azure] `azd provision --preview` read (adds only), then provision from scratch; verify no resource of the sample has public network access (`az resource list` per type) and record it in verification
 - [ ] 7.3 [Azure] Open a Bastion session, build and deploy the sample apps from the jumpbox; verify V4 and V7 again from inside the network
 - [ ] 7.4 [cloud agent] Console behind the internal NGINX of the application routing add-on, the tunnel script (`infra/scripts/open-console.sh`) and the redirect URI `http://localhost:<port>/auth/callback` in `infra/console-identity.tf`; verify shellcheck, `terraform validate` and the console tests
