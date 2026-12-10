@@ -5,6 +5,7 @@ from urllib.parse import urlparse
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
+from starlette.requests import HTTPConnection
 
 from console.identity import IdentityProvider, SignedInUser, SignInError
 from console.sessions import COOKIE_NAME, SessionStore
@@ -39,6 +40,14 @@ def require_user(request: Request, sessions: Sessions) -> SignedInUser:
 
 
 CurrentUser = Annotated[SignedInUser, Depends(require_user)]
+
+
+def signed_in_user(connection: HTTPConnection) -> SignedInUser | None:
+    """The user of the session cookie, for a WebSocket, which cannot be redirected to the sign-in page."""
+    session = connection.app.state.sessions.get(connection.cookies.get(COOKIE_NAME))
+    if session is None:
+        return None
+    return session.user
 
 
 def safe_return_path(path: str | None) -> str:

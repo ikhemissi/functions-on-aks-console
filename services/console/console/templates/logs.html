@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Logs of {{ name }} · Functions on AKS console{% endblock %}
+{% block content %}
+<p><a href="/">Function apps</a> / {{ namespace }} / <a href="/apps/{{ namespace }}/{{ name }}">{{ name }}</a></p>
+<h1>Logs of {{ name }}</h1>
+<p id="log-status" class="muted">Connecting…</p>
+<pre id="log-lines"></pre>
+<script>
+  // Appends each line the console sends: one JSON message per line, tagged with its instance (P001-C04-AC1).
+  // Lines are added as text, never as HTML, since a log line can hold anything.
+  const MAXIMUM_LINES_KEPT = 5000;
+  const logLines = document.getElementById("log-lines");
+  const logStatus = document.getElementById("log-status");
+  const socketScheme = location.protocol === "https:" ? "wss:" : "ws:";
+  const socket = new WebSocket(`${socketScheme}//${location.host}${location.pathname}`);
+
+  socket.onopen = () => { logStatus.textContent = "Streaming the logs of every instance."; };
+  socket.onmessage = (event) => {
+    const line = JSON.parse(event.data);
+    const isFollowingTheEnd = window.innerHeight + window.scrollY >= document.body.scrollHeight - 8;
+    logLines.append(`${line.time} [${line.instance}] ${line.text}\n`);
+    if (logLines.childNodes.length > MAXIMUM_LINES_KEPT) logLines.firstChild.remove();
+    if (isFollowingTheEnd) window.scrollTo(0, document.body.scrollHeight);
+  };
+  socket.onclose = (event) => {
+    const reason = event.reason || "The log stream closed.";
+    logStatus.textContent = `${reason} Reload the page to stream again.`;
+  };
+</script>
+{% endblock %}

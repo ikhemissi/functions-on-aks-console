@@ -12,6 +12,7 @@ from kubernetes import client as kubernetes
 from console.settings import Settings
 
 APP_LABEL = "functions-console/app"
+HTTP_BAD_REQUEST = 400
 HTTP_FORBIDDEN = 403
 HTTP_NOT_FOUND = 404
 KEDA_GROUP = "keda.sh"
@@ -106,3 +107,32 @@ def read_config_map_data(api_client: kubernetes.ApiClient, namespace: str, name:
             return None
         raise
     return config_map.data or {}
+
+
+def follow_instance_log(api_client: kubernetes.ApiClient, namespace: str, pod: str, container: str, tail_lines):
+    """The open HTTP response of `pods/log` with `follow`: iterating it yields each line as the container writes it,
+    prefixed with its time. The caller closes it. tail_lines=None starts from the container's first line."""
+    return kubernetes.CoreV1Api(api_client).read_namespaced_pod_log(
+        pod,
+        namespace,
+        container=container,
+        follow=True,
+        timestamps=True,
+        tail_lines=tail_lines,
+        _preload_content=False,
+    )
+
+
+def read_previous_log(api_client: kubernetes.ApiClient, namespace: str, pod: str, container: str, line_count: int):
+    """The last lines the container wrote before its latest restart, or None when it has not restarted."""
+    try:
+        return kubernetes.CoreV1Api(api_client).read_namespaced_pod_log(
+            pod, namespace, container=container, previous=True, timestamps=True, tail_lines=line_count
+        )
+    except kubernetes.ApiException as error:
+        # The API server answers 400 when the container has no previous (terminated) instance.
+        if error.status == HTTP_BAD_REQUEST:
+            return None
+        if error.status == HTTP_FORBIDDEN:
+            raise NoAccessError from error
+        raise

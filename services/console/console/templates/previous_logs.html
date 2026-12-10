@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Previous logs of {{ instance }} · Functions on AKS console{% endblock %}
+{% block content %}
+<p><a href="/">Function apps</a> / {{ namespace }} / <a href="/apps/{{ namespace }}/{{ name }}">{{ name }}</a></p>
+<h1>Previous logs of {{ instance }}</h1>
+{% if not is_known_instance %}
+<p>No instance named {{ instance }} in {{ name }}.</p>
+{% elif previous_log is none %}
+<p>This instance has not restarted: it has no previous logs.</p>
+{% else %}
+<p class="muted">The last {{ line_count }} lines it wrote before its latest restart.</p>
+<pre id="previous-log">{{ previous_log }}</pre>
+{% endif %}
+{% endblock %}
