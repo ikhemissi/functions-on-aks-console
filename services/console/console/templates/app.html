@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ app.summary.name }} · Functions on AKS console{% endblock %}
+{% block content %}
+<p><a href="/">Function apps</a> / {{ app.summary.namespace }}</p>
+<h1>{{ app.summary.name }}</h1>
+<p>
+  <span class="{{ 'failing' if app.summary.status.is_failing }}">{{ app.summary.status.text }}</span>
+  · image tag {{ app.summary.image_tag }}
+  · <a href="/apps/{{ app.summary.namespace }}/{{ app.summary.name }}">Refresh</a>
+</p>
+
+<h2>Scaling</h2>
+{% if app.scaling %}
+<table>
+  <tbody>
+    <tr><th>Scaled by</th><td>{{ app.scaling.triggers | join(", ") }}</td></tr>
+    <tr><th>Minimum instances</th><td>{{ app.scaling.minimum }}</td></tr>
+    <tr><th>Maximum instances</th><td>{{ app.scaling.maximum }}</td></tr>
+    <tr><th>Current instances</th><td>{{ app.instances | length }}</td></tr>
+  </tbody>
+</table>
+{% else %}
+<p>Fixed number of instances: {{ app.summary.desired_instances }}</p>
+{% endif %}
+
+<h2>Instances</h2>
+{% if app.instances %}
+<table>
+  <thead><tr><th>Instance</th><th>State</th><th>Age</th><th>Restarts</th><th>Node</th></tr></thead>
+  <tbody>
+  {% for instance in app.instances %}
+    <tr>
+      <td>{{ instance.name }}</td>
+      <td>{{ instance.state }}</td>
+      <td>{{ instance.age }}</td>
+      <td>{{ instance.restart_count }}</td>
+      <td>{{ instance.node }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No instance is running.</p>
+{% endif %}
+
+<h2>Settings</h2>
+{% if app.settings %}
+<table>
+  <thead><tr><th>Name</th><th>Source</th><th>Value</th></tr></thead>
+  <tbody>
+  {% for setting in app.settings %}
+    <tr>
+      <td>{{ setting.name }}</td>
+      <td>{{ setting.source }}</td>
+      <td>{{ setting.value }}{% if setting.note %} <span class="muted">({{ setting.note }})</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No settings.</p>
+{% endif %}
+{% endblock %}

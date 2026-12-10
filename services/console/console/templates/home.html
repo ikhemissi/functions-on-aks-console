@@ -1,13 +1,19 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Function apps</h1>
-<p class="muted">Signed in as {{ user.username }}. You see what your own roles on the cluster allow.</p>
+<p class="muted">Signed in as {{ user.username }}. You see what your own roles on the cluster allow. <a href="/">Refresh</a></p>
 {% if apps %}
 <table>
-  <thead><tr><th>Name</th><th>Namespace</th></tr></thead>
+  <thead><tr><th>Status</th><th>Name</th><th>Namespace</th><th>Image tag</th><th>Instances (ready / desired)</th></tr></thead>
   <tbody>
   {% for app in apps %}
-    <tr><td>{{ app.name }}</td><td>{{ app.namespace }}</td></tr>
+    <tr>
+      <td class="{{ 'failing' if app.status.is_failing }}">{{ app.status.text }}</td>
+      <td><a href="/apps/{{ app.namespace }}/{{ app.name }}">{{ app.name }}</a></td>
+      <td>{{ app.namespace }}</td>
+      <td>{{ app.image_tag }}</td>
+      <td>{{ app.ready_instances }} / {{ app.desired_instances }}</td>
+    </tr>
   {% endfor %}
   </tbody>
 </table>

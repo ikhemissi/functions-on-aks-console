@@ -16,12 +16,12 @@
 
 ## 3. App list and status (P001-C02)
 
-- [ ] 3.1 [cloud agent] Discovery by label and the status rules of D7; verify unit tests for each status and for unlabelled Deployments (P001-C02-AC1 to AC4)
+- [x] 3.1 [cloud agent] Discovery by label and the status rules of D7; verify unit tests for each status and for unlabelled Deployments (P001-C02-AC1 to AC4)
 - [ ] 3.2 [Azure] Verify P001-C02 in the deployed sample, including a bad image tag (AC3) and the 10-second refresh (AC5)
 
 ## 4. Instances and scaling (P001-C03)
 
-- [ ] 4.1 [cloud agent] App page with instances and the `ScaledObject` (trigger, min, max, current value); verify unit tests for KEDA and fixed apps (AC1, AC2, AC4)
+- [x] 4.1 [cloud agent] App page with instances and the `ScaledObject` (trigger, min, max, current value); verify unit tests for KEDA and fixed apps (AC1, AC2, AC4)
 - [ ] 4.2 [Azure] Queue 10 messages to `invoice-worker`; verify AC3 and record the scale-out time in the design's measurements and verification
 
 ## 5. Logs (P001-C04)
@@ -31,7 +31,7 @@
 
 ## 6. Settings and closing (P001-C05, milestone)
 
-- [ ] 6.1 [cloud agent] Settings page: name, source, plain values, secret values masked; verify unit tests (AC1, AC2) and a test that fails on any key or connection string in the sample manifests (AC3)
+- [x] 6.1 [cloud agent] Settings page: name, source, plain values, secret values masked; verify unit tests (AC1, AC2) and a test that fails on any key or connection string in the sample manifests (AC3)
 - [ ] 6.2 [Azure] Verify P001-C05 in the deployed sample; measure page load times and API calls per page, record in the design
 - [ ] 6.3 [cloud agent] Update README (how it works, quick start, daily use), D-lines in `docs/DECISIONS.md`, `docs/DEMO-RUNBOOK.md` (draft); verify links with the CI checks
 - [ ] 6.4 [Azure] Walk through the PRD-001 demo with the owner; verify every step and mark the runbook final

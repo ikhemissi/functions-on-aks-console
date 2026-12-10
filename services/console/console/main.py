@@ -9,7 +9,8 @@ from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from console import auth
-from console.cluster import NoAccessError, list_function_apps
+from console.apps import list_function_apps, read_function_app
+from console.cluster import AppNotFoundError, NoAccessError
 from console.identity import IdentityProvider, MsalIdentityProvider, SignInError
 from console.sessions import SessionStore
 from console.settings import Settings, load_settings
@@ -45,6 +46,19 @@ def create_app(settings: Settings, identity: IdentityProvider) -> FastAPI:
         except NoAccessError:
             return app.state.templates.TemplateResponse(request, "no_access.html", {"user": user})
         return app.state.templates.TemplateResponse(request, "home.html", {"user": user, "apps": function_apps})
+
+    @app.get("/apps/{namespace}/{name}", response_class=HTMLResponse)
+    def app_page(request: Request, user: auth.CurrentUser, namespace: str, name: str) -> HTMLResponse:
+        aks_token = identity.aks_token(user.account_id)
+        templates = app.state.templates
+        try:
+            details = read_function_app(settings, aks_token, namespace, name)
+        except NoAccessError:
+            return templates.TemplateResponse(request, "no_access.html", {"user": user}, status_code=403)
+        except AppNotFoundError:
+            context = {"user": user, "namespace": namespace, "name": name}
+            return templates.TemplateResponse(request, "app_not_found.html", context, status_code=404)
+        return templates.TemplateResponse(request, "app.html", {"user": user, "app": details})
 
     return app
 
