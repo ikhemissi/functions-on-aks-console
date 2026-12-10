@@ -90,6 +90,8 @@ resource "azurerm_kubernetes_cluster" "main" {
   # The application routing add-on (managed NGINX) serves the console on an internal load balancer (design D4).
   web_app_routing {
     dns_zone_ids = []
+    # Private only (ADR-0005): the add-on's NGINX gets an internal load balancer, not a public one.
+    default_nginx_controller = "Internal"
   }
 }
 

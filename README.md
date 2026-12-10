@@ -14,7 +14,7 @@
 
 > **Status:** in progress: milestone 1 (See) is being built; the console is not yet deployed to the private cluster. What works today, and how it was checked, is in [the verification table](docs/verification.md); the plan is in [the product requirements](docs/prd/README.md).
 
-<!-- The overview image (docs/overview.svg) is drawn once the console runs in the private cluster. -->
+![A developer's browser signs in with Microsoft Entra ID and reaches the console through an Azure Bastion tunnel, opened per session, and the console's internal address; nothing in the virtual network takes inbound traffic from the internet. The console, a Kudu-style web app in the private AKS cluster with no rights of its own, exchanges the user's token on their behalf with Entra ID, using its service account's federated token (no secret), and calls the private API server as the user, where Azure RBAC custom roles decide what the user sees: the instances, logs, scaling and settings of the Function apps orders-api (HTTP), invoice-worker (Storage queue) and nightly-report (timer). Azure Monitor keeps public ingestion with Entra authentication only; the apps' telemetry to it is planned.](docs/overview.svg)
 
 ## Why this sample
 

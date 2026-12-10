@@ -1,58 +1,108 @@
-<svg xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
-  <!-- A starting point in the house style: replace the boxes and arrows, keep the palette, the markers and the canvas.
-       Arrows go from the caller to what it calls; show SKUs and measured behaviour, not prices. Render it and look at
-       it before publishing. -->
-  <title id="title">TODO: the sample's title</title>
-  <desc id="desc">TODO: what the image shows, in a few sentences, for screen readers.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" width="1320" height="515" viewBox="0 0 1320 515" role="img" aria-labelledby="title desc">
+  <title id="title">Functions on AKS console: a Kudu-style console for Azure Functions on a private AKS cluster, acting as the signed-in user</title>
+  <desc id="desc">A developer's browser signs in with Microsoft Entra ID and reaches the console through an Azure Bastion tunnel (created per session) and the console's internal address; nothing in the virtual network takes inbound traffic from the internet. The console, a Kudu-style web app in the private AKS cluster, has no rights of its own: it exchanges the user's token on their behalf with Entra ID, using its service account's federated token and no secret, and calls the private API server as the user, where Azure RBAC custom roles decide what the user sees. The API server returns the instances, logs, scaling and settings of the Function apps orders-api (HTTP), invoice-worker (Storage queue) and nightly-report (timer). Azure Monitor (Log Analytics, Application Insights) keeps public ingestion with Entra authentication only, the one exception; the apps' telemetry to it is planned.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#3d4466"/>
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
     </marker>
-    <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#138a7a"/>
-    </marker>
-    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
-      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#1b1f3b" flood-opacity="0.12"/>
-    </filter>
   </defs>
   <style>
-    text { fill: #1b1f3b; }
-    .title { font-size: 34px; font-weight: 700; }
-    .subtitle { font-size: 18px; fill: #4a5072; }
-    .name { font-size: 18px; font-weight: 700; }
-    .group { font-size: 16px; font-weight: 700; fill: #0b5cad; }
-    .kind { font-size: 14px; fill: #4a5072; }
-    .edge { font-size: 13px; fill: #3d4466; font-weight: 600; }
-    .footer { font-size: 14px; fill: #4a5072; }
+    .label { font-size: 12px; fill: #333; }
+    .title { font-size: 14px; font-weight: 600; fill: #1b1b1b; }
+    .text { font-size: 12.5px; fill: #1b1b1b; }
+    .small { font-size: 11.5px; fill: #444; }
+    .zone { font-size: 13px; font-weight: 600; }
+    .line { stroke: #333; stroke-width: 1.6; fill: none; marker-end: url(#arrow); }
+    .planned { stroke: #777; stroke-width: 1.4; fill: none; stroke-dasharray: 6 4; marker-end: url(#arrow); }
   </style>
 
-  <rect width="1200" height="675" fill="#f7f8fc"/>
-  <text class="title" x="48" y="66">TODO: the sample's title</text>
-  <text class="subtitle" x="48" y="98">TODO: the one-line promise.</text>
+  <!-- Boundaries -->
+  <rect x="200" y="115" width="1110" height="385" rx="10" fill="#eef5fc" stroke="#0078d4" stroke-width="1.5"/>
+  <text x="215" y="138" class="zone" fill="#0078d4">Azure</text>
+  <rect x="220" y="150" width="880" height="330" rx="8" fill="#ffffff" stroke="#0078d4" stroke-width="1.4" stroke-dasharray="7 4"/>
+  <text x="1085" y="172" class="zone" fill="#0078d4" text-anchor="end">Virtual network: no inbound endpoint on the internet</text>
+  <rect x="410" y="185" width="675" height="280" rx="8" fill="#e8f1fb" stroke="#326ce5" stroke-width="1.4"/>
+  <text x="1070" y="207" class="zone" fill="#326ce5" text-anchor="end">AKS private cluster</text>
 
-  <g filter="url(#shadow)">
-    <rect x="80" y="260" width="240" height="110" rx="12" fill="#ffffff" stroke="#3d4466" stroke-width="1.5"/>
-  </g>
-  <text class="name" x="200" y="308" text-anchor="middle">Caller</text>
-  <text class="kind" x="200" y="332" text-anchor="middle">its identity</text>
+  <!-- Microsoft Entra ID -->
+  <rect x="420" y="20" width="380" height="65" rx="8" fill="#f3eefc" stroke="#5c2d91" stroke-width="1.4"/>
+  <text x="610" y="48" class="title" text-anchor="middle">Microsoft Entra ID</text>
+  <text x="610" y="68" class="small" text-anchor="middle">people sign in · the console's app registration</text>
 
-  <rect x="440" y="160" width="700" height="320" rx="14" fill="#eef4fb" stroke="#0b5cad" stroke-width="1.5" stroke-dasharray="6 4"/>
-  <text class="group" x="460" y="190">A group (resource group, virtual network)</text>
-  <g filter="url(#shadow)">
-    <rect x="520" y="260" width="240" height="110" rx="12" fill="#ffffff" stroke="#3d4466" stroke-width="1.5"/>
-  </g>
-  <text class="name" x="640" y="308" text-anchor="middle">Service</text>
-  <text class="kind" x="640" y="332" text-anchor="middle">its SKU</text>
-  <g filter="url(#shadow)">
-    <rect x="860" y="260" width="240" height="110" rx="12" fill="#ffffff" stroke="#138a7a" stroke-width="1.5"/>
-  </g>
-  <text class="name" x="980" y="308" text-anchor="middle">Dependency</text>
-  <text class="kind" x="980" y="332" text-anchor="middle">its SKU</text>
+  <!-- Browser -->
+  <rect x="8" y="300" width="132" height="80" rx="8" fill="#ffffff" stroke="#555" stroke-width="1.4"/>
+  <text x="74" y="333" class="title" text-anchor="middle">Developer's</text>
+  <text x="74" y="352" class="title" text-anchor="middle">browser</text>
 
-  <line x1="320" y1="315" x2="514" y2="315" stroke="#3d4466" stroke-width="2" marker-end="url(#arrow)"/>
-  <text class="edge" x="417" y="303" text-anchor="middle">calls</text>
-  <line x1="760" y1="315" x2="854" y2="315" stroke="#138a7a" stroke-width="2" marker-end="url(#arrow-teal)"/>
-  <text class="edge" x="807" y="303" text-anchor="middle">uses</text>
+  <!-- Bastion -->
+  <rect x="232" y="300" width="118" height="80" rx="8" fill="#ffffff" stroke="#0078d4" stroke-width="1.4"/>
+  <text x="291" y="325" class="text" text-anchor="middle" font-weight="600">Azure Bastion</text>
+  <text x="291" y="350" class="small" text-anchor="middle">per session</text>
 
-  <text class="footer" x="48" y="620">TODO: one line on what the arrows and colours mean.</text>
+  <!-- Console -->
+  <rect x="445" y="295" width="160" height="90" rx="8" fill="#ffffff" stroke="#326ce5" stroke-width="1.8"/>
+  <text x="525" y="320" class="title" text-anchor="middle">Functions console</text>
+  <text x="525" y="340" class="small" text-anchor="middle">Kudu-style web app</text>
+  <text x="525" y="356" class="small" text-anchor="middle">no rights of its own</text>
+  <text x="525" y="372" class="small" text-anchor="middle">internal load balancer</text>
+
+  <!-- API server -->
+  <rect x="700" y="295" width="120" height="90" rx="8" fill="#ffffff" stroke="#326ce5" stroke-width="1.4"/>
+  <text x="760" y="320" class="text" text-anchor="middle" font-weight="600">API server</text>
+  <text x="760" y="338" class="small" text-anchor="middle">private</text>
+  <text x="760" y="354" class="small" text-anchor="middle">Azure RBAC,</text>
+  <text x="760" y="370" class="small" text-anchor="middle">custom roles</text>
+
+  <!-- Function apps -->
+  <rect x="935" y="225" width="140" height="220" rx="8" fill="#ffffff" stroke="#326ce5" stroke-width="1.4"/>
+  <text x="1005" y="248" class="text" text-anchor="middle" font-weight="600">Function apps</text>
+  <rect x="947" y="262" width="116" height="50" rx="6" fill="#f6f9fd" stroke="#8aa9d6"/>
+  <text x="1005" y="283" class="text" text-anchor="middle">orders-api</text>
+  <text x="1005" y="300" class="small" text-anchor="middle">HTTP</text>
+  <rect x="947" y="322" width="116" height="50" rx="6" fill="#f6f9fd" stroke="#8aa9d6"/>
+  <text x="1005" y="343" class="text" text-anchor="middle">invoice-worker</text>
+  <text x="1005" y="360" class="small" text-anchor="middle">Storage queue</text>
+  <rect x="947" y="382" width="116" height="50" rx="6" fill="#f6f9fd" stroke="#8aa9d6"/>
+  <text x="1005" y="403" class="text" text-anchor="middle">nightly-report</text>
+  <text x="1005" y="420" class="small" text-anchor="middle">timer</text>
+
+  <!-- Azure Monitor -->
+  <rect x="1150" y="290" width="150" height="110" rx="8" fill="#ffffff" stroke="#0078d4" stroke-width="1.4"/>
+  <text x="1225" y="315" class="text" text-anchor="middle" font-weight="600">Azure Monitor</text>
+  <text x="1225" y="333" class="small" text-anchor="middle">Log Analytics,</text>
+  <text x="1225" y="349" class="small" text-anchor="middle">Application Insights</text>
+  <text x="1225" y="369" class="small" text-anchor="middle">public ingestion,</text>
+  <text x="1225" y="385" class="small" text-anchor="middle">Entra auth only</text>
+
+  <!-- Browser -> Entra: sign-in -->
+  <path class="line" d="M74,300 L74,52 L418,52"/>
+  <text x="82" y="180" class="label">sign in</text>
+  <text x="82" y="195" class="label">(Entra ID)</text>
+
+  <!-- Browser -> Bastion -> console -->
+  <path class="line" d="M140,340 L230,340"/>
+  <text x="168" y="332" class="label" text-anchor="middle">Bastion</text>
+  <text x="168" y="357" class="label" text-anchor="middle">tunnel</text>
+  <path class="line" d="M350,340 L443,340"/>
+  <text x="380" y="332" class="label" text-anchor="middle">internal</text>
+  <text x="380" y="357" class="label" text-anchor="middle">address</text>
+
+  <!-- Console -> Entra: on-behalf-of -->
+  <path class="line" d="M525,295 L525,87"/>
+  <text x="533" y="104" class="label">on-behalf-of the user, with its service account's federated token (no secret)</text>
+
+  <!-- Console -> API server: as the user -->
+  <path class="line" d="M605,340 L698,340"/>
+  <text x="651" y="332" class="label" text-anchor="middle">as the user</text>
+  <text x="651" y="357" class="label" text-anchor="middle">(AKS token)</text>
+
+  <!-- API server -> apps -->
+  <path class="line" d="M820,340 L933,340"/>
+  <text x="877" y="330" class="label" text-anchor="middle">instances, logs,</text>
+  <text x="877" y="358" class="label" text-anchor="middle">scaling, settings</text>
+
+  <!-- Apps -> Azure Monitor: planned -->
+  <path class="planned" d="M1075,345 L1148,345"/>
+  <text x="1225" y="420" class="label" text-anchor="middle">apps' telemetry:</text>
+  <text x="1225" y="436" class="label" text-anchor="middle">planned (dashed)</text>
 </svg>
