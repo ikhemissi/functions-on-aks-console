@@ -13,6 +13,8 @@ locals {
     "Microsoft.ContainerService/managedClusters/events.k8s.io/events/read",
     "Microsoft.ContainerService/managedClusters/configmaps/read",
     "Microsoft.ContainerService/managedClusters/metrics.k8s.io/pods/read",
+    # KEDA's HorizontalPodAutoscaler holds the trigger's current value, e.g. the queue length (D16).
+    "Microsoft.ContainerService/managedClusters/autoscaling/horizontalpodautoscalers/read",
     "Microsoft.ContainerService/managedClusters/customresources/read",
   ]
   console_operator_extra_data_actions = [

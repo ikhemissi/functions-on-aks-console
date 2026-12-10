@@ -9,6 +9,8 @@ module "key_vault" {
   tags                       = local.tags
   secrets_officer_object_ids = [data.azurerm_client_config.current.object_id]
   private_endpoint           = local.private_endpoint
+  # Public only when the project has no private endpoint (no virtual network).
+  public_network_access_enabled = local.private_endpoint == null
 }
 
 output "KEY_VAULT_ID" { value = module.key_vault.id }

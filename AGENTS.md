@@ -57,4 +57,5 @@ infrastructure or services: it lists pitfalls known for this kind of project.
 - An Azure custom role rejects `managedClusters/keda.sh/scaledobjects/read` (`InvalidDataActionOrNotDataAction`): use `managedClusters/customresources/read` (narrow with an ABAC condition on the assignment, preview).
 - AKS refuses a VM size that the quota list shows (`The VM size of … is not allowed in your subscription`): pick one from the allowed list in the error and set `AKS_NODE_VM_SIZE`.
 - `kubectl cp` fails in images without `tar`: pass a script as `python3 -c "$(cat file)"` and data through stdin.
+- `azd provision --preview` stops with "No container runtime (Docker/Podman) is installed" when services build locally (`remoteBuild: false`): run it where Docker works (the jumpbox), or put a `docker` shim that forwards to Podman first on PATH for the laptop.
 Add a pitfall here every time something bites you, in one line: the symptom, then what to do.

@@ -33,6 +33,9 @@ module "sample_storage" {
   location            = var.location
   tags                = local.tags
   private_endpoint    = local.private_endpoint
+  # The Functions hosts use blobs, queues and tables (ADR-0005: reached only through the network).
+  private_endpoint_services     = ["blob", "queue", "table"]
+  public_network_access_enabled = false
 }
 
 resource "azurerm_storage_queue" "invoices" {

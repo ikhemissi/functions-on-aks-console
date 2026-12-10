@@ -40,8 +40,9 @@ hooks:
       interactive: false
       continueOnError: false
 
-# The sample's Function apps (P001-C06): each image is built in the registry (ACR Tasks, no local Docker) and deployed
-# to its own namespace with the manifests next to its code.
+# Deployed from the jumpbox (ADR-0005): the cluster's API server and the registry are private, so images are built
+# there and pushed through the registry's private endpoint (azd's remote build is refused by a private registry).
+# The sample's Function apps (P001-C06) each go to their own namespace with the manifests next to their code.
 services:
   orders-api:
     host: aks
@@ -49,7 +50,7 @@ services:
     project: ./services/sample-apps/orders-api
     docker:
       path: ./Dockerfile
-      remoteBuild: true
+      remoteBuild: false
     k8s:
       deploymentPath: manifests
       namespace: orders
@@ -61,7 +62,7 @@ services:
     project: ./services/sample-apps/invoice-worker
     docker:
       path: ./Dockerfile
-      remoteBuild: true
+      remoteBuild: false
     k8s:
       deploymentPath: manifests
       namespace: invoices
@@ -73,9 +74,15 @@ services:
     project: ./services/sample-apps/nightly-report
     docker:
       path: ./Dockerfile
-      remoteBuild: true
+      remoteBuild: false
     k8s:
       deploymentPath: manifests
       namespace: reports
       deployment:
         name: nightly-report
+
+  # Deletes Bastion sessions past their time (infra/bastion-on-demand.tf); private, deployed from the jumpbox.
+  bastion-reaper:
+    project: ./functions/bastion-reaper/src/BastionReaper
+    language: dotnet
+    host: function
