@@ -115,9 +115,8 @@ def test_an_anonymous_websocket_is_refused(client, api_server):
     serve_orders_api(api_server, pod("orders", "orders-api", "orders-api-a"))
     api_server.serve_log("orders", "orders-api-a", ["order 1 accepted"])
 
-    with pytest.raises(WebSocketDisconnect) as refusal:
-        with client.websocket_connect(ORDERS_API_LOG_STREAM):
-            pass
+    with pytest.raises(WebSocketDisconnect) as refusal, client.websocket_connect(ORDERS_API_LOG_STREAM):
+        pass
 
     assert refusal.value.code == 1008
     assert api_server.requests == []
@@ -127,9 +126,12 @@ def test_a_websocket_opened_by_another_site_is_refused(client, api_server):
     serve_orders_api(api_server, pod("orders", "orders-api", "orders-api-a"))
     sign_in(client)
 
-    with pytest.raises(WebSocketDisconnect) as refusal:
-        with client.websocket_connect(ORDERS_API_LOG_STREAM, headers={"Origin": "https://elsewhere.example"}):
-            pass
+    other_site = {"Origin": "https://elsewhere.example"}
+    with (
+        pytest.raises(WebSocketDisconnect) as refusal,
+        client.websocket_connect(ORDERS_API_LOG_STREAM, headers=other_site),
+    ):
+        pass
 
     assert refusal.value.code == 1008
     assert api_server.requests == []
@@ -138,9 +140,8 @@ def test_a_websocket_opened_by_another_site_is_refused(client, api_server):
 def test_a_user_without_access_to_the_namespace_gets_a_closed_stream_with_the_reason(client, api_server):
     sign_in(client)
 
-    with client.websocket_connect(ORDERS_API_LOG_STREAM) as websocket:
-        with pytest.raises(WebSocketDisconnect) as closing:
-            websocket.receive_json()
+    with client.websocket_connect(ORDERS_API_LOG_STREAM) as websocket, pytest.raises(WebSocketDisconnect) as closing:
+        websocket.receive_json()
 
     assert closing.value.code == 4403
     assert "no access" in closing.value.reason

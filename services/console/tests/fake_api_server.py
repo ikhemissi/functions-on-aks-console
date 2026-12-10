@@ -12,7 +12,6 @@ from datetime import UTC, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-
 LOG_TIME = "2026-12-10T07:00:00.000000000Z"
 FOLLOW_LIMIT_SECONDS = 30
 
