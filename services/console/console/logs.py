@@ -74,7 +74,8 @@ class AppLogStream:
         self._is_closed = False
         self._has_listed_instances = False
 
-    def join_new_instances(self) -> None:
+    def join_new_instances(self) -> int:
+        """Follows the instances not followed yet; returns how many instances the app has now."""
         with self._open_api_client() as api_client:
             pods = cluster.list_instances(api_client, self._deployment)
         tail_lines = None if self._has_listed_instances else OPENING_TAIL_LINES
@@ -86,6 +87,7 @@ class AppLogStream:
                     continue
                 self._followed_runs.add(container_run)
             threading.Thread(target=self._follow, args=(container_run, tail_lines), daemon=True).start()
+        return len(pods)
 
     def close(self) -> None:
         """Ends every request to the cluster now, rather than when the instances next write a line (P001-C04-AC4)."""

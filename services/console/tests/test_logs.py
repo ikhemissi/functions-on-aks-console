@@ -28,6 +28,14 @@ def serve_orders_api(api_server, *pods: dict) -> None:
     api_server.respond(pods_path("orders"), 200, pod_list(*pods))
 
 
+def receive_line(websocket) -> dict:
+    """The next log line, skipping the instance counts the console also sends."""
+    while True:
+        message = websocket.receive_json()
+        if "instances" not in message:
+            return message
+
+
 def wait_until(condition, timeout_seconds: float = 5) -> bool:
     deadline = time.monotonic() + timeout_seconds
     while time.monotonic() < deadline:
@@ -51,7 +59,7 @@ def test_lines_of_two_instances_arrive_through_the_websocket_tagged_with_their_i
     sign_in(client)
 
     with client.websocket_connect(ORDERS_API_LOG_STREAM) as websocket:
-        received = [websocket.receive_json(), websocket.receive_json()]
+        received = [receive_line(websocket), receive_line(websocket)]
 
     assert sorted(received, key=lambda line: line["instance"]) == [
         {"instance": "orders-api-a", "time": LOG_TIME, "text": "order 1 accepted"},
@@ -67,10 +75,10 @@ def test_an_instance_added_during_the_stream_joins_it(client, api_server, monkey
     sign_in(client)
 
     with client.websocket_connect(ORDERS_API_LOG_STREAM) as websocket:
-        first_line = websocket.receive_json()
+        first_line = receive_line(websocket)
         api_server.serve_log("orders", "orders-api-c", ["order 3 accepted"])
         serve_orders_api(api_server, first, pod("orders", "orders-api", "orders-api-c"))
-        joined_line = websocket.receive_json()
+        joined_line = receive_line(websocket)
 
     assert first_line["instance"] == "orders-api-a"
     assert joined_line == {"instance": "orders-api-c", "time": LOG_TIME, "text": "order 3 accepted"}
@@ -84,14 +92,39 @@ def test_the_stream_opens_on_the_last_lines_and_a_joining_instance_from_its_firs
     sign_in(client)
 
     with client.websocket_connect(ORDERS_API_LOG_STREAM) as websocket:
-        websocket.receive_json()
+        receive_line(websocket)
         api_server.serve_log("orders", "orders-api-c", ["order 3 accepted"])
         serve_orders_api(api_server, first, pod("orders", "orders-api", "orders-api-c"))
-        websocket.receive_json()
+        receive_line(websocket)
 
     queries = {request["path"].split("/")[-2]: request["query"] for request in api_server.log_requests()}
     assert f"tailLines={logs.OPENING_TAIL_LINES}" in queries["orders-api-a"]
     assert "tailLines" not in queries["orders-api-c"]
+
+
+def test_an_app_without_instances_says_so_instead_of_an_empty_stream(client, api_server):
+    serve_orders_api(api_server)
+    sign_in(client)
+
+    with client.websocket_connect(ORDERS_API_LOG_STREAM) as websocket:
+        message = websocket.receive_json()
+
+    assert message == {"instances": 0}
+
+
+def test_the_count_of_followed_instances_is_sent_when_it_changes(client, api_server, monkeypatch):
+    monkeypatch.setattr(logs, "RELIST_SECONDS", 0.1)
+    serve_orders_api(api_server)
+    sign_in(client)
+
+    with client.websocket_connect(ORDERS_API_LOG_STREAM) as websocket:
+        first_count = websocket.receive_json()
+        api_server.serve_log("orders", "orders-api-a", ["order 1 accepted"])
+        serve_orders_api(api_server, pod("orders", "orders-api", "orders-api-a"))
+        later_messages = [websocket.receive_json(), websocket.receive_json()]
+
+    assert first_count == {"instances": 0}
+    assert {"instances": 1} in later_messages
 
 
 def test_closing_the_websocket_ends_the_consoles_requests_to_the_cluster(client, api_server):
@@ -103,8 +136,8 @@ def test_closing_the_websocket_ends_the_consoles_requests_to_the_cluster(client,
     sign_in(client)
 
     with client.websocket_connect(ORDERS_API_LOG_STREAM) as websocket:
-        websocket.receive_json()
-        websocket.receive_json()
+        receive_line(websocket)
+        receive_line(websocket)
         assert wait_until(lambda: api_server.open_log_streams == 2)
 
     # P001-C04-AC4 allows 30 seconds; the console closes its streams as soon as the browser leaves.
@@ -155,8 +188,8 @@ def test_every_log_request_carries_the_users_token(client, api_server):
     sign_in(client)
 
     with client.websocket_connect(ORDERS_API_LOG_STREAM) as websocket:
-        websocket.receive_json()
-        websocket.receive_json()
+        receive_line(websocket)
+        receive_line(websocket)
     client.get("/apps/orders/orders-api/instances/orders-api-a/previous-logs")
 
     log_requests = api_server.log_requests()

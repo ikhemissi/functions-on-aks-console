@@ -66,7 +66,7 @@ async def stream_until_either_side_stops(websocket: WebSocket, open_api_client, 
     stream = logs.AppLogStream(open_api_client, deployment, on_line=thread_safe_putter(lines))
     tasks = [
         asyncio.create_task(send_lines(websocket, lines)),
-        asyncio.create_task(join_new_instances_periodically(stream)),
+        asyncio.create_task(join_new_instances_periodically(websocket, stream)),
         asyncio.create_task(wait_until_browser_leaves(websocket)),
     ]
     try:
@@ -99,9 +99,14 @@ async def send_lines(websocket: WebSocket, lines: asyncio.Queue) -> None:
         await websocket.send_json(asdict(line))
 
 
-async def join_new_instances_periodically(stream: logs.AppLogStream) -> None:
+async def join_new_instances_periodically(websocket: WebSocket, stream: logs.AppLogStream) -> None:
+    instance_count = None
     while True:
-        await asyncio.to_thread(stream.join_new_instances)
+        latest_count = await asyncio.to_thread(stream.join_new_instances)
+        if latest_count != instance_count:
+            # The page says when there is nothing to stream, e.g. an app scaled to zero by KEDA.
+            await websocket.send_json({"instances": latest_count})
+            instance_count = latest_count
         await asyncio.sleep(logs.RELIST_SECONDS)
 
 
