@@ -17,12 +17,12 @@
 ## 3. App list and status (P001-C02)
 
 - [x] 3.1 [cloud agent] Discovery by label and the status rules of D7; verify unit tests for each status and for unlabelled Deployments (P001-C02-AC1 to AC4)
-- [ ] 3.2 [Azure] Verify P001-C02 in the deployed sample, including a bad image tag (AC3) and the 10-second refresh (AC5)
+- [x] 3.2 [Azure] Verify P001-C02 in the deployed sample, including a bad image tag (AC3) and the 10-second refresh (AC5)
 
 ## 4. Instances and scaling (P001-C03)
 
 - [x] 4.1 [cloud agent] App page with instances and the `ScaledObject` (trigger, min, max, current value); verify unit tests for KEDA and fixed apps (AC1, AC2, AC4)
-- [ ] 4.2 [Azure] Queue 10 messages to `invoice-worker`; verify AC3 and record the scale-out time in the design's measurements and verification
+- [x] 4.2 [Azure] Queue 10 messages to `invoice-worker`; verify AC3 and record the scale-out time in the design's measurements and verification
 
 ## 5. Logs (P001-C04)
 
@@ -42,3 +42,5 @@
 - [x] 7.2 [Azure] `azd provision --preview` read (adds only), then provision from scratch; verify no resource of the sample has public network access (`az resource list` per type) and record it in verification
 - [x] 7.3 [Azure] Open a Bastion session, build and deploy the sample apps from the jumpbox; verify V4 and V7 again from inside the network
 - [x] 7.4 [cloud agent] Console behind the internal NGINX of the application routing add-on, the tunnel script (`infra/scripts/open-console.sh`) and the redirect URI `http://localhost:<port>/auth/callback` in `infra/console-identity.tf`; verify shellcheck, `terraform validate` and the console tests
+
+Checked after archiving (2026-12-11): 3.2 with V9, V10 and V18; 4.2 with V11 and V17 (scale-out from zero in 39 s).

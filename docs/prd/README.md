@@ -24,7 +24,7 @@ Start from [TEMPLATE.md](TEMPLATE.md) and [TEMPLATE-capabilities.md](TEMPLATE-ca
 | PRD | Milestone | Status |
 |---|---|---|
 | [PRD-000](PRD-000-product-overview.md) | Product overview: problem, users, objectives, milestones | draft |
-| [PRD-001](PRD-001-see.md) | M1 See | in progress |
+| [PRD-001](PRD-001-see.md) | M1 See | delivered |
 | [PRD-002](PRD-002-manage.md) | M2 Manage | draft |
 | [PRD-003](PRD-003-debug.md) | M3 Debug | draft |
 | [PRD-004](PRD-004-observe.md) | M4 Observe | draft |

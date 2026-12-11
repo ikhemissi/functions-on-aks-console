@@ -12,7 +12,7 @@
 
 </div>
 
-> **Status:** in progress: milestone 1 (See) runs in the private cluster: sign-in as the user, per-namespace access, app statuses, instances and scaling, live and previous logs, and the audit trail are verified ([V9 to V13](docs/verification.md)); the settings view on the cluster and the milestone walkthrough are next.
+> **Status:** milestone 1 (See) delivered on 2026-12-11 and checked on the private cluster ([verification](docs/verification.md)); milestone 2 (Manage: restart, scale, edit settings) is next ([PRD-002](docs/prd/PRD-002-manage.md)).
 
 ![A developer's browser signs in with Microsoft Entra ID and reaches the console through an Azure Bastion tunnel, opened per session, and the console's internal address; nothing in the virtual network takes inbound traffic from the internet. The console, a Kudu-style web app in the private AKS cluster with no rights of its own, exchanges the user's token on their behalf with Entra ID, using its service account's federated token (no secret), and calls the private API server as the user, where Azure RBAC custom roles decide what the user sees: the instances, logs, scaling and settings of the Function apps orders-api (HTTP), invoice-worker (Storage queue) and nightly-report (timer). Azure Monitor keeps public ingestion with Entra authentication only; the apps' telemetry to it is planned.](docs/overview.svg)
 

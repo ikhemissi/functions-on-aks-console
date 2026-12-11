@@ -1,6 +1,6 @@
 # PRD-001 — See: the Function apps of a cluster, their state and logs
 
-**Status:** in progress · **Capabilities:** [PRD-001-see-capabilities.md](PRD-001-see-capabilities.md)
+**Status:** delivered (2026-12-11) · **Capabilities:** [PRD-001-see-capabilities.md](PRD-001-see-capabilities.md)
 
 ## Goal
 
@@ -23,12 +23,12 @@ A developer signs in and sees, without `kubectl`, the Function apps they are all
 
 | # | Capability | Change | Status |
 |---|---|---|---|
-| 1 | P001-C06 — Sample cluster and apps | `m1-see-function-apps` | planned |
-| 2 | P001-C01 — Sign in and see only what my roles allow | `m1-see-function-apps` | planned |
-| 3 | P001-C02 — List of Function apps and their status | `m1-see-function-apps` | planned |
-| 4 | P001-C03 — Instances and scaling | `m1-see-function-apps` | planned |
-| 5 | P001-C04 — Live logs | `m1-see-function-apps` | planned |
-| 6 | P001-C05 — Settings, read-only | `m1-see-function-apps` | planned |
+| 1 | P001-C06 — Sample cluster and apps | `m1-see-function-apps` | delivered |
+| 2 | P001-C01 — Sign in and see only what my roles allow | `m1-see-function-apps` | delivered |
+| 3 | P001-C02 — List of Function apps and their status | `m1-see-function-apps` | delivered |
+| 4 | P001-C03 — Instances and scaling | `m1-see-function-apps` | delivered |
+| 5 | P001-C04 — Live logs | `m1-see-function-apps` | delivered |
+| 6 | P001-C05 — Settings, read-only | `m1-see-function-apps` | delivered |
 
 ## Demo
 
