@@ -1,6 +1,8 @@
 """A fake Kubernetes API server on a local port: answers each path with a configured status and body, filters list items
 by label selector as the API server does, and records the requests, so that tests run the real Kubernetes client without
-a cluster. Pod logs are plain text; a `follow` request stays open, as on a real API server, until the client leaves."""
+a cluster. Pod logs are plain text; a `follow` request stays open, as on a real API server, until the client leaves.
+Writes (POST, PATCH, PUT) are recorded with their body and answered with the configured object; access reviews are
+answered from the denied (verb, resource, namespace) triples, everything else allowed."""
 
 import json
 import select
@@ -13,6 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 LOG_TIME = "2026-12-10T07:00:00.000000000Z"
+ACCESS_REVIEWS_PATH = "/apis/authorization.k8s.io/v1/selfsubjectaccessreviews"
 FOLLOW_LIMIT_SECONDS = 30
 
 
@@ -28,6 +31,10 @@ class FakeApiServer:
         self.requests: list[dict] = []
         self.logs: dict[str, InstanceLog] = {}
         self.open_log_streams = 0
+        self.writes: list[dict] = []
+        self.denied_actions: set[tuple[str, str, str]] = set()
+        self.is_access_review_refused = False
+        self.refused_write_paths: set[str] = set()
         self._lock = threading.Lock()
         self._stopping = threading.Event()
         self._server = ThreadingHTTPServer(("127.0.0.1", 0), self._handler_class())
@@ -42,6 +49,17 @@ class FakeApiServer:
     def serve_log(self, namespace: str, pod: str, lines: list[str], previous_lines: list[str] | None = None) -> None:
         """The log of an instance's container, and of its container before the latest restart (None: no restart)."""
         self.logs[log_path(namespace, pod)] = InstanceLog(lines, previous_lines)
+
+    def deny(self, verb: str, resource: str, namespace: str) -> None:
+        """Access reviews for this action answer `allowed: false`, as the API server does for a missing role."""
+        self.denied_actions.add((verb, resource, namespace))
+
+    def refuse_writes_to(self, path: str) -> None:
+        """Writes to this path get 403, as for a role without write rights; reads still work."""
+        self.refused_write_paths.add(path)
+
+    def writes_to(self, path: str) -> list[dict]:
+        return [write for write in self.writes if write["path"] == path]
 
     def log_requests(self) -> list[dict]:
         return [request for request in self.requests if request["path"].endswith("/log")]
@@ -79,6 +97,59 @@ class FakeApiServer:
                 status, body = fake.responses.get(url.path, forbidden())
                 selector = parse_qs(url.query).get("labelSelector", [""])[0]
                 self.write_json(status, filter_by_label_selector(body, selector))
+
+            def do_POST(self) -> None:
+                self.record_write()
+
+            def do_PATCH(self) -> None:
+                self.record_write()
+
+            def do_PUT(self) -> None:
+                self.record_write()
+
+            def record_write(self) -> None:
+                url = urlparse(self.path)
+                length = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(length) or b"{}")
+                write = {
+                    "method": self.command,
+                    "path": url.path,
+                    "body": body,
+                    "authorization": self.headers["Authorization"],
+                    "content_type": self.headers.get("Content-Type", ""),
+                }
+                if url.path == ACCESS_REVIEWS_PATH:
+                    self.answer_access_review(body)
+                    return
+                fake.writes.append(write)
+                if url.path in fake.refused_write_paths:
+                    self.write_json(*forbidden())
+                    return
+                status, stored = fake.responses.get(url.path, (200, None))
+                if status >= 400:
+                    self.write_json(status, stored or forbidden()[1])
+                    return
+                # Created or replaced objects come back as sent; patched ones as configured, the patch not merged.
+                self.write_json(200, stored if self.command == "PATCH" and stored else body)
+
+            def answer_access_review(self, review: dict) -> None:
+                if fake.is_access_review_refused:
+                    self.write_json(*forbidden())
+                    return
+                attributes = review["spec"]["resourceAttributes"]
+                action = (attributes["verb"], attributes["resource"], attributes.get("namespace", ""))
+                is_allowed = action not in fake.denied_actions
+                answer = {**review, "status": {"allowed": is_allowed, "reason": "" if is_allowed else "denied"}}
+                fake.writes.append(
+                    {
+                        "method": "POST",
+                        "path": ACCESS_REVIEWS_PATH,
+                        "body": review,
+                        "authorization": self.headers["Authorization"],
+                        "content_type": "",
+                    }
+                )
+                self.write_json(201, answer)
 
             def write_log(self, instance_log: InstanceLog, query: dict[str, list[str]]) -> None:
                 is_previous = query.get("previous") == ["true"]
@@ -191,6 +262,7 @@ def deployment(
     is_labelled: bool = True,
     env: list[dict] | None = None,
     env_from: list[dict] | None = None,
+    revision: int | None = None,
 ) -> dict:
     """A Deployment as the API server returns it for a sample app, with the fields the client requires."""
     selector_labels = {"app": name}
@@ -203,7 +275,12 @@ def deployment(
     }
     ready_count = desired if ready is None else ready
     return {
-        "metadata": {"name": name, "namespace": namespace, "labels": labels},
+        "metadata": {
+            "name": name,
+            "namespace": namespace,
+            "labels": labels,
+            "annotations": {"deployment.kubernetes.io/revision": str(revision)} if revision else {},
+        },
         "spec": {
             "replicas": desired,
             "selector": {"matchLabels": selector_labels},
@@ -279,3 +356,26 @@ def scaled_object_list(*scaled_objects: dict) -> dict:
 
 def config_map(namespace: str, name: str, data: dict[str, str]) -> dict:
     return {"kind": "ConfigMap", "apiVersion": "v1", "metadata": {"name": name, "namespace": namespace}, "data": data}
+
+
+def replica_set(namespace: str, app: str, revision: int, image: str, created: str) -> dict:
+    """A ReplicaSet of a Deployment's revision, as the API server keeps them for the history."""
+    labels = {"app": app}
+    return {
+        "metadata": {
+            "name": f"{app}-{revision}",
+            "namespace": namespace,
+            "labels": labels,
+            "creationTimestamp": created,
+            "annotations": {"deployment.kubernetes.io/revision": str(revision)},
+            "ownerReferences": [{"apiVersion": "apps/v1", "kind": "Deployment", "name": app, "uid": f"uid-{app}"}],
+        },
+        "spec": {
+            "selector": {"matchLabels": labels},
+            "template": {"metadata": {"labels": labels}, "spec": {"containers": [{"name": app, "image": image}]}},
+        },
+    }
+
+
+def replica_set_list(*replica_sets: dict) -> dict:
+    return object_list("ReplicaSetList", "apps/v1", list(replica_sets))

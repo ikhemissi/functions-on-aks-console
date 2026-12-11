@@ -7,7 +7,19 @@
   <span class="{{ 'failing' if app.summary.status.is_failing }}">{{ app.summary.status.text }}</span>
   · image tag {{ app.summary.image_tag }}
   · <a href="/apps/{{ app.summary.namespace }}/{{ app.summary.name }}">Refresh</a>
+  · <a href="/apps/{{ app.summary.namespace }}/{{ app.summary.name }}/history">History</a>
 </p>
+{% set app_url = "/apps/" ~ app.summary.namespace ~ "/" ~ app.summary.name %}
+{% set not_allowed = "Your role on this namespace does not allow changes." %}
+{% if done == "restart" %}<p class="notice">Restart started: the instances are replaced one by one.</p>{% endif %}
+{% if done == "scaling" %}<p class="notice">Saved. The next deployment of the app resets these limits to its manifest.</p>{% endif %}
+{% if done == "settings" %}<p class="notice">Settings saved; the app is restarting to use them.</p>{% endif %}
+
+<form method="post" action="{{ app_url }}/restart" onsubmit="return confirm('Restart {{ app.summary.name }}? Its instances are replaced one by one.');">
+  <input type="hidden" name="change_token" value="{{ change_token }}">
+  <button type="submit" {{ "disabled" if not app.permissions.can_restart }}>Restart</button>
+  {% if not app.permissions.can_restart %}<span class="muted">{{ not_allowed }}</span>{% endif %}
+</form>
 
 <h2>Scaling</h2>
 {% if app.scaling %}
@@ -22,6 +34,17 @@
 {% else %}
 <p>Fixed number of instances: {{ app.summary.desired_instances }}</p>
 {% endif %}
+<form method="post" action="{{ app_url }}/scaling" onsubmit="return confirm('Change the scaling of {{ app.summary.name }}?');">
+  <input type="hidden" name="change_token" value="{{ change_token }}">
+  {% if app.scaling %}
+  <label>Minimum <input name="minimum" type="number" min="0" max="100" value="{{ app.scaling.minimum }}"></label>
+  <label>Maximum <input name="maximum" type="number" min="0" max="100" value="{{ app.scaling.maximum }}"></label>
+  {% else %}
+  <label>Instances <input name="instances" type="number" min="0" max="100" value="{{ app.summary.desired_instances }}"></label>
+  {% endif %}
+  <button type="submit" {{ "disabled" if not app.permissions.can_scale }}>Save scaling</button>
+  {% if app.permissions.can_scale %}<span class="muted">The next deployment of the app resets these limits to its manifest.</span>{% else %}<span class="muted">{{ not_allowed }}</span>{% endif %}
+</form>
 
 <h2>Instances</h2>
 {% if app.instances %}
@@ -73,5 +96,23 @@
 </table>
 {% else %}
 <p>No settings.</p>
+{% endif %}
+
+<h3>Settings set in the console</h3>
+{% if not app.is_opted_in_to_console_settings %}
+<p>This app does not read settings from the console. To allow it, add to its Deployment's first container:</p>
+<pre>envFrom:
+  - configMapRef:
+      name: {{ app.summary.name }}-console-settings
+      optional: true</pre>
+{% else %}
+<p class="muted">Kept across deployments. Settings the deployment sets ({{ app.deployment_setting_names | sort | join(", ") }}) and settings from Secrets are read-only here: change them in the app's pipeline, or where the Secret is managed.</p>
+<form method="post" action="{{ app_url }}/settings" onsubmit="return confirm('Save the settings and restart {{ app.summary.name }}?');">
+  <input type="hidden" name="change_token" value="{{ change_token }}">
+  <textarea name="settings" rows="6" cols="60" placeholder="NAME=value, one per line" {{ "disabled" if not app.permissions.can_edit_settings }}>{% for key, value in app.console_settings | dictsort %}{{ key }}={{ value }}
+{% endfor %}</textarea><br>
+  <button type="submit" {{ "disabled" if not app.permissions.can_edit_settings }}>Save and restart</button>
+  {% if not app.permissions.can_edit_settings %}<span class="muted">{{ not_allowed }}</span>{% endif %}
+</form>
 {% endif %}
 {% endblock %}

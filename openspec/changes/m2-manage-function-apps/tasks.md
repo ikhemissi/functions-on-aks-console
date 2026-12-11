@@ -2,18 +2,18 @@
 
 ## 1. Foundations
 
-- [ ] 1.1 [cloud agent] CSRF token per session, Origin check and a confirmation step for changes (D5); verify tests: a post without token or from another origin is refused, a confirmed post goes through
-- [ ] 1.2 [cloud agent] Access checks with `SelfSubjectAccessReview` (D3), falling back to enabled when the review is not answered; verify tests against the fake API server: reader gets disabled controls with the reason (P002-C01-AC2)
+- [x] 1.1 [cloud agent] CSRF token per session, Origin check and a confirmation step for changes (D5); verify tests: a post without token or from another origin is refused, a confirmed post goes through
+- [x] 1.2 [cloud agent] Access checks with `SelfSubjectAccessReview` (D3), falling back to enabled when the review is not answered; verify tests against the fake API server: reader gets disabled controls with the reason (P002-C01-AC2)
 
 ## 2. Restart and scaling (P002-C01, P002-C02)
 
-- [ ] 2.1 [cloud agent] Restart (D1) and scaling limits (D2) with validation and the "next deploy resets" note; verify tests for each scenario of `app-lifecycle`, including that every patch carries the user's token
-- [ ] 2.2 [cloud agent] Deployment history page (D6); verify tests for both scenarios of `deployment-history`
+- [x] 2.1 [cloud agent] Restart (D1) and scaling limits (D2) with validation and the "next deploy resets" note; verify tests for each scenario of `app-lifecycle`, including that every patch carries the user's token
+- [x] 2.2 [cloud agent] Deployment history page (D6); verify tests for both scenarios of `deployment-history`
 
 ## 3. Settings (P002-C03)
 
-- [ ] 3.1 [cloud agent] Settings editing in `<app>-console-settings` (D4), deployment and secret settings read-only, opt-in hint; verify tests for each scenario of `settings-edit`
-- [ ] 3.2 [cloud agent] Sample apps opt in: `envFrom` with the optional console ConfigMap in their manifests; verify the manifest scan test and a test that the console sees them as opted in
+- [x] 3.1 [cloud agent] Settings editing in `<app>-console-settings` (D4), deployment and secret settings read-only, opt-in hint; verify tests for each scenario of `settings-edit`
+- [x] 3.2 [cloud agent] Sample apps opt in: `envFrom` with the optional console ConfigMap in their manifests; verify the manifest scan test and a test that the console sees them as opted in
 
 ## 4. On the cluster
 

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}History of {{ name }} · Functions on AKS console{% endblock %}
+{% block content %}
+<p><a href="/">Function apps</a> / {{ namespace }} / <a href="/apps/{{ namespace }}/{{ name }}">{{ name }}</a></p>
+<h1>History of {{ name }}</h1>
+<p class="muted">The revisions the cluster keeps (the last ten by default), newest first.</p>
+{% if revisions %}
+<table>
+  <thead><tr><th>Revision</th><th>Image tag</th><th>Since</th><th>What changed</th></tr></thead>
+  <tbody>
+  {% for revision in revisions %}
+    <tr>
+      <td>{{ revision.number }}{% if revision.is_current %} (current){% endif %}</td>
+      <td>{{ revision.image_tag }}</td>
+      <td>{{ revision.created }}</td>
+      <td>{{ "Restart or settings change" if revision.is_restart else "Image deployed" }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>The cluster keeps no revision of this app.</p>
+{% endif %}
+{% endblock %}

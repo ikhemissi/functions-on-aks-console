@@ -31,6 +31,11 @@ spec:
           ports:
             - name: http
               containerPort: 80
+          # Settings edited in the Functions console (ADR-0006); optional, so the app starts before the first edit.
+          envFrom:
+            - configMapRef:
+                name: orders-api-console-settings
+                optional: true
           env:
             # Several apps share one host storage account: each needs its own host id.
             - name: AzureFunctionsWebHost__hostid

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="/">Function apps</a> / {{ namespace }} / <a href="/apps/{{ namespace }}/{{ name }}">{{ name }}</a></p>
+<h1>Change not made</h1>
+<p>{{ reason }}</p>
+<p><a href="/apps/{{ namespace }}/{{ name }}">Back to {{ name }}</a></p>
+{% endblock %}

@@ -66,16 +66,18 @@ async def stream_until_either_side_stops(websocket: WebSocket, open_api_client, 
     stream = logs.AppLogStream(open_api_client, deployment, on_line=thread_safe_putter(lines))
     tasks = [
         asyncio.create_task(send_lines(websocket, lines)),
-        asyncio.create_task(join_new_instances_periodically(websocket, stream)),
+        asyncio.create_task(join_new_instances_periodically(stream, lines)),
         asyncio.create_task(wait_until_browser_leaves(websocket)),
     ]
     try:
         await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
     finally:
+        # Nothing awaited here: when the server cancels this handler (shutdown, or a test client leaving), an await in
+        # a cancelled scope would raise again and let the cancellation escape. The cancelled tasks end on their own.
         stream.close()
         for task in tasks:
             task.cancel()
-        await asyncio.gather(*tasks, return_exceptions=True)
+    await asyncio.gather(*tasks, return_exceptions=True)
     await close_if_open(websocket, CLOSE_SERVER_ERROR, "The log stream stopped; reload the page to stream again.")
 
 
@@ -94,18 +96,19 @@ def thread_safe_putter(lines: asyncio.Queue):
 
 
 async def send_lines(websocket: WebSocket, lines: asyncio.Queue) -> None:
+    """The only task that writes to the WebSocket: log lines, and the instance counts put on the same queue."""
     while True:
-        line = await lines.get()
-        await websocket.send_json(asdict(line))
+        message = await lines.get()
+        await websocket.send_json(message if isinstance(message, dict) else asdict(message))
 
 
-async def join_new_instances_periodically(websocket: WebSocket, stream: logs.AppLogStream) -> None:
+async def join_new_instances_periodically(stream: logs.AppLogStream, lines: asyncio.Queue) -> None:
     instance_count = None
     while True:
         latest_count = await asyncio.to_thread(stream.join_new_instances)
         if latest_count != instance_count:
             # The page says when there is nothing to stream, e.g. an app scaled to zero by KEDA.
-            await websocket.send_json({"instances": latest_count})
+            lines.put_nowait({"instances": latest_count})
             instance_count = latest_count
         await asyncio.sleep(logs.RELIST_SECONDS)
 

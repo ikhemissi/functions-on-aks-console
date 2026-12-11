@@ -2,6 +2,7 @@
 
 import re
 import time
+from contextlib import contextmanager
 
 import pytest
 from starlette.websockets import WebSocketDisconnect
@@ -26,6 +27,17 @@ def pods_path(namespace: str) -> str:
 def serve_orders_api(api_server, *pods: dict) -> None:
     api_server.respond(deployment_path("orders", "orders-api"), 200, deployment("orders", "orders-api"))
     api_server.respond(pods_path("orders"), 200, pod_list(*pods))
+
+
+@contextmanager
+def open_log_stream(client, path: str = ORDERS_API_LOG_STREAM):
+    """A log WebSocket that the test leaves as a browser does: Starlette's test client sends the disconnect and cancels
+    the app in the same instant, a race a real server does not have; closing first and letting the console finish its
+    clean-up keeps that race out of the tests."""
+    with client.websocket_connect(path) as websocket:
+        yield websocket
+        websocket.close()
+        time.sleep(0.3)
 
 
 def receive_line(websocket) -> dict:
@@ -58,7 +70,7 @@ def test_lines_of_two_instances_arrive_through_the_websocket_tagged_with_their_i
     api_server.serve_log("orders", "orders-api-b", ["order 2 accepted"])
     sign_in(client)
 
-    with client.websocket_connect(ORDERS_API_LOG_STREAM) as websocket:
+    with open_log_stream(client) as websocket:
         received = [receive_line(websocket), receive_line(websocket)]
 
     assert sorted(received, key=lambda line: line["instance"]) == [
@@ -74,7 +86,7 @@ def test_an_instance_added_during_the_stream_joins_it(client, api_server, monkey
     api_server.serve_log("orders", "orders-api-a", ["order 1 accepted"])
     sign_in(client)
 
-    with client.websocket_connect(ORDERS_API_LOG_STREAM) as websocket:
+    with open_log_stream(client) as websocket:
         first_line = receive_line(websocket)
         api_server.serve_log("orders", "orders-api-c", ["order 3 accepted"])
         serve_orders_api(api_server, first, pod("orders", "orders-api", "orders-api-c"))
@@ -91,7 +103,7 @@ def test_the_stream_opens_on_the_last_lines_and_a_joining_instance_from_its_firs
     api_server.serve_log("orders", "orders-api-a", ["order 1 accepted"])
     sign_in(client)
 
-    with client.websocket_connect(ORDERS_API_LOG_STREAM) as websocket:
+    with open_log_stream(client) as websocket:
         receive_line(websocket)
         api_server.serve_log("orders", "orders-api-c", ["order 3 accepted"])
         serve_orders_api(api_server, first, pod("orders", "orders-api", "orders-api-c"))
@@ -106,7 +118,7 @@ def test_an_app_without_instances_says_so_instead_of_an_empty_stream(client, api
     serve_orders_api(api_server)
     sign_in(client)
 
-    with client.websocket_connect(ORDERS_API_LOG_STREAM) as websocket:
+    with open_log_stream(client) as websocket:
         message = websocket.receive_json()
 
     assert message == {"instances": 0}
@@ -117,7 +129,7 @@ def test_the_count_of_followed_instances_is_sent_when_it_changes(client, api_ser
     serve_orders_api(api_server)
     sign_in(client)
 
-    with client.websocket_connect(ORDERS_API_LOG_STREAM) as websocket:
+    with open_log_stream(client) as websocket:
         first_count = websocket.receive_json()
         api_server.serve_log("orders", "orders-api-a", ["order 1 accepted"])
         serve_orders_api(api_server, pod("orders", "orders-api", "orders-api-a"))
@@ -135,7 +147,7 @@ def test_closing_the_websocket_ends_the_consoles_requests_to_the_cluster(client,
     api_server.serve_log("orders", "orders-api-b", ["order 2 accepted"])
     sign_in(client)
 
-    with client.websocket_connect(ORDERS_API_LOG_STREAM) as websocket:
+    with open_log_stream(client) as websocket:
         receive_line(websocket)
         receive_line(websocket)
         assert wait_until(lambda: api_server.open_log_streams == 2)
@@ -187,7 +199,7 @@ def test_every_log_request_carries_the_users_token(client, api_server):
     api_server.serve_log("orders", "orders-api-b", ["order 2 accepted"])
     sign_in(client)
 
-    with client.websocket_connect(ORDERS_API_LOG_STREAM) as websocket:
+    with open_log_stream(client) as websocket:
         receive_line(websocket)
         receive_line(websocket)
     client.get("/apps/orders/orders-api/instances/orders-api-a/previous-logs")

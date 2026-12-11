@@ -9,6 +9,8 @@ from functools import cache, partial
 from console import cluster
 from console.app_settings import Setting, settings_of
 from console.app_status import FunctionAppSummary, list_order, summarise
+from console.changes import console_settings_name, deployment_setting_names, is_opted_in_to_console_settings
+from console.permissions import ChangePermissions, change_permissions
 from console.scaling import Instance, KedaScaling, instances_of, keda_scaling, scaled_object_for
 from console.settings import Settings
 
@@ -19,6 +21,10 @@ class FunctionAppDetails:
     instances: list[Instance]
     scaling: KedaScaling | None
     settings: list[Setting]
+    permissions: ChangePermissions
+    is_opted_in_to_console_settings: bool
+    console_settings: dict[str, str]
+    deployment_setting_names: set[str]
 
 
 def list_function_apps(settings: Settings, aks_token: str) -> list[FunctionAppSummary]:
@@ -49,11 +55,19 @@ def read_function_app(settings: Settings, aks_token: str, namespace: str, name: 
         scaled_object = scaled_object_for(cluster.list_scaled_objects(api_client, namespace), name)
         # Each config map is read once, however many settings come from it.
         read_config_map = cache(partial(cluster.read_config_map_data, api_client, namespace))
+        console_config_map = console_settings_name(name)
         # The Functions host is the app's first container; a sidecar's settings are not the app's.
-        app_settings = settings_of(deployment.spec.template.spec.containers[0], read_config_map)
+        app_settings = settings_of(deployment.spec.template.spec.containers[0], read_config_map, console_config_map)
+        permissions = change_permissions(api_client, namespace, name, is_scaled_by_keda=scaled_object is not None)
+        is_opted_in = is_opted_in_to_console_settings(deployment)
+        console_settings = (read_config_map(console_config_map) or {}) if is_opted_in else {}
     return FunctionAppDetails(
         summary=summarise(deployment, pods, scaled_object is not None, now),
         instances=instances_of(pods, now),
         scaling=keda_scaling(scaled_object) if scaled_object else None,
         settings=app_settings,
+        permissions=permissions,
+        is_opted_in_to_console_settings=is_opted_in,
+        console_settings=console_settings,
+        deployment_setting_names=deployment_setting_names(deployment),
     )

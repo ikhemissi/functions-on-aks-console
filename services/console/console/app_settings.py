@@ -6,7 +6,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 SECRET_MASK = "••••"
-SECRET_NOTE = "your role grants no access to secrets"
+SECRET_NOTE = "your role grants no access to secrets; managed where the Secret is managed"
+CONSOLE_SOURCE = "set in the console"
 
 ConfigMapReader = Callable[[str], dict[str, str] | None]
 
@@ -19,11 +20,17 @@ class Setting:
     note: str = ""
 
 
-def settings_of(container, read_config_map: ConfigMapReader) -> list[Setting]:
+def settings_of(container, read_config_map: ConfigMapReader, console_config_map: str = "") -> list[Setting]:
     """The settings of one container, in the order Kubernetes applies them: envFrom sources first, then env entries,
-    which override them."""
+    which override them. Settings from `console_config_map` are the ones the console owns (ADR-0006)."""
     settings = []
     for env_source in container.env_from or []:
+        is_console_source = (
+            env_source.config_map_ref is not None and env_source.config_map_ref.name == console_config_map
+        )
+        if is_console_source:
+            settings += console_settings_from(read_config_map(console_config_map))
+            continue
         settings += settings_from_env_source(env_source, read_config_map)
     for variable in container.env or []:
         settings.append(setting_from_variable(variable, read_config_map))
@@ -41,6 +48,11 @@ def settings_from_env_source(env_source, read_config_map: ConfigMapReader) -> li
     if data is None:
         return [Setting(f"{prefix}* (every key)", source, "", "config map not found or not readable with your role")]
     return [Setting(f"{prefix}{key}", source, value) for key, value in sorted(data.items())]
+
+
+def console_settings_from(data: dict[str, str] | None) -> list[Setting]:
+    """None: the console has saved no setting yet (the app references the ConfigMap as optional)."""
+    return [Setting(key, CONSOLE_SOURCE, value) for key, value in sorted((data or {}).items())]
 
 
 def setting_from_variable(variable, read_config_map: ConfigMapReader) -> Setting:

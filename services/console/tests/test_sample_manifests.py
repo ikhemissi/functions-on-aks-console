@@ -34,3 +34,14 @@ def test_the_scan_catches_a_connection_string_and_a_sas_token():
 
     assert "connection string" in secrets_in(connection)
     assert "SAS token" in secrets_in(sas)
+
+
+def test_every_sample_app_opts_in_to_settings_set_in_the_console():
+    deployments = [manifest for manifest in SAMPLE_MANIFESTS if manifest.name == "deployment.tmpl.yaml"]
+    assert len(deployments) == 3
+    for manifest in deployments:
+        app = manifest.parent.parent.name
+        text = manifest.read_text()
+
+        assert f"name: {app}-console-settings" in text, manifest
+        assert "optional: true" in text, manifest

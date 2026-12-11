@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Creates the two fictional test users of P001-C01 (task 1.3 of m1-see-function-apps) and gives them a Temporary
 # Access Pass to sign in with, so that no password is ever shown or kept:
-#   - a reader, with the Functions console reader role on the "orders" namespace only (AC2);
+#   - a reader, with the Functions console reader role on the "orders" namespace (P001-C01-AC2) and the operator role
+#     on the "invoices" namespace (milestone 2, D32);
 #   - a user with no role on the cluster (AC3).
 # Their object IDs go to the azd environment; infra/hooks/predown/80-delete-test-users.sh deletes them.
 # Needs: az signed in as a user who may create users and role assignments, and PowerShell 7 with the
@@ -33,9 +34,11 @@ no_role_id=$(create_user console-no-role "Functions console test user without ro
 azd env set TEST_READER_OBJECT_ID "$reader_id"
 azd env set TEST_NO_ROLE_OBJECT_ID "$no_role_id"
 
-echo "== Reader role on the orders namespace"
+echo "== Reader role on the orders namespace, operator role on the invoices namespace (D32)"
 az role assignment create --assignee-object-id "$reader_id" --assignee-principal-type User \
   --role "$reader_role_id" --scope "$cluster_id/namespaces/orders" -o none
+az role assignment create --assignee-object-id "$reader_id" --assignee-principal-type User \
+  --role "$(azd env get-value CONSOLE_OPERATOR_ROLE_ID)" --scope "$cluster_id/namespaces/invoices" -o none
 
 echo "== Temporary Access Passes (sign in to Microsoft Graph when asked)"
 pwsh -NoProfile -File "$(dirname "$0")/create-temporary-access-passes.ps1" \

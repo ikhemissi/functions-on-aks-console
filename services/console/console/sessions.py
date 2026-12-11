@@ -17,6 +17,8 @@ class Session:
     pending_flow: dict | None = None
     return_to: str = "/"
     user: SignedInUser | None = None
+    # Sent with every change form: a post from another site cannot know it (design D5 of m2-manage-function-apps).
+    change_token: str = field(default_factory=lambda: secrets.token_urlsafe(32))
 
     @property
     def is_signed_in(self) -> bool:

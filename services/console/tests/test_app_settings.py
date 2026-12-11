@@ -59,7 +59,7 @@ def test_secret_values_are_masked_and_the_secrets_api_is_never_called(client, ap
 
     settings = setting_rows(client.get("/apps/orders/orders-api").text)
 
-    masked = "•••• (your role grants no access to secrets)"
+    masked = "•••• (your role grants no access to secrets; managed where the Secret is managed)"
     assert settings["PAYMENT_API_TOKEN"] == ("secret orders-secrets", masked)
     assert settings["* (every key)"] == ("secret orders-func-keys", masked)
     assert not any("/secrets" in request["path"] for request in api_server.requests)
