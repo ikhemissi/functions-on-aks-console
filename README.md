@@ -118,8 +118,8 @@ Either way, the cost runs while the cluster runs and the setting is on, not whil
 ## Daily use
 
 1. `infra/scripts/bastion-up.sh 2`: a Bastion session for two hours (about 11 minutes to create; the reaper removes it afterwards).
-2. `infra/scripts/bastion-tunnel.sh`, in its own terminal: SSH to the jumpbox through Bastion, with your Entra identity.
-3. `infra/scripts/open-console.sh`, in another terminal, then open `http://localhost:8400` and sign in: you see the Function apps your roles allow, their status, instances, scaling and settings, and from an app's page its live logs ([V9](docs/verification.md), [V11](docs/verification.md)).
+2. `infra/scripts/keep-console-open.sh`, in its own terminal: SSH to the jumpbox through Bastion with your Entra identity, and `http://localhost:8400` forwarded to the console; it renews the tunnel's one-hour certificate by itself.
+3. Open `http://localhost:8400` and sign in: you see the Function apps your roles allow, their status, instances, scaling and settings, and from an app's page its live logs ([V9](docs/verification.md), [V11](docs/verification.md)).
 
 Give developers the *Functions console reader* role on their namespaces (`<cluster id>/namespaces/<name>`); the console shows nothing more than that role allows.
 
