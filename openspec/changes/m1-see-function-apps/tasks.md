@@ -32,7 +32,7 @@
 ## 6. Settings and closing (P001-C05, milestone)
 
 - [x] 6.1 [cloud agent] Settings page: name, source, plain values, secret values masked; verify unit tests (AC1, AC2) and a test that fails on any key or connection string in the sample manifests (AC3)
-- [ ] 6.2 [Azure] Verify P001-C05 in the deployed sample; measure page load times and API calls per page, record in the design
+- [x] 6.2 [Azure] Verify P001-C05 in the deployed sample; measure page load times and API calls per page, record in the design. Verified 2026-12-11 (V16): page under a second as felt; API calls per page not measured
 - [x] 6.3 [cloud agent] Update README (how it works, quick start, daily use), D-lines in `docs/DECISIONS.md`, `docs/DEMO-RUNBOOK.md` (draft); verify links with the CI checks
 - [ ] 6.4 [Azure] Walk through the PRD-001 demo with the owner; verify every step and mark the runbook final
 

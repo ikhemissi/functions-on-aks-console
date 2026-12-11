@@ -61,4 +61,5 @@ infrastructure or services: it lists pitfalls known for this kind of project.
 - `az rest` on Graph authentication methods (Temporary Access Pass, its policy) returns 403: the Azure CLI's token lacks those scopes; use Microsoft Graph PowerShell (`Connect-MgGraph -Scopes UserAuthenticationMethod.ReadWrite.All`), and request no scope you don't use.
 - `Connect-MgGraph -UseDeviceCode` gives up after 120 seconds: start it only when the person is ready to type the code, and print the code unbuffered (no `| grep`).
 - `kubectl auth can-i --as <oid> --as-user-extra oid=<oid>` is refused under Azure RBAC, even to a cluster admin: check a user's rights by signing in as that user (test users with Temporary Access Passes).
+- `azd deploy` (kubectl apply) leaves environment variables added with `kubectl set env`: remove them with `kubectl set env deploy/<name> NAME-` after a manual check.
 Add a pitfall here every time something bites you, in one line: the symptom, then what to do.
