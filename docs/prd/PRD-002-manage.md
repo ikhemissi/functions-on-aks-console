@@ -1,6 +1,6 @@
 # PRD-002 — Manage: restart, scale, settings, deployment history
 
-**Status:** draft · **Capabilities:** [PRD-002-manage-capabilities.md](PRD-002-manage-capabilities.md)
+**Status:** planned · **Capabilities:** [PRD-002-manage-capabilities.md](PRD-002-manage-capabilities.md)
 
 ## Goal
 
@@ -16,7 +16,7 @@ A developer with the operator role makes the everyday changes Kudu and the App S
 
 ## Prerequisites
 
-M1 delivered; the operator role defined (P001-C01 open decision).
+M1 delivered; the operator role exists (ADR-0002); [ADR-0006](../adr/ADR-0006-console-owned-settings.md) accepted; the sample apps opt in to console settings.
 
 ## Delivery plan
 
@@ -29,7 +29,7 @@ M1 delivered; the operator role defined (P001-C01 open decision).
 
 ## Demo
 
-Restart `orders-api` with no failed request; raise `invoice-worker`'s maximum to 20; change a setting and see the new value in the logs; show the history of image changes; show the same buttons disabled for a reader.
+Restart `orders-api` while orders keep coming, with no failed order; raise `invoice-worker`'s maximum to 20; add a setting, see the app restart with it, deploy the app again and see the setting kept; show the history with the restart as its own entry; show the same buttons disabled for a reader, and the restart in the audit log under the operator's name.
 
 ## Out of scope
 
