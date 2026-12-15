@@ -5,7 +5,9 @@
 #     on the "invoices" namespace (milestone 2, D32);
 #   - a user with no role on the cluster (AC3).
 # Their object IDs go to the azd environment; infra/hooks/predown/80-delete-test-users.sh deletes them.
-# Needs: az signed in as a user who may create users and role assignments, and PowerShell 7 with the
+# Needs: az signed in as a user who may create users and role assignments; for the passes, the Authentication
+# Administrator Entra role active (activate it in Privileged Identity Management first, when it is eligible) and
+# PowerShell 7 with the
 # Microsoft.Graph.Authentication module (the Temporary Access Passes; device-code sign-in).
 #   infra/scripts/create-test-users.sh
 set -euo pipefail

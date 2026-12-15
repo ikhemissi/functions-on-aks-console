@@ -62,4 +62,6 @@ infrastructure or services: it lists pitfalls known for this kind of project.
 - `Connect-MgGraph -UseDeviceCode` gives up after 120 seconds: start it only when the person is ready to type the code, and print the code unbuffered (no `| grep`).
 - `kubectl auth can-i --as <oid> --as-user-extra oid=<oid>` is refused under Azure RBAC, even to a cluster admin: check a user's rights by signing in as that user (test users with Temporary Access Passes).
 - `azd deploy` (kubectl apply) leaves environment variables added with `kubectl set env`: remove them with `kubectl set env deploy/<name> NAME-` after a manual check.
+- Creating a Temporary Access Pass returns 403 `accessDenied` although the Graph sign-in worked: the Authentication Administrator role (PIM) has expired; activate it, then sign in to Graph again.
+- `kubectl port-forward` to a Service pins one pod: load sent through it fails when a restart replaces that pod; send load from a pod in the cluster (`send-orders-steadily.sh`).
 Add a pitfall here every time something bites you, in one line: the symptom, then what to do.
