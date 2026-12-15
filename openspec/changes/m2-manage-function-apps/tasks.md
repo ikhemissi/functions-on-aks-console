@@ -19,7 +19,7 @@
 
 - [x] 4.1 [Azure] Operator role on `invoices` for the test user (`create-test-users.sh`), deploy from the jumpbox; verify the user is reader on `orders` and operator on `invoices` by signing in
 - [x] 4.2 [Azure] Verify D3's reviews and the operator's patch/create rights on the cluster (buttons enabled on `invoices`, disabled on `orders`); record in verification
-- [ ] 4.3 [Azure] Restart `orders-api` under one order a second as the owner (`infra/scripts/send-orders-steadily.sh`, from the jumpbox); verify no failed order and the audit entry (P002-C01-AC1, AC3); record the restart duration
+- [x] 4.3 [Azure] Restart `orders-api` under one order a second as the owner (`infra/scripts/send-orders-steadily.sh`, from the jumpbox); verify no failed order and the audit entry (P002-C01-AC1, AC3); record the restart duration
 - [ ] 4.4 [Azure] Raise `invoice-worker`'s maximum to 20; verify it applies within 30 s (P002-C02-AC1); then `azd deploy invoice-worker` resets it (AC4)
 - [ ] 4.5 [Azure] Add `ORDERS_CURRENCY=EUR` to `orders-api`; verify the instances have it, then `azd deploy orders-api` keeps it (P002-C03-AC1, AC4)
 - [ ] 4.6 [Azure] History of `orders-api` after the restart and the settings change (P002-C04); walkthrough of the PRD-002 demo with the owner; README, runbook, verification

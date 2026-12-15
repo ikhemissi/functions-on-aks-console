@@ -14,9 +14,10 @@ spec:
       app: invoice-worker
   strategy:
     type: RollingUpdate
+    # Replace in place: the small sample cluster has no room for an extra instance during a restart (D35).
     rollingUpdate:
-      maxUnavailable: 0
-      maxSurge: 1
+      maxUnavailable: 1
+      maxSurge: 0
   template:
     metadata:
       labels:
