@@ -45,6 +45,27 @@ def test_each_instance_shows_its_state_age_restarts_and_node(client, api_server)
     ]
 
 
+def test_an_instance_waiting_for_a_node_says_why(client, api_server):
+    api_server.respond(deployment_path("orders", "orders-api"), 200, deployment("orders", "orders-api", desired=1))
+    waiting = pod("orders", "orders-api", "orders-api-c", is_ready=False, node=None, age=timedelta(minutes=2))
+    waiting["status"]["conditions"].append(
+        {
+            "type": "PodScheduled",
+            "status": "False",
+            "reason": "Unschedulable",
+            "message": "0/2 nodes are available: 2 Insufficient cpu. preemption: 0/2 nodes are available.",
+        }
+    )
+    api_server.respond(pods_path("orders"), 200, pod_list(waiting))
+    sign_in(client)
+
+    response = client.get("/apps/orders/orders-api")
+
+    assert table_rows(response.text) == [
+        ("orders-api-c", "Starting", "2 min", "0", "not placed on a node yet: no node has enough free CPU"),
+    ]
+
+
 def test_an_app_scaled_by_a_queue_shows_its_trigger_bounds_and_instance_count(client, api_server):
     worker = deployment("invoices", "invoice-worker", desired=1)
     api_server.respond(deployment_path("invoices", "invoice-worker"), 200, worker)

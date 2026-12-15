@@ -306,7 +306,7 @@ def pod(
     is_ready: bool = True,
     waiting_reason: str | None = None,
     restarts: int = 0,
-    node: str = "aks-system-0",
+    node: str | None = "aks-system-0",
     age: timedelta = timedelta(minutes=30),
 ) -> dict:
     """A Pod of a sample app, with the container status fields the client requires."""

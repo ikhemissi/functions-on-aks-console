@@ -14,6 +14,7 @@
 
 - [x] 3.1 [cloud agent] Settings editing in `<app>-console-settings` (D4), deployment and secret settings read-only, opt-in hint; verify tests for each scenario of `settings-edit`
 - [x] 3.2 [cloud agent] Sample apps opt in: `envFrom` with the optional console ConfigMap in their manifests; verify the manifest scan test and a test that the console sees them as opted in
+- [x] 3.3 [cloud agent] An instance waiting for a node says why (scheduler reason, D36); verify `test_an_instance_waiting_for_a_node_says_why`
 
 ## 4. On the cluster
 

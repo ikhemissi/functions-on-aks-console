@@ -23,6 +23,8 @@ TRIGGER_NAMES = {
     "memory": "Memory",
     "prometheus": "Prometheus metric",
 }
+# The scheduler's words for a resource no node has room for, and the console's.
+SCHEDULER_SHORTAGES = {"Insufficient cpu": "CPU", "Insufficient memory": "memory"}
 
 
 @dataclass(frozen=True)
@@ -54,8 +56,34 @@ def instance_of(pod, now: datetime) -> Instance:
         state=instance_state(pod),
         age=format_age(now - created) if created else "unknown",
         restart_count=sum(status.restart_count for status in statuses),
-        node=pod.spec.node_name or "not placed on a node yet",
+        node=node_of(pod),
     )
+
+
+def node_of(pod) -> str:
+    """The pod's node or, while it has none, the scheduler's reason in plain words (D36)."""
+    if pod.spec.node_name:
+        return pod.spec.node_name
+    conditions = (pod.status.conditions or []) if pod.status else []
+    unschedulable = next(
+        (
+            condition
+            for condition in conditions
+            if condition.type == "PodScheduled" and condition.status == "False" and condition.reason == "Unschedulable"
+        ),
+        None,
+    )
+    if unschedulable is None:
+        return "not placed on a node yet"
+    return f"not placed on a node yet: {why_unschedulable(unschedulable.message or '')}"
+
+
+def why_unschedulable(scheduler_message: str) -> str:
+    """The scheduler writes, for example, "0/2 nodes are available: 2 Insufficient cpu."."""
+    missing = [words for marker, words in SCHEDULER_SHORTAGES.items() if marker in scheduler_message]
+    if missing:
+        return f"no node has enough free {' or '.join(missing)}"
+    return scheduler_message or "the scheduler gave no reason"
 
 
 def instance_state(pod) -> str:
