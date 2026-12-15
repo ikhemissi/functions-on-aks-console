@@ -9,7 +9,7 @@ from functools import cache, partial
 from console import cluster
 from console.app_settings import Setting, settings_of
 from console.app_status import FunctionAppSummary, list_order, summarise
-from console.changes import console_settings_name, deployment_setting_names, is_opted_in_to_console_settings
+from console.changes import console_settings_name, is_opted_in_to_console_settings
 from console.permissions import ChangePermissions, change_permissions
 from console.scaling import Instance, KedaScaling, instances_of, keda_scaling, scaled_object_for
 from console.settings import Settings
@@ -24,7 +24,6 @@ class FunctionAppDetails:
     permissions: ChangePermissions
     is_opted_in_to_console_settings: bool
     console_settings: dict[str, str]
-    deployment_setting_names: set[str]
 
 
 def list_function_apps(settings: Settings, aks_token: str) -> list[FunctionAppSummary]:
@@ -69,5 +68,4 @@ def read_function_app(settings: Settings, aks_token: str, namespace: str, name: 
         permissions=permissions,
         is_opted_in_to_console_settings=is_opted_in,
         console_settings=console_settings,
-        deployment_setting_names=deployment_setting_names(deployment),
     )

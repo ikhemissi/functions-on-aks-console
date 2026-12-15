@@ -106,7 +106,7 @@
       name: {{ app.summary.name }}-console-settings
       optional: true</pre>
 {% else %}
-<p class="muted">Kept across deployments. Settings the deployment sets ({{ app.deployment_setting_names | sort | join(", ") }}) and settings from Secrets are read-only here: change them in the app's pipeline, or where the Secret is managed.</p>
+<p class="muted">Kept across deployments. Only these can be changed here; the other settings in the table above come from the app's deployment.</p>
 <form method="post" action="{{ app_url }}/settings" onsubmit="return confirm('Save the settings and restart {{ app.summary.name }}?');">
   <input type="hidden" name="change_token" value="{{ change_token }}">
   <textarea name="settings" rows="6" cols="60" placeholder="NAME=value, one per line" {{ "disabled" if not app.permissions.can_edit_settings }}>{% for key, value in app.console_settings | dictsort %}{{ key }}={{ value }}
