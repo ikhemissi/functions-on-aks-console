@@ -156,7 +156,7 @@ def test_a_directory_lists_its_entries_directories_first(client, api_server, ins
         b"f\t120\t1765875600.0\thost.json\0d\t4096\t1765875600.0\t.python_packages\0f\t900\t1765875600.0\torders.py\0"
     )
     instances.answer(
-        ["find", APP_DIRECTORY, "-mindepth", "1", "-maxdepth", "1", "-printf", "%y\t%s\t%T@\t%f\0"], listing
+        ["find", APP_DIRECTORY, "-mindepth", "1", "-maxdepth", "1", "-printf", r"%y\t%s\t%T@\t%f\0"], listing
     )
     sign_in(client)
 
@@ -173,7 +173,7 @@ def test_a_file_name_with_shell_characters_is_given_as_an_argument(client, api_s
 
     client.get(f"{ORDERS_INSTANCE}/files/download", params={"path": "/home/site/wwwroot/a;rm -rf x"})
 
-    assert instances.calls[0].argv == ["stat", "--printf", "%F\t%s", "--", "/home/site/wwwroot/a;rm -rf x"]
+    assert instances.calls[0].argv == ["stat", "--printf", r"%F\t%s", "--", "/home/site/wwwroot/a;rm -rf x"]
     assert len(instances.calls) == 1
 
 
@@ -181,7 +181,7 @@ def test_a_downloaded_file_has_the_exact_content(client, api_server, instances):
     serve_orders_api(api_server)
     content = b'{\n  "version": "2.0"\n}\n\x00\xff'
     host_json = f"{APP_DIRECTORY}/host.json"
-    instances.answer(["stat", "--printf", "%F\t%s", "--", host_json], stdout=f"regular file\t{len(content)}".encode())
+    instances.answer(["stat", "--printf", r"%F\t%s", "--", host_json], stdout=f"regular file\t{len(content)}".encode())
     instances.answer(["base64", "-w", "0", "--", host_json], stdout=base64.b64encode(content))
     sign_in(client)
 
@@ -196,7 +196,7 @@ def test_a_downloaded_file_has_the_exact_content(client, api_server, instances):
 def test_a_file_above_100_mb_is_refused_with_its_size(client, api_server, instances):
     serve_orders_api(api_server)
     large_file = "/tmp/dump.bin"
-    instances.answer(["stat", "--printf", "%F\t%s", "--", large_file], stdout=b"regular file\t209715200")
+    instances.answer(["stat", "--printf", r"%F\t%s", "--", large_file], stdout=b"regular file\t209715200")
     sign_in(client)
 
     response = client.get(f"{ORDERS_INSTANCE}/files/download", params={"path": large_file})
@@ -204,6 +204,18 @@ def test_a_file_above_100_mb_is_refused_with_its_size(client, api_server, instan
     assert response.status_code == 400
     assert "The file is 200 MB; downloads are limited to 100 MB." in response.text
     assert len(instances.calls) == 1
+
+
+def test_no_argument_sent_to_an_instance_holds_a_nul_character(client, api_server, instances):
+    """An exec argument with a NUL fails in the instance ("invalid argument", seen on the cluster 2026-12-16)."""
+    serve_orders_api(api_server)
+    sign_in(client)
+
+    client.get(f"{ORDERS_INSTANCE}/files?path={APP_DIRECTORY}")
+    client.get(f"{ORDERS_INSTANCE}/files/download", params={"path": f"{APP_DIRECTORY}/host.json"})
+
+    assert instances.calls
+    assert all("\0" not in argument for call in instances.calls for argument in call.argv)
 
 
 # Environment and processes (P003-C03)

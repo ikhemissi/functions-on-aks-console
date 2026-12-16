@@ -8,6 +8,7 @@ import posixpath
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from kubernetes import client as kubernetes
+from starlette.concurrency import run_in_threadpool
 
 from console import auth, cluster, files, runtime, shell
 from console.change_requests import ChangeRefusedError, change_token_of, read_change_form
@@ -118,7 +119,10 @@ async def run_command(request: Request, user: auth.CurrentUser, namespace: str, 
         return RedirectResponse(f"{url}/console", status_code=303)
     argv = shell.command_argv(console.directory, command)
     try:
-        result = inside_instance(request, namespace, name, instance, lambda run, deployment, read: run(argv))
+        # A command can run 30 seconds: off the event loop, so that other pages and the health probe keep answering.
+        result = await run_in_threadpool(
+            inside_instance, request, namespace, name, instance, lambda run, deployment, read: run(argv)
+        )
     except DebugRefused as error:
         return refused_page(request, error, namespace, name)
     shell.record_result(console, command, result, now)

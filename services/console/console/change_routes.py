@@ -5,6 +5,7 @@ was done, or a page saying why it was refused."""
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from kubernetes import client as kubernetes
+from starlette.concurrency import run_in_threadpool
 
 from console import auth, changes, cluster
 from console.change_requests import ChangeRefusedError, read_change_form
@@ -36,9 +37,8 @@ async def make_change(request: Request, namespace: str, name: str, change) -> HT
     user = auth.signed_in_user(request)
     aks_token = request.app.state.identity.aks_token(user.account_id)
     try:
-        with cluster.api_client_for(request.app.state.settings, aks_token) as api_client:
-            deployment = cluster.read_labelled_deployment(api_client, namespace, name)
-            done = change(api_client, deployment, form)
+        # The Kubernetes client blocks: off the event loop, so that other pages and the health probe keep answering.
+        done = await run_in_threadpool(apply_change, request, aks_token, namespace, name, form, change)
     except changes.InvalidChangeError as error:
         return refused(request, str(error), namespace, name, 400)
     except cluster.NoAccessError:
@@ -48,6 +48,12 @@ async def make_change(request: Request, namespace: str, name: str, change) -> HT
             raise
         return refused(request, NOT_ALLOWED_REASON, namespace, name, HTTP_FORBIDDEN)
     return RedirectResponse(f"{app_url(namespace, name)}?done={done}", status_code=303)
+
+
+def apply_change(request: Request, aks_token: str, namespace: str, name: str, form: dict[str, str], change) -> str:
+    with cluster.api_client_for(request.app.state.settings, aks_token) as api_client:
+        deployment = cluster.read_labelled_deployment(api_client, namespace, name)
+        return change(api_client, deployment, form)
 
 
 def restart(api_client, deployment, form: dict[str, str]) -> str:

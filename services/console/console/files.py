@@ -43,8 +43,9 @@ def parent_of(path: str) -> str:
 
 
 def listing_argv(directory: str) -> list[str]:
-    # NUL ends each entry and the name comes last, so names with tabs or new lines stay whole.
-    return ["find", directory, "-mindepth", "1", "-maxdepth", "1", "-printf", "%y\t%s\t%T@\t%f\0"]
+    # NUL ends each entry and the name comes last, so names with tabs or new lines stay whole. The escapes are for find
+    # to expand: an exec argument cannot hold a NUL character itself.
+    return ["find", directory, "-mindepth", "1", "-maxdepth", "1", "-printf", r"%y\t%s\t%T@\t%f\0"]
 
 
 def parse_listing(output: bytes) -> list[FileEntry]:
@@ -62,7 +63,7 @@ def format_time(seconds_since_epoch: float) -> str:
 
 
 def stat_argv(path: str) -> list[str]:
-    return ["stat", "--printf", "%F\t%s", "--", path]
+    return ["stat", "--printf", r"%F\t%s", "--", path]
 
 
 def check_downloadable(stat_result: CommandResult) -> int:
