@@ -1,0 +1,8 @@
+<table>
+  <thead><tr><th>Process id</th><th>CPU %</th><th>Memory (MB)</th><th>Command</th></tr></thead>
+  <tbody>
+  {% for process in processes %}
+    <tr><td>{{ process.pid }}</td><td>{{ process.cpu_percent }}</td><td>{{ process.memory_mb }}</td><td>{{ process.command }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>

@@ -2,7 +2,7 @@
 by label selector as the API server does, and records the requests, so that tests run the real Kubernetes client without
 a cluster. Pod logs are plain text; a `follow` request stays open, as on a real API server, until the client leaves.
 Writes (POST, PATCH, PUT) are recorded with their body and answered with the configured object; access reviews are
-answered from the denied (verb, resource, namespace) triples, everything else allowed."""
+answered from the denied (verb, resource, namespace) triples, a subresource written `pods/exec`, everything else allowed."""
 
 import json
 import select
@@ -137,7 +137,10 @@ class FakeApiServer:
                     self.write_json(*forbidden())
                     return
                 attributes = review["spec"]["resourceAttributes"]
-                action = (attributes["verb"], attributes["resource"], attributes.get("namespace", ""))
+                resource = attributes["resource"]
+                if attributes.get("subresource"):
+                    resource = f"{resource}/{attributes['subresource']}"
+                action = (attributes["verb"], resource, attributes.get("namespace", ""))
                 is_allowed = action not in fake.denied_actions
                 answer = {**review, "status": {"allowed": is_allowed, "reason": "" if is_allowed else "denied"}}
                 fake.writes.append(

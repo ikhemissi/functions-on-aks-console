@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Console of {{ instance }} · Functions on AKS console{% endblock %}
+{% block content %}
+{% include "instance_nav.html" %}
+<h1>Console</h1>
+<p class="muted">One command at a time, run in the instance as you (each one is in the cluster's audit log); at most 30 seconds and 1 MB of output each. No interactive programs. The console closes after 10 minutes without a command.</p>
+{% if was_closed %}<p class="notice">The previous console closed after 10 minutes without a command; this is a new one.</p>{% endif %}
+{% for entry in console.entries %}
+<pre><strong>{{ entry.directory }}&gt; {{ entry.command }}</strong>
+{{ entry.output }}{% if entry.errors %}<span class="failing">{{ entry.errors }}</span>{% endif %}
+<span class="muted">{{ entry.outcome }}</span></pre>
+{% endfor %}
+<form method="post" action="{{ url }}/console">
+  <input type="hidden" name="change_token" value="{{ change_token }}">
+  <label><code>{{ console.directory }}&gt;</code> <input name="command" size="60" autofocus autocomplete="off"></label>
+  <button type="submit">Run</button>
+</form>
+{% endblock %}

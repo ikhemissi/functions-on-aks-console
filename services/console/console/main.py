@@ -1,6 +1,6 @@
 """The console's web application: wires settings, identity, sessions and pages together (ADR-0001, ADR-0004)."""
 
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from urllib.parse import quote
 
@@ -8,11 +8,12 @@ from fastapi import FastAPI, Request, WebSocket
 from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
-from console import auth, change_routes
+from console import auth, change_routes, debug_routes
 from console.apps import list_function_apps, read_function_app
 from console.change_requests import change_token_of
 from console.cluster import AppNotFoundError, NoAccessError
 from console.identity import IdentityProvider, MsalIdentityProvider, SignInError
+from console.instances import run_in_instance as run_with_kubernetes_exec
 from console.log_socket import serve_app_logs
 from console.logs import PREVIOUS_LOG_LINES, InstanceNotFoundError, read_previous_log
 from console.sessions import COOKIE_NAME, SessionStore
@@ -21,14 +22,20 @@ from console.settings import Settings, load_settings
 TEMPLATES_DIR = Path(__file__).parent / "templates"
 
 
-def create_app(settings: Settings, identity: IdentityProvider) -> FastAPI:
+def create_app(
+    settings: Settings, identity: IdentityProvider, run_in_instance=run_with_kubernetes_exec, clock=None
+) -> FastAPI:
+    """`run_in_instance` and `clock` are replaced in tests: commands in instances need a cluster, idle limits time."""
     app = FastAPI(title="Functions on AKS console", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
     app.state.identity = identity
+    app.state.run_in_instance = run_in_instance
+    app.state.clock = clock or (lambda: datetime.now(UTC))
     app.state.sessions = SessionStore(lifetime=timedelta(hours=settings.session_hours))
     app.state.templates = Jinja2Templates(directory=TEMPLATES_DIR)
     app.include_router(auth.router)
     app.include_router(change_routes.router)
+    app.include_router(debug_routes.router)
 
     @app.exception_handler(auth.SignInRequired)
     def redirect_to_sign_in(request: Request, error: auth.SignInRequired) -> RedirectResponse:

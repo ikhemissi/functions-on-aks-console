@@ -19,6 +19,8 @@ class Session:
     user: SignedInUser | None = None
     # Sent with every change form: a post from another site cannot know it (design D5 of m2-manage-function-apps).
     change_token: str = field(default_factory=lambda: secrets.token_urlsafe(32))
+    # The user's command consoles, one per instance (console.shell.ConsoleState, by console.shell.console_key).
+    consoles: dict = field(default_factory=dict)
 
     @property
     def is_signed_in(self) -> bool:

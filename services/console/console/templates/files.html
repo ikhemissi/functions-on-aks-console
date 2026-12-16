@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Files of {{ instance }} · Functions on AKS console{% endblock %}
+{% block content %}
+{% include "instance_nav.html" %}
+<h1>Files in {{ directory }}</h1>
+<p class="muted">Browse and download only, up to 100 MB: an instance's files are replaced at its next restart.</p>
+{% if directory != "/" %}<p><a href="{{ url }}/files?path={{ parent | urlencode }}">.. (parent directory)</a></p>{% endif %}
+{% if error %}<p class="failing">{{ error }}</p>{% endif %}
+<table>
+  <thead><tr><th>Name</th><th>Size</th><th>Modified</th></tr></thead>
+  <tbody>
+  {% for entry in entries %}
+    <tr>
+      {% if entry.is_directory %}
+      <td><a href="{{ url }}/files?path={{ join(directory, entry.name) | urlencode }}">{{ entry.name }}/</a></td><td>-</td>
+      {% elif entry.kind == "file" %}
+      <td><a href="{{ url }}/files/download?path={{ join(directory, entry.name) | urlencode }}">{{ entry.name }}</a></td><td>{{ entry.size }}</td>
+      {% else %}
+      <td>{{ entry.name }} <span class="muted">({{ entry.kind }})</span></td><td>{{ entry.size }}</td>
+      {% endif %}
+      <td>{{ entry.modified }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

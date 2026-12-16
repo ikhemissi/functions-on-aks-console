@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Environment of {{ instance }} · Functions on AKS console{% endblock %}
+{% block content %}
+{% include "instance_nav.html" %}
+<h1>Environment</h1>
+<p class="muted">The environment of the instance's main process, as it runs. Values that may come from a Secret are masked.</p>
+<table>
+  <thead><tr><th>Name</th><th>Source</th><th>Value</th></tr></thead>
+  <tbody>
+  {% for variable in variables %}
+    <tr><td>{{ variable.name }}</td><td>{{ variable.source }}</td><td>{{ variable.value }}{% if variable.note %} <span class="muted">({{ variable.note }})</span>{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

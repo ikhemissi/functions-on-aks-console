@@ -1,3 +1,5 @@
+from datetime import UTC, datetime, timedelta
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -5,6 +7,7 @@ from console.identity import SignedInUser, SignInError, SignInStart
 from console.main import create_app
 from console.settings import Settings
 from tests.fake_api_server import FakeApiServer
+from tests.fake_instances import FakeInstances
 
 AUTHORIZATION_URL = "https://login.example/authorize?state=fake"
 USER_AKS_TOKEN = "aks-token-of-alex"
@@ -39,8 +42,33 @@ def api_server():
     server.stop()
 
 
+class FakeClock:
+    """The console's clock in tests, moved forward by hand (idle limits)."""
+
+    def __init__(self) -> None:
+        self.time = datetime(2026, 12, 16, 9, 0, tzinfo=UTC)
+
+    def __call__(self) -> datetime:
+        return self.time
+
+    def advance(self, duration: timedelta) -> None:
+        self.time += duration
+
+
 @pytest.fixture
-def client(identity: FakeIdentityProvider, api_server: FakeApiServer) -> TestClient:
+def clock() -> FakeClock:
+    return FakeClock()
+
+
+@pytest.fixture
+def instances() -> FakeInstances:
+    return FakeInstances()
+
+
+@pytest.fixture
+def client(
+    identity: FakeIdentityProvider, api_server: FakeApiServer, instances: FakeInstances, clock: FakeClock
+) -> TestClient:
     settings = Settings(
         tenant_id="tenant",
         client_id="client",
@@ -52,7 +80,8 @@ def client(identity: FakeIdentityProvider, api_server: FakeApiServer) -> TestCli
         app_namespaces=("orders", "invoices", "reports"),
         session_hours=8,
     )
-    return TestClient(create_app(settings, identity), base_url="https://console.example", follow_redirects=False)
+    app = create_app(settings, identity, run_in_instance=instances.run, clock=clock)
+    return TestClient(app, base_url="https://console.example", follow_redirects=False)
 
 
 def sign_in(client: TestClient, return_to: str = "/") -> None:

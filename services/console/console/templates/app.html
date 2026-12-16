@@ -62,6 +62,13 @@
   {% endfor %}
   </tbody>
 </table>
+<p>Look inside an instance (needs the debugger role):</p>
+<ul>
+  {% for instance in app.instances %}
+  {% set instance_url = app_url ~ "/instances/" ~ instance.name %}
+  <li>{{ instance.name }}: <a href="{{ instance_url }}/console">Console</a> · <a href="{{ instance_url }}/files">Files</a> · <a href="{{ instance_url }}/environment">Environment</a> · <a href="{{ instance_url }}/processes">Processes</a></li>
+  {% endfor %}
+</ul>
 {% else %}
 <p>No instance is running.</p>
 {% endif %}

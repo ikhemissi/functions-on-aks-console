@@ -39,9 +39,11 @@ def change_permissions(api_client, namespace: str, name: str, is_scaled_by_keda:
     )
 
 
-def is_allowed(api_client, verb: str, group: str, resource: str, namespace: str, name: str | None = None) -> bool:
+def is_allowed(
+    api_client, verb: str, group: str, resource: str, namespace: str, name: str | None = None, subresource: str = ""
+) -> bool:
     attributes = kubernetes.V1ResourceAttributes(
-        verb=verb, group=group, resource=resource, namespace=namespace, name=name
+        verb=verb, group=group, resource=resource, namespace=namespace, name=name, subresource=subresource or None
     )
     review = kubernetes.V1SelfSubjectAccessReview(
         spec=kubernetes.V1SelfSubjectAccessReviewSpec(resource_attributes=attributes)
