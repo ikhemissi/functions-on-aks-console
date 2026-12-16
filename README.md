@@ -12,7 +12,7 @@
 
 </div>
 
-> **Status:** milestone 1 (See) delivered on 2026-12-11 and checked on the private cluster ([verification](docs/verification.md)); milestone 2 (Manage: restart, scale, edit settings) is next ([PRD-002](docs/prd/PRD-002-manage.md)).
+> **Status:** milestone 1 (See) delivered on 2026-12-11 and milestone 2 (Manage: restart, scale, edit settings, history) on 2026-12-16, both checked on the private cluster ([verification](docs/verification.md)); milestone 3 (Debug) is next ([PRD-003](docs/prd/PRD-003-debug.md)).
 
 ![A developer's browser signs in with Microsoft Entra ID and reaches the console through an Azure Bastion tunnel, opened per session, and the console's internal address; nothing in the virtual network takes inbound traffic from the internet. The console, a Kudu-style web app in the private AKS cluster with no rights of its own, exchanges the user's token on their behalf with Entra ID, using its service account's federated token (no secret), and calls the private API server as the user, where Azure RBAC custom roles decide what the user sees: the instances, logs, scaling and settings of the Function apps orders-api (HTTP), invoice-worker (Storage queue) and nightly-report (timer). Azure Monitor keeps public ingestion with Entra authentication only; the apps' telemetry to it is planned.](docs/overview.svg)
 
@@ -25,7 +25,8 @@ Teams running Azure Functions on App Service use Kudu to see their apps, stream 
 - **A console that acts as the signed-in user:** it exchanges the user's Entra token for one the AKS API server accepts (on-behalf-of, no client secret), so the cluster authorises and audits every call as that person, and the console's own identity has no rights ([V4](docs/verification.md)).
 - **Function apps in plain words:** the console lists the Deployments labelled `functions-console/app`, with a status a developer understands (Running, Idle, Starting, Failing with its reason), their instances, their KEDA scaling and their settings, secret values masked and never read (offline tests, [V1](docs/verification.md)).
 - **A Kudu-style log stream:** the logs of every instance of an app in one view, new instances joining as they start, and the last lines before a restart; the streams to the cluster close as soon as the page closes ([V11](docs/verification.md), [V12](docs/verification.md)).
-- **An audit trail of people, not of the console:** every read the console makes appears in the cluster's audit log under the person's name ([V13](docs/verification.md)).
+- **Changes as the user, where their role allows:** restart an app (instances replaced one at a time; no failed order under one order a second, [V21](docs/verification.md)), change its KEDA scaling limits (applied in under a second, reset by the next deployment, [V22](docs/verification.md)), add settings that survive the app's deployments ([V23](docs/verification.md), [ADR-0006](docs/adr/ADR-0006-console-owned-settings.md)) and read its deployment history ([V24](docs/verification.md)); a reader sees the same buttons disabled ([V20](docs/verification.md)).
+- **An audit trail of people, not of the console:** every read and change the console makes appears in the cluster's audit log under the person's name ([V13](docs/verification.md), [V21](docs/verification.md)).
 - **Functions on AKS without keys:** three sample apps reach their storage with Workload Identity, and KEDA scales the queue worker from zero ([V7](docs/verification.md)).
 - **Private only:** a private cluster, private endpoints with public access off, and operators who work from a jumpbox reached through Azure Bastion, opened on demand ([V8](docs/verification.md), [ADR-0005](docs/adr/ADR-0005-private-only.md)).
 
@@ -119,15 +120,17 @@ Either way, the cost runs while the cluster runs and the setting is on, not whil
 
 1. `infra/scripts/bastion-up.sh 2`: a Bastion session for two hours (about 11 minutes to create; the reaper removes it afterwards).
 2. `infra/scripts/keep-console-open.sh`, in its own terminal: SSH to the jumpbox through Bastion with your Entra identity, and `http://localhost:8400` forwarded to the console; it renews the tunnel's one-hour certificate by itself.
-3. Open `http://localhost:8400` and sign in: you see the Function apps your roles allow, their status, instances, scaling and settings, and from an app's page its live logs ([V9](docs/verification.md), [V11](docs/verification.md)).
+3. Open `http://localhost:8400` and sign in: you see the Function apps your roles allow, their status, instances, scaling and settings, and from an app's page its live logs ([V9](docs/verification.md), [V11](docs/verification.md)); with the operator role, also Restart, Save scaling, Save and restart (settings) and the History page ([V20](docs/verification.md)–[V24](docs/verification.md)).
 
-Give developers the *Functions console reader* role on their namespaces (`<cluster id>/namespaces/<name>`); the console shows nothing more than that role allows.
+Give developers the *Functions console reader* role on their namespaces (`<cluster id>/namespaces/<name>`), and the *Functions console operator* role where they may also restart, scale and edit settings; the console shows and does nothing more than those roles allow.
 
 ## Design notes
 
 - **The console has no rights of its own on the cluster.** Every page reads the Kubernetes API with the signed-in user's token, so a user without a role sees an explanation, not someone else's data ([ADR-0002](docs/adr/ADR-0002-act-as-the-signed-in-user.md), [D13](docs/DECISIONS.md)).
 - **The Kubernetes API is the only source of truth.** No database: a Function app is a Deployment carrying the label `functions-console/app` ([ADR-0003](docs/adr/ADR-0003-kubernetes-api-is-the-source-of-truth.md)).
 - **Private only, with one exception.** Monitoring ingestion stays on public endpoints with Entra authentication only; an Azure Monitor Private Link Scope can be added without changing the console ([ADR-0005](docs/adr/ADR-0005-private-only.md)).
+- **Settings set in the console live in a ConfigMap the console owns** (`<app>-console-settings`, read by the app through `envFrom`), so the app's own deployment never overwrites them; settings from the deployment and from Secrets stay read-only ([ADR-0006](docs/adr/ADR-0006-console-owned-settings.md)).
+- **Restarts replace instances in place.** The sample apps roll out with `maxSurge: 0, maxUnavailable: 1`: on the small sample cluster an extra instance had no room (CPU requested at 94–99 %), and a restart waited 4 minutes for it; restart with two instances so that one keeps serving ([D35](docs/DECISIONS.md), [V21](docs/verification.md)).
 - **KEDA objects need a broad permission.** Azure has no data action per custom resource kind, so the console's roles read custom resources in their scope; an ABAC condition on the assignment can narrow them (in preview) ([D7](docs/DECISIONS.md), [V5](docs/verification.md)).
 
 ## Tech stack

@@ -1,6 +1,6 @@
 # PRD-002 — Manage: restart, scale, settings, deployment history
 
-**Status:** planned · **Capabilities:** [PRD-002-manage-capabilities.md](PRD-002-manage-capabilities.md)
+**Status:** delivered (2026-12-16) · **Capabilities:** [PRD-002-manage-capabilities.md](PRD-002-manage-capabilities.md)
 
 ## Goal
 
@@ -22,10 +22,10 @@ M1 delivered; the operator role exists (ADR-0002); [ADR-0006](../adr/ADR-0006-co
 
 | # | Capability | Change | Status |
 |---|---|---|---|
-| 1 | P002-C01 — Restart an app | `m2-manage-function-apps` | planned |
-| 2 | P002-C02 — Change scaling limits | `m2-manage-function-apps` | planned |
-| 3 | P002-C03 — Edit settings | `m2-manage-function-apps` | planned |
-| 4 | P002-C04 — Deployment history | `m2-manage-function-apps` | planned |
+| 1 | P002-C01 — Restart an app | `m2-manage-function-apps` | delivered |
+| 2 | P002-C02 — Change scaling limits | `m2-manage-function-apps` | delivered |
+| 3 | P002-C03 — Edit settings | `m2-manage-function-apps` | delivered |
+| 4 | P002-C04 — Deployment history | `m2-manage-function-apps` | delivered |
 
 ## Demo
 

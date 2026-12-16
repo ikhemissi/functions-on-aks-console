@@ -1,5 +1,5 @@
 """An app's deployment history (P002-C04, design D6): the revisions the cluster keeps as the Deployment's ReplicaSets
-(the last ten by default), newest first. A revision with the same image as the one before it is a restart or a settings
+(by default the current one and the ten before it), newest first. A revision with the same image as the one before it is a restart or a settings
 change, not a new deployment."""
 
 from dataclasses import dataclass

@@ -3,7 +3,7 @@
 {% block content %}
 <p><a href="/">Function apps</a> / {{ namespace }} / <a href="/apps/{{ namespace }}/{{ name }}">{{ name }}</a></p>
 <h1>History of {{ name }}</h1>
-<p class="muted">The revisions the cluster keeps (the last ten by default), newest first.</p>
+<p class="muted">The revisions the cluster keeps (by default the current one and the ten before it), newest first.</p>
 {% if revisions %}
 <table>
   <thead><tr><th>Revision</th><th>Image tag</th><th>Since</th><th>What changed</th></tr></thead>
