@@ -1,6 +1,6 @@
 # ADR-0002 — The console acts on the cluster as the signed-in user
 
-**Status:** accepted · **Date:** 2026-12-08 (accepted 2026-12-09)
+**Status:** accepted · **Date:** 2026-12-08 (accepted 2026-12-09) · `pods/exec` moved from the operator role to a debugger role by [ADR-0007](ADR-0007-debugger-role-for-exec.md) (2026-12-16)
 
 ## Context
 

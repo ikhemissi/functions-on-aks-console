@@ -19,3 +19,4 @@ An ADR records a decision that is **hard to reverse**: changing it later means r
 | [ADR-0004](ADR-0004-python-fastapi-backend.md) | The console's backend is Python with FastAPI | accepted |
 | [ADR-0005](ADR-0005-private-only.md) | Private only: no public endpoint; operators reach the network through Bastion and a jumpbox | accepted |
 | [ADR-0006](ADR-0006-console-owned-settings.md) | Settings edited in the console live in a ConfigMap the console owns | accepted |
+| [ADR-0007](ADR-0007-debugger-role-for-exec.md) | Shells, files and processes go through exec, granted by a separate debugger role | accepted |

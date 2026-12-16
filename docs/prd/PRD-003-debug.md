@@ -1,6 +1,6 @@
 # PRD-003 — Debug: console, files, environment and processes
 
-**Status:** draft · **Capabilities:** [PRD-003-debug-capabilities.md](PRD-003-debug-capabilities.md)
+**Status:** planned · **Capabilities:** [PRD-003-debug-capabilities.md](PRD-003-debug-capabilities.md)
 
 ## Goal
 
@@ -11,11 +11,11 @@ A developer opens a shell in a running instance of their app, browses its files 
 | User | What they need from this milestone |
 |---|---|
 | App developer | Look inside a running instance to diagnose a problem |
-| Platform operator | Shell access limited to people with the operator role, and every session traceable |
+| Platform operator | Shell access limited to people with the debugger role, and every command traceable |
 
 ## Prerequisites
 
-M2 delivered; the operator role includes opening a shell (P001-C01 open decision).
+M2 delivered; shells, files and processes need the *Functions console debugger* role, separate from the operator role ([ADR-0007](../adr/ADR-0007-debugger-role-for-exec.md)).
 
 ## Delivery plan
 
@@ -27,7 +27,7 @@ M2 delivered; the operator role includes opening a shell (P001-C01 open decision
 
 ## Demo
 
-Open a shell in an `orders-api` instance, list `/home/site/wwwroot`, download `host.json`, show the processes and the environment with secrets masked; show the shell refused to a reader.
+Open a shell in an `orders-api` instance, list `/home/site/wwwroot`, download `host.json`, show the processes and the environment with secrets masked; show the shell refused to a reader and the commands in the audit log under the person's name.
 
 ## Out of scope
 
