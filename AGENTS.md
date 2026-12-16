@@ -64,6 +64,6 @@ infrastructure or services: it lists pitfalls known for this kind of project.
 - `azd deploy` (kubectl apply) leaves environment variables added with `kubectl set env`: remove them with `kubectl set env deploy/<name> NAME-` after a manual check.
 - Creating a Temporary Access Pass returns 403 `accessDenied` although the Graph sign-in worked: the Authentication Administrator role (PIM) has expired; activate it, then sign in to Graph again.
 - `kubectl port-forward` to a Service pins one pod: load sent through it fails when a restart replaces that pod; send load from a pod in the cluster (`send-orders-steadily.sh`).
-- An exec in a pod fails with `exec …: invalid argument`: an argument holds a NUL character; pass escapes (`\\0`) for the command to expand instead.
+- An exec in a pod fails with `exec …: invalid argument`: an argument holds a NUL character; pass escapes (`\0`) for the command to expand instead.
 - The console answers 503 during a long command: a blocking call in an `async` FastAPI handler stops the event loop and the health probe; run it with `run_in_threadpool`.
 Add a pitfall here every time something bites you, in one line: the symptom, then what to do.
