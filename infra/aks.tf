@@ -46,6 +46,12 @@ resource "azurerm_kubernetes_cluster" "main" {
 
   depends_on = [azurerm_role_assignment.aks_control_plane_network, azurerm_subnet_network_security_group_association.main]
 
+  lifecycle {
+    # Microsoft Defender for Containers may be turned on by the subscription's policy, outside this root; the sample
+    # neither enables nor removes it (D42).
+    ignore_changes = [microsoft_defender]
+  }
+
   private_cluster_enabled   = true
   private_dns_zone_id       = "System"
   local_account_disabled    = true
