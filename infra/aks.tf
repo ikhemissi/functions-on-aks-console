@@ -99,6 +99,13 @@ resource "azurerm_kubernetes_cluster" "main" {
     # Private only (ADR-0005): the add-on's NGINX gets an internal load balancer, not a public one.
     default_nginx_controller = "Internal"
   }
+
+  # Container Insights' agent, authenticated with a managed identity (no workspace key); what it collects is set by the
+  # data collection rule in infra/observability.tf (design D2).
+  oms_agent {
+    log_analytics_workspace_id      = module.monitoring.log_analytics_workspace_id
+    msi_auth_for_monitoring_enabled = true
+  }
 }
 
 # The deployer applies the Kubernetes manifests (azd deploy) as themselves.
