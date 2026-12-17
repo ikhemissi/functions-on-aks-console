@@ -1,0 +1,460 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "## Function apps: usage, errors and cost\nPick a namespace and an app. Executions, durations and failures come from Application Insights; instances, restarts and requested CPU and memory from Container Insights, in the same Log Analytics workspace. You see what your own Azure roles let you read."
+      },
+      "name": "title"
+    },
+    {
+      "type": 9,
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "crossComponentResources": [
+          "${workspace_id}"
+        ],
+        "parameters": [
+          {
+            "id": "4f0c1f7e-5b0e-4a51-9d0b-1f3b8e7c2a01",
+            "version": "KqlParameterItem/1.0",
+            "name": "TimeRange",
+            "label": "Time range",
+            "type": 4,
+            "isRequired": true,
+            "value": {
+              "durationMs": 86400000
+            },
+            "typeSettings": {
+              "selectableValues": [
+                {
+                  "durationMs": 3600000
+                },
+                {
+                  "durationMs": 14400000
+                },
+                {
+                  "durationMs": 86400000
+                },
+                {
+                  "durationMs": 259200000
+                },
+                {
+                  "durationMs": 604800000
+                },
+                {
+                  "durationMs": 2592000000
+                }
+              ],
+              "allowCustom": true
+            }
+          },
+          {
+            "id": "4f0c1f7e-5b0e-4a51-9d0b-1f3b8e7c2a02",
+            "version": "KqlParameterItem/1.0",
+            "name": "Namespace",
+            "label": "Namespace",
+            "type": 2,
+            "isRequired": true,
+            "query": ${jsonencode(queries["parameter-namespaces"])},
+            "typeSettings": {
+              "additionalResourceOptions": [
+                "value::1"
+              ],
+              "showDefault": false
+            },
+            "defaultValue": "value::1",
+            "timeContextFromParameter": "TimeRange",
+            "timeContext": {
+              "durationMs": 86400000
+            },
+            "queryType": 0,
+            "resourceType": "microsoft.operationalinsights/workspaces",
+            "crossComponentResources": [
+              "${workspace_id}"
+            ]
+          },
+          {
+            "id": "4f0c1f7e-5b0e-4a51-9d0b-1f3b8e7c2a03",
+            "version": "KqlParameterItem/1.0",
+            "name": "App",
+            "label": "App",
+            "type": 2,
+            "isRequired": true,
+            "query": ${jsonencode(queries["parameter-apps"])},
+            "typeSettings": {
+              "additionalResourceOptions": [
+                "value::1"
+              ],
+              "showDefault": false
+            },
+            "defaultValue": "value::1",
+            "timeContextFromParameter": "TimeRange",
+            "timeContext": {
+              "durationMs": 86400000
+            },
+            "queryType": 0,
+            "resourceType": "microsoft.operationalinsights/workspaces",
+            "crossComponentResources": [
+              "${workspace_id}"
+            ]
+          }
+        ],
+        "style": "pills",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces"
+      },
+      "name": "parameters"
+    },
+    {
+      "type": 11,
+      "content": {
+        "version": "LinkItem/1.0",
+        "style": "tabs",
+        "links": [
+          {
+            "id": "4f0c1f7e-5b0e-4a51-9d0b-1f3b8e7c2a11",
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Usage",
+            "subTarget": "usage",
+            "style": "link"
+          },
+          {
+            "id": "4f0c1f7e-5b0e-4a51-9d0b-1f3b8e7c2a12",
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Errors",
+            "subTarget": "errors",
+            "style": "link"
+          },
+          {
+            "id": "4f0c1f7e-5b0e-4a51-9d0b-1f3b8e7c2a13",
+            "cellValue": "Tab",
+            "linkTarget": "parameter",
+            "linkLabel": "Cost",
+            "subTarget": "cost",
+            "style": "link"
+          }
+        ]
+      },
+      "name": "tabs"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": ${jsonencode(queries["usage-executions-per-hour"])},
+              "size": 0,
+              "title": "Executions per function per hour",
+              "showExportToExcel": true,
+              "timeContextFromParameter": "TimeRange",
+              "timeContext": {
+                "durationMs": 86400000
+              },
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "${workspace_id}"
+              ],
+              "visualization": "barchart"
+            },
+            "name": "executions-per-hour"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": ${jsonencode(queries["usage-durations-per-hour"])},
+              "size": 0,
+              "title": "Executions and p50/p95 duration per function per hour",
+              "showExportToExcel": true,
+              "timeContextFromParameter": "TimeRange",
+              "timeContext": {
+                "durationMs": 86400000
+              },
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "${workspace_id}"
+              ],
+              "visualization": "table"
+            },
+            "name": "durations-per-hour"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": ${jsonencode(queries["usage-instances"])},
+              "size": 0,
+              "title": "Running instances",
+              "showExportToExcel": true,
+              "timeContextFromParameter": "TimeRange",
+              "timeContext": {
+                "durationMs": 86400000
+              },
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "${workspace_id}"
+              ],
+              "visualization": "timechart"
+            },
+            "name": "instances"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "usage"
+      },
+      "name": "usage-tab"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": ${jsonencode(queries["errors-failures-by-message"])},
+              "size": 0,
+              "title": "Failures by message (select one to see its trace)",
+              "showExportToExcel": true,
+              "timeContextFromParameter": "TimeRange",
+              "timeContext": {
+                "durationMs": 86400000
+              },
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "${workspace_id}"
+              ],
+              "visualization": "table",
+              "exportedParameters": [
+                {
+                  "fieldName": "sample_operation_id",
+                  "parameterName": "SelectedOperationId",
+                  "parameterType": 1
+                }
+              ]
+            },
+            "name": "failures-by-message"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": ${jsonencode(queries["errors-trace"])},
+              "size": 0,
+              "title": "Trace of the selected failure",
+              "showExportToExcel": true,
+              "timeContextFromParameter": "TimeRange",
+              "timeContext": {
+                "durationMs": 86400000
+              },
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "${workspace_id}"
+              ],
+              "visualization": "table"
+            },
+            "name": "trace",
+            "conditionalVisibility": {
+              "parameterName": "SelectedOperationId",
+              "comparison": "isNotEqualTo",
+              "value": ""
+            }
+          },
+          {
+            "type": 1,
+            "content": {
+              "json": "More detail (end-to-end transactions, logs): [Application Insights](https://portal.azure.com/#resource${application_insights_id}/overview)."
+            },
+            "name": "application-insights"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": ${jsonencode(queries["errors-restarts"])},
+              "size": 0,
+              "title": "Container restarts with their reason",
+              "showExportToExcel": true,
+              "timeContextFromParameter": "TimeRange",
+              "timeContext": {
+                "durationMs": 86400000
+              },
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "${workspace_id}"
+              ],
+              "visualization": "table"
+            },
+            "name": "restarts"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": ${jsonencode(queries["errors-pod-events"])},
+              "size": 0,
+              "title": "Kubernetes warnings on the app's pods",
+              "showExportToExcel": true,
+              "timeContextFromParameter": "TimeRange",
+              "timeContext": {
+                "durationMs": 86400000
+              },
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "${workspace_id}"
+              ],
+              "visualization": "table"
+            },
+            "name": "pod-events"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "errors"
+      },
+      "name": "errors-tab"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "Each app's cost per day is the cluster's cost from Cost Management ([the cluster](https://portal.azure.com/#resource${cluster_id}/overview) and its node resource group `${node_resource_group}`) split by the app's share of the nodes' requested CPU and memory over the day, half each; what no app requests is **shared**. Reading the cost needs the *Cost Management Reader* role on the subscription."
+            },
+            "name": "cost-method"
+          },
+          {
+            "type": 9,
+            "content": {
+              "version": "KqlParameterItem/1.0",
+              "parameters": [
+                {
+                  "id": "4f0c1f7e-5b0e-4a51-9d0b-1f3b8e7c2a21",
+                  "version": "KqlParameterItem/1.0",
+                  "name": "ClusterDailyCost",
+                  "label": "Cluster cost rows",
+                  "type": 1,
+                  "isRequired": false,
+                  "isHiddenWhenLocked": true,
+                  "query": ${jsonencode(cluster_cost_rows_query)},
+                  "queryType": 12,
+                  "timeContextFromParameter": "TimeRange",
+                  "timeContext": {
+                    "durationMs": 86400000
+                  }
+                }
+              ],
+              "style": "pills",
+              "queryType": 12
+            },
+            "name": "cost-parameters"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": ${jsonencode(cluster_cost_query)},
+              "size": 0,
+              "title": "Cluster cost per day (Cost Management)",
+              "showExportToExcel": true,
+              "timeContextFromParameter": "TimeRange",
+              "timeContext": {
+                "durationMs": 86400000
+              },
+              "queryType": 12,
+              "visualization": "table"
+            },
+            "name": "cluster-cost-per-day"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": ${jsonencode(queries["cost-per-app-per-day"])},
+              "size": 0,
+              "title": "Cost per app per day",
+              "showExportToExcel": true,
+              "timeContextFromParameter": "TimeRange",
+              "timeContext": {
+                "durationMs": 86400000
+              },
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "${workspace_id}"
+              ],
+              "visualization": "barchart",
+              "chartSettings": {
+                "xAxis": "usage_day",
+                "yAxis": [
+                  "cost"
+                ],
+                "group": "app",
+                "showLegend": true
+              }
+            },
+            "name": "cost-per-app-per-day-chart"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": ${jsonencode(queries["cost-per-app-per-day"])},
+              "size": 0,
+              "title": "Cost and share of requested CPU and memory per app per day",
+              "showExportToExcel": true,
+              "timeContextFromParameter": "TimeRange",
+              "timeContext": {
+                "durationMs": 86400000
+              },
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "crossComponentResources": [
+                "${workspace_id}"
+              ],
+              "visualization": "table"
+            },
+            "name": "cost-per-app-per-day"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "Tab",
+        "comparison": "isEqualTo",
+        "value": "cost"
+      },
+      "name": "cost-tab"
+    }
+  ],
+  "fallbackResourceIds": [
+    "${workspace_id}"
+  ],
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}

@@ -1,0 +1,57 @@
+// Each app's cost per day (P004-C03-AC1): the cluster's daily cost from Cost Management (the ClusterDailyCost
+// parameter, design D6) split by the app's share of the nodes' CPU and memory that its containers request over the
+// day, half each (design D3); what no app requests (free capacity, system pods, add-ons) is "shared".
+// ClusterDailyCost holds Cost Management's rows ([cost, yyyyMMdd, currency]); when it is empty, the shares still show.
+let sample_interval = 5m;
+let cluster_cost_rows = dynamic([{ClusterDailyCost}])[0];
+let cluster_cost_per_day = print rows = cluster_cost_rows
+    | mv-expand row = rows
+    | extend cost_date = tostring(row[1])
+    | project
+        usage_day = make_datetime(
+            toint(substring(cost_date, 0, 4)), toint(substring(cost_date, 4, 2)), toint(substring(cost_date, 6, 2))
+        ),
+        cluster_cost = todouble(row[0]),
+        currency = tostring(row[2]);
+let app_pods = KubePodInventory
+    | where TimeGenerated {TimeRange}
+    | where ControllerKind == "ReplicaSet"
+    | extend app = extract(@"^(.+)-[a-z0-9]+$", 1, ControllerName), PodUid = tostring(PodUid)
+    | distinct PodUid, app;
+let node_capacity = Perf
+    | where TimeGenerated {TimeRange}
+    | where ObjectName == "K8SNode" and CounterName in ("cpuCapacityNanoCores", "memoryCapacityBytes")
+    | extend resource = iff(CounterName startswith "cpu", "cpu", "memory")
+    | summarize node_value = avg(CounterValue)
+        by sample_time = bin(TimeGenerated, sample_interval), resource, InstanceName
+    | summarize capacity = sum(node_value) by sample_time, resource;
+let samples_per_day = node_capacity
+    | summarize sample_count = dcount(sample_time) by usage_day = startofday(sample_time), resource;
+// A container's instance name ends with its pod's UID and its own name.
+let app_requests = Perf
+    | where TimeGenerated {TimeRange}
+    | where ObjectName == "K8SContainer" and CounterName in ("cpuRequestNanoCores", "memoryRequestBytes")
+    | extend resource = iff(CounterName startswith "cpu", "cpu", "memory")
+    | extend PodUid = extract(@"/([^/]+)/[^/]+$", 1, InstanceName)
+    | summarize container_value = avg(CounterValue)
+        by sample_time = bin(TimeGenerated, sample_interval), resource, InstanceName, PodUid
+    | join kind=inner app_pods on PodUid
+    | summarize requested = sum(container_value) by sample_time, resource, app;
+// A sample the app has no pod in counts as zero: the sum is divided by all the day's samples of the nodes.
+let app_share_per_day = app_requests
+    | join kind=inner node_capacity on sample_time, resource
+    | summarize share_sum = sum(requested / capacity) by usage_day = startofday(sample_time), resource, app
+    | join kind=inner samples_per_day on usage_day, resource
+    | summarize share = sum(0.5 * share_sum / sample_count) by usage_day, app;
+let shared_per_day = app_share_per_day
+    | summarize apps_share = sum(share) by usage_day
+    | project usage_day, app = "shared", share = 1.0 - apps_share;
+union app_share_per_day, shared_per_day
+| join kind=leftouter cluster_cost_per_day on usage_day
+| project
+    usage_day,
+    app,
+    share_percent = round(100 * share, 1),
+    cost = round(share * cluster_cost, 2),
+    currency
+| order by usage_day desc, app asc

@@ -1,0 +1,7 @@
+// Executions of each of the app's functions per hour (P004-C01-AC1). The Functions host reports each execution as a
+// request named after the function, with the app's name as its role name.
+AppRequests
+| where TimeGenerated {TimeRange}
+| where AppRoleName == '{App}'
+| summarize executions = sum(ItemCount) by bin(TimeGenerated, 1h), function_name = Name
+| order by TimeGenerated asc

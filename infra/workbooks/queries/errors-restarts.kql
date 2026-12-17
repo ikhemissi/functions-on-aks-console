@@ -1,0 +1,18 @@
+// The app's container restarts with their reason (P004-C02-AC2): the last state Kubernetes recorded for each restarted
+// container (for example Error or OOMKilled, with its exit code).
+KubePodInventory
+| where TimeGenerated {TimeRange}
+| where Namespace == '{Namespace}' and ControllerKind == "ReplicaSet"
+| where extract(@"^(.+)-[a-z0-9]+$", 1, ControllerName) == '{App}'
+| where ContainerRestartCount > 0
+| summarize arg_max(TimeGenerated, ContainerRestartCount, ContainerLastStatus) by pod = Name, container = ContainerName
+| extend last_status = parse_json(ContainerLastStatus)
+| project
+    pod,
+    container,
+    restart_count = ContainerRestartCount,
+    reason = tostring(last_status.reason),
+    exit_code = toint(last_status.exitCode),
+    finished_at = todatetime(last_status.finishedAt),
+    last_seen = TimeGenerated
+| order by finished_at desc

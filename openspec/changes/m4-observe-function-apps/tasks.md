@@ -12,8 +12,8 @@
 
 ## 3. Workbook (P004-C01 to C03)
 
-- [ ] 3.1 [cloud agent] `infra/workbooks/function-apps.json` template and its `azurerm_application_insights_workbook`: app parameter; Usage (executions, p50/p95 per function per hour, instances over time); Errors (failures by message with a trace link, restarts with reason); Cost (D3, D6); output `OBSERVABILITY_WORKBOOK_URL`; verify `terraform validate` and that the JSON parses (`python3 -m json.tool`)
-- [ ] 3.2 [cloud agent] KQL of each view in `infra/workbooks/queries/*.kql`, included in the template; verify each file is referenced by the template
+- [x] 3.1 [cloud agent] `infra/workbooks/function-apps.json` template and its `azurerm_application_insights_workbook`: app parameter; Usage (executions, p50/p95 per function per hour, instances over time); Errors (failures by message with a trace link, restarts with reason); Cost (D3, D6); output `OBSERVABILITY_WORKBOOK_URL`; verify `terraform validate` and that the JSON parses (`python3 -m json.tool`)
+- [x] 3.2 [cloud agent] KQL of each view in `infra/workbooks/queries/*.kql`, included in the template; verify each file is referenced by the template
 
 ## 4. Console link (design D5)
 

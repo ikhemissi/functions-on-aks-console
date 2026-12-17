@@ -1,0 +1,12 @@
+// The app's failures grouped by exception message, most frequent first (P004-C02-AC1). The innermost message holds the
+// cause; the outer one only names the function. Each group keeps one operation, whose trace is shown when selected.
+AppExceptions
+| where TimeGenerated {TimeRange}
+| where AppRoleName == '{App}'
+| extend message = coalesce(InnermostMessage, OuterMessage)
+| summarize
+    failure_count = sum(ItemCount),
+    last_seen = max(TimeGenerated),
+    sample_operation_id = take_any(OperationId)
+    by message, exception_type = ExceptionType, function_name = OperationName
+| order by failure_count desc

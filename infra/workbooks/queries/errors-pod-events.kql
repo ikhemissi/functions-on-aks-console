@@ -1,0 +1,8 @@
+// Warnings Kubernetes raised on the app's pods (failed probes, back-off, evictions): the context of a restart
+// (P004-C02-AC2).
+KubeEvents
+| where TimeGenerated {TimeRange}
+| where Namespace == '{Namespace}' and Name startswith strcat('{App}', "-")
+| where KubeEventType == "Warning"
+| summarize event_count = sum(Count), last_seen = max(LastSeen), message = take_any(Message) by pod = Name, Reason
+| order by last_seen desc

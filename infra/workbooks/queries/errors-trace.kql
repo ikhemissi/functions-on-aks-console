@@ -1,0 +1,10 @@
+// The trace of the failure selected above: every request, dependency, log and exception of its operation, in order
+// (P004-C02-AC1). Kept in the workbook, with the viewer's rights on the workspace, rather than a portal link.
+union AppRequests, AppDependencies, AppTraces, AppExceptions
+| where TimeGenerated {TimeRange}
+| where OperationId == '{SelectedOperationId}'
+| extend
+    item_kind = Type,
+    detail = coalesce(Message, InnermostMessage, Name, Target)
+| project TimeGenerated, item_kind, detail, Success, DurationMs, SeverityLevel, AppRoleInstance
+| order by TimeGenerated asc

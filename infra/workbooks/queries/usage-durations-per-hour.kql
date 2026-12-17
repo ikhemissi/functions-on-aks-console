@@ -1,0 +1,11 @@
+// Executions, failures and p50/p95 durations of each of the app's functions per hour (P004-C01-AC1).
+AppRequests
+| where TimeGenerated {TimeRange}
+| where AppRoleName == '{App}'
+| summarize
+    executions = sum(ItemCount),
+    failure_count = sumif(ItemCount, Success == false),
+    p50_duration_ms = round(percentile(DurationMs, 50), 1),
+    p95_duration_ms = round(percentile(DurationMs, 95), 1)
+    by hour_start = bin(TimeGenerated, 1h), function_name = Name
+| order by hour_start desc, function_name asc
