@@ -1,6 +1,6 @@
 # PRD-004 — Observe: usage, errors and cost per app
 
-**Status:** draft · **Capabilities:** [PRD-004-observe-capabilities.md](PRD-004-observe-capabilities.md)
+**Status:** planned · **Capabilities:** [PRD-004-observe-capabilities.md](PRD-004-observe-capabilities.md)
 
 ## Goal
 

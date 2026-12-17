@@ -1,6 +1,6 @@
 # PRD-004 — Observe: capabilities
 
-**Draft:** stories and headline acceptance criteria; detailed when the milestone is planned. Identifiers are stable: never renumber (see [README](README.md)).
+**Planned** on 2026-12-17 (OpenSpec change `m4-observe-function-apps`). Identifiers are stable: never renumber (see [README](README.md)).
 
 ## P004-C01 — Usage per app
 
@@ -37,4 +37,4 @@
 
 | Decision | Proposed default | Who decides |
 |---|---|---|
-| How cost is split between apps | AKS cost analysis by namespace (one namespace per app) | Owner |
+| How cost is split between apps | Decided: the cluster's cost split by each app's share of requested CPU and memory, the rest shared (D44); the AKS cost analysis add-on would need the Standard tier | Owner, 2026-12-17 |
