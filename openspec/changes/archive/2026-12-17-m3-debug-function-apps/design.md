@@ -36,4 +36,4 @@ Observed on the cluster (2026-12-16, `orders-api`, Functions base image `4-pytho
 
 ## Measurements
 
-To fill during apply: time from Run to output for `ls /home/site/wwwroot` (P003-C01-AC1, target 2 s); download time for a 10 MB file; the audit entry's fields for a command.
+Measured 2026-12-16/17 (V25–V27): `ls /home/site/wwwroot` answered at once (owner, under the 2 s target); the three [Inference] risks above hold (exec allowed by `pods/exec/action`, exec through the private API server with the user's token, the full command in `AKSAudit`'s request URI). Download time for a 10 MB file was not measured. Two defects found on the cluster and fixed: a blocked event loop during long commands (D43) and a NUL character in exec arguments.

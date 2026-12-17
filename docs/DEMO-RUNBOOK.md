@@ -2,7 +2,7 @@
 
 A step-by-step script to show the sample, written so that someone else can run it.
 
-**Status:** final for milestone 2; milestone 1's steps walked through with the owner on 2026-12-11 ([V17](verification.md)), milestone 2's on 2026-12-15 and 2026-12-16 ([V20](verification.md)–[V24](verification.md)).
+**Status:** final for milestone 3; milestone 1's steps walked through with the owner on 2026-12-11 ([V17](verification.md)), milestone 2's on 2026-12-15 and 2026-12-16 ([V20](verification.md)–[V24](verification.md)), milestone 3's on 2026-12-16 and 2026-12-17 ([V25](verification.md)–[V27](verification.md)).
 
 ## Before the demo (about 20 minutes)
 
@@ -11,7 +11,7 @@ A step-by-step script to show the sample, written so that someone else can run i
 - [ ] Tunnel open in its own terminal: `infra/scripts/bastion-tunnel.sh`; then `ssh -F .azure/<environment>/ssh/config jumpbox` works.
 - [ ] Console open for the whole demo: `infra/scripts/keep-console-open.sh` in its own terminal (it renews the tunnel's one-hour SSH certificate every 50 minutes); `http://localhost:8400` shows the sign-in.
 - [ ] On the jumpbox, signed in (`az login`) and the sample deployed (`azd deploy --all`); `invoice-worker` scaled to zero (`kubectl -n invoices get pods` shows none).
-- [ ] For steps 7–11: the test users exist (`infra/scripts/create-test-users.sh`, with the Authentication Administrator role active for the Temporary Access Pass); a private window for the reader.
+- [ ] For steps 7–14: the test users exist (`infra/scripts/create-test-users.sh`, with the Authentication Administrator role active for the Temporary Access Pass); a private window for the reader.
 
 ## Steps
 
@@ -28,6 +28,9 @@ A step-by-step script to show the sample, written so that someone else can run i
 | 9 | `invoice-worker`: maximum 20, Save scaling | The page shows maximum 20 | KEDA applies it at once; the app's next deployment brings back its manifest's limits |
 | 10 | `orders-api`: add `ORDERS_DISCOUNT_PERCENT=5` under *Settings set in the console*, Save and restart; then on the jumpbox `azd deploy orders-api` | The setting in the settings table, still there after the deploy | Settings set here live in a ConfigMap the console owns, so the pipeline's deploy keeps them |
 | 11 | `orders-api`: History; then the private window, signed in as the test reader, `orders-api` | The deploy, the settings change and the restart as their own revisions; for the reader, the same buttons disabled | Each change is a revision; what you may change follows your role on the namespace, and the cluster's audit log shows each change under the person's name |
+| 12 | `orders-api` → Instances → Console: `ls /home/site/wwwroot`, then `sleep 60` | The app's files; the command stopped at 30 seconds | Kudu's CMD console, as you: each command is one call, in the cluster's audit log under your name |
+| 13 | Files → `host.json` (download); Environment; Processes | The file; the runtime variables, secret ones masked; the processes refreshing | Browse and download only: an instance's files are replaced at its next restart |
+| 14 | The private window, as the test reader: `orders-api` → Console | "…need the Functions console debugger role on this namespace" | A shell reaches every secret of the instance, so it has its own role, separate from restarts and settings |
 
 ## If something fails
 

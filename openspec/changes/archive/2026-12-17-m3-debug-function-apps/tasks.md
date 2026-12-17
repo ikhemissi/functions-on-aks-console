@@ -25,8 +25,8 @@
 ## 5. On the cluster
 
 - [x] 5.1 [Azure] `azd provision --preview` (only the role changes and the output), `azd provision`; deploy the console from the jumpbox; run `create-test-users.sh` (debugger on `invoices`); verify the role assignments with `az role assignment list`
-- [ ] 5.2 [Azure] As the test user: console open on an `invoice-worker` instance, refused on `orders-api` with the role named; record whether `pods/exec/action` covers `create pods/exec` and whether Azure RBAC answers the review (P003-C01-AC2)
-- [ ] 5.3 [Azure] As the owner: `ls /home/site/wwwroot` in `orders-api`, time to output under 2 s; `sleep 60` stopped at 30 s; idle close after 10 minutes (P003-C01-AC1, AC3); record the times
-- [ ] 5.4 [Azure] `AKSAudit` shows each command under the user's name with the command (P003-C01-AC4)
-- [ ] 5.5 [Azure] Download `host.json` and compare its SHA-256 with the instance's; environment with masking; processes refreshing (P003-C02-AC1, P003-C03-AC1, AC2)
-- [ ] 5.6 [Azure] Walkthrough of the PRD-003 demo with the owner; README (capabilities, roles, daily use), runbook (M3 steps), verification
+- [x] 5.2 [Azure] As the test user: console open on an `invoice-worker` instance, refused on `orders-api` with the role named; record whether `pods/exec/action` covers `create pods/exec` and whether Azure RBAC answers the review (P003-C01-AC2)
+- [x] 5.3 [Azure] As the owner: `ls /home/site/wwwroot` in `orders-api`, time to output under 2 s; `sleep 60` stopped at 30 s; idle close after 10 minutes (P003-C01-AC1, AC3); record the times
+- [x] 5.4 [Azure] `AKSAudit` shows each command under the user's name with the command (P003-C01-AC4)
+- [x] 5.5 [Azure] Download `host.json` and compare its SHA-256 with the instance's; environment with masking; processes refreshing (P003-C02-AC1, P003-C03-AC1, AC2)
+- [x] 5.6 [Azure] Walkthrough of the PRD-003 demo with the owner; README (capabilities, roles, daily use), runbook (M3 steps), verification
