@@ -2,13 +2,13 @@
 
 ## 1. Telemetry (P004-C01, P004-C02)
 
-- [ ] 1.1 [cloud agent] `infra/observability.tf`: *Monitoring Metrics Publisher* on Application Insights for each sample app identity; output `APPLICATIONINSIGHTS_CONNECTION_STRING` already exists; verify `terraform fmt -check -recursive` and `terraform validate` in `infra/`
-- [ ] 1.2 [cloud agent] Sample manifests: `APPLICATIONINSIGHTS_CONNECTION_STRING` and `APPLICATIONINSIGHTS_AUTHENTICATION_STRING` with the app's client ID (design D1); verify `test_sample_manifests` extended to check every sample app has both and no instrumentation key
-- [ ] 1.3 [cloud agent] `send-sample-traffic.sh`: `--malformed N` queues N malformed messages (default 1); verify `shellcheck -x`
+- [x] 1.1 [cloud agent] `infra/observability.tf`: *Monitoring Metrics Publisher* on Application Insights for each sample app identity; output `APPLICATIONINSIGHTS_CONNECTION_STRING` already exists; verify `terraform fmt -check -recursive` and `terraform validate` in `infra/`
+- [x] 1.2 [cloud agent] Sample manifests: `APPLICATIONINSIGHTS_CONNECTION_STRING` and `APPLICATIONINSIGHTS_AUTHENTICATION_STRING` with the app's client ID (design D1); verify `test_sample_manifests` extended to check every sample app has both and no instrumentation key
+- [x] 1.3 [cloud agent] `send-sample-traffic.sh`: `--malformed N` queues N malformed messages (default 1); verify `shellcheck -x`
 
 ## 2. Cluster data (P004-C01-AC1, P004-C02-AC2, P004-C03)
 
-- [ ] 2.1 [cloud agent] `infra/aks.tf`: monitoring add-on with managed identity; `infra/observability.tf`: data collection rule with the three streams, the app namespaces, 5-minute interval, and its association (design D2); verify `terraform validate`
+- [x] 2.1 [cloud agent] `infra/aks.tf`: monitoring add-on with managed identity; `infra/observability.tf`: data collection rule with the three streams, the app namespaces, 5-minute interval, and its association (design D2); verify `terraform validate`
 
 ## 3. Workbook (P004-C01 to C03)
 
