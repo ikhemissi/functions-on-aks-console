@@ -3,6 +3,7 @@
 import os
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import quote
 
 AKS_API_SCOPE = "6dae42f8-4368-4678-94ff-3960e28e3630/.default"  # Azure Kubernetes Service AAD Server
 IN_CLUSTER_CA_FILE = Path("/var/run/secrets/kubernetes.io/serviceaccount/ca.crt")
@@ -19,6 +20,8 @@ class Settings:
     api_server_ca_file: str
     app_namespaces: tuple[str, ...]
     session_hours: int
+    # A link template with {namespace} and {app}; empty means no link (design D5 of m4-observe-function-apps).
+    observability_url: str = ""
 
     @property
     def authority(self) -> str:
@@ -50,7 +53,17 @@ def load_settings() -> Settings:
         api_server_ca_file=str(IN_CLUSTER_CA_FILE) if IN_CLUSTER_CA_FILE.exists() else "",
         app_namespaces=parse_namespaces(os.environ.get("CONSOLE_APP_NAMESPACES", "")),
         session_hours=int(os.environ.get("CONSOLE_SESSION_HOURS", "8")),
+        observability_url=os.environ.get("CONSOLE_OBSERVABILITY_URL", ""),
     )
+
+
+def observability_link(url_template: str, namespace: str, app: str) -> str:
+    """The team's observability view for one app, or "" when none is configured."""
+    if not url_template:
+        return ""
+    encoded_namespace = quote(namespace, safe="")
+    encoded_app = quote(app, safe="")
+    return url_template.replace("{namespace}", encoded_namespace).replace("{app}", encoded_app)
 
 
 def parse_namespaces(value: str) -> tuple[str, ...]:

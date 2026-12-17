@@ -32,6 +32,9 @@ spec:
             # Tried one by one when a user cannot list the whole cluster (namespace-scoped roles).
             - name: CONSOLE_APP_NAMESPACES
               value: orders,invoices,reports
+            # "Usage, errors and cost" on the app page; `index` renders an unset value as "" (no link), not "<no value>".
+            - name: CONSOLE_OBSERVABILITY_URL
+              value: "{{ index .Env `OBSERVABILITY_WORKBOOK_URL` }}"
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
