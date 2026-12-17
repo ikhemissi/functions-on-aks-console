@@ -8,6 +8,7 @@
   · image tag {{ app.summary.image_tag }}
   · <a href="/apps/{{ app.summary.namespace }}/{{ app.summary.name }}">Refresh</a>
   · <a href="/apps/{{ app.summary.namespace }}/{{ app.summary.name }}/history">History</a>
+  {% if observability_url %}· <a href="{{ observability_url }}" target="_blank" rel="noopener">Usage, errors and cost</a>{% endif %}
 </p>
 {% set app_url = "/apps/" ~ app.summary.namespace ~ "/" ~ app.summary.name %}
 {% set not_allowed = "Your role on this namespace does not allow changes." %}

@@ -17,7 +17,7 @@
 
 ## 4. Console link (design D5)
 
-- [ ] 4.1 [cloud agent] `CONSOLE_OBSERVABILITY_URL` setting, link on the app page with `{namespace}` and `{app}` replaced and URL-encoded, nothing when unset; console manifest passes the setting from the azd value; verify tests for set and unset
+- [x] 4.1 [cloud agent] `CONSOLE_OBSERVABILITY_URL` setting, link on the app page with `{namespace}` and `{app}` replaced and URL-encoded, nothing when unset; console manifest passes the setting from the azd value; verify tests for set and unset
 
 ## 5. On the cluster
 

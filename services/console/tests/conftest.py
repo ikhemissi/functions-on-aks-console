@@ -66,10 +66,8 @@ def instances() -> FakeInstances:
 
 
 @pytest.fixture
-def client(
-    identity: FakeIdentityProvider, api_server: FakeApiServer, instances: FakeInstances, clock: FakeClock
-) -> TestClient:
-    settings = Settings(
+def settings(api_server: FakeApiServer) -> Settings:
+    return Settings(
         tenant_id="tenant",
         client_id="client",
         authority_host="https://login.example/",
@@ -79,9 +77,22 @@ def client(
         api_server_ca_file="",
         app_namespaces=("orders", "invoices", "reports"),
         session_hours=8,
+        observability_url="",
     )
+
+
+def build_client(
+    settings: Settings, identity: FakeIdentityProvider, instances: FakeInstances, clock: FakeClock
+) -> TestClient:
     app = create_app(settings, identity, run_in_instance=instances.run, clock=clock)
     return TestClient(app, base_url="https://console.example", follow_redirects=False)
+
+
+@pytest.fixture
+def client(
+    settings: Settings, identity: FakeIdentityProvider, instances: FakeInstances, clock: FakeClock
+) -> TestClient:
+    return build_client(settings, identity, instances, clock)
 
 
 def sign_in(client: TestClient, return_to: str = "/") -> None:

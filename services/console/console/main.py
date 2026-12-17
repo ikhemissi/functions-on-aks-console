@@ -17,7 +17,7 @@ from console.instances import run_in_instance as run_with_kubernetes_exec
 from console.log_socket import serve_app_logs
 from console.logs import PREVIOUS_LOG_LINES, InstanceNotFoundError, read_previous_log
 from console.sessions import COOKIE_NAME, SessionStore
-from console.settings import Settings, load_settings
+from console.settings import Settings, load_settings, observability_link
 
 TEMPLATES_DIR = Path(__file__).parent / "templates"
 
@@ -75,6 +75,7 @@ def create_app(
             "app": details,
             "change_token": change_token_of(session),
             "done": request.query_params.get("done", ""),
+            "observability_url": observability_link(settings.observability_url, namespace, name),
         }
         return templates.TemplateResponse(request, "app.html", context)
 

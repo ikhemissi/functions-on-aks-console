@@ -1,9 +1,11 @@
 """The app page: an app's instances and what scales it (P001-C03-AC1, AC2, AC4), against a fake API server."""
 
 import re
+from dataclasses import replace
 from datetime import timedelta
 
-from tests.conftest import sign_in
+from console.settings import observability_link
+from tests.conftest import build_client, sign_in
 from tests.fake_api_server import deployment, not_found, pod, pod_list, scaled_object, scaled_object_list
 
 
@@ -131,3 +133,38 @@ def test_an_unknown_app_has_no_app_page(client, api_server):
     response = client.get("/apps/orders/orders-gone")
 
     assert response.status_code == 404
+
+
+def test_the_app_page_links_to_its_observability_view_with_its_namespace_and_name(
+    settings, identity, instances, clock, api_server
+):
+    workbook = "https://portal.example/workbook?namespace={namespace}&app={app}"
+    client = build_client(replace(settings, observability_url=workbook), identity, instances, clock)
+    serve_orders_api_with_two_instances(api_server)
+    sign_in(client)
+
+    response = client.get("/apps/orders/orders-api")
+
+    expected_link = (
+        '<a href="https://portal.example/workbook?namespace=orders&amp;app=orders-api" '
+        'target="_blank" rel="noopener">Usage, errors and cost</a>'
+    )
+    assert expected_link in response.text
+
+
+def test_the_observability_link_url_encodes_the_namespace_and_name():
+    workbook = "https://portal.example/workbook?namespace={namespace}&app={app}"
+
+    link = observability_link(workbook, "team a", "orders/api&x")
+
+    assert link == "https://portal.example/workbook?namespace=team%20a&app=orders%2Fapi%26x"
+
+
+def test_no_observability_link_when_the_setting_is_empty(client, api_server):
+    serve_orders_api_with_two_instances(api_server)
+    sign_in(client)
+
+    response = client.get("/apps/orders/orders-api")
+
+    assert response.status_code == 200
+    assert "Usage, errors and cost" not in response.text
