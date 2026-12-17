@@ -1,0 +1,5 @@
+// The namespaces Container Insights collects (the app namespaces, design D2), for the Namespace parameter.
+KubePodInventory
+| where TimeGenerated {TimeRange}
+| distinct Namespace
+| order by Namespace asc

@@ -1,0 +1,9 @@
+// The apps of the chosen namespace, for the App parameter: a Deployment's pods belong to a ReplicaSet named after the
+// Deployment and a hash, so the app's name is the ReplicaSet's name without its last part.
+KubePodInventory
+| where TimeGenerated {TimeRange}
+| where Namespace == '{Namespace}' and ControllerKind == "ReplicaSet"
+| extend app = extract(@"^(.+)-[a-z0-9]+$", 1, ControllerName)
+| where isnotempty(app)
+| distinct app
+| order by app asc

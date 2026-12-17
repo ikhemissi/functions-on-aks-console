@@ -1,0 +1,58 @@
+"""The function apps workbook template (infra/workbooks/function-apps.json) renders to valid JSON and uses every query of
+infra/workbooks/queries/ (P004-C01 to C03, design D4). Terraform renders it with templatefile; these tests stand in for
+it with sample values, offline."""
+
+import json
+import re
+from pathlib import Path
+
+WORKBOOKS = Path(__file__).parents[3] / "infra" / "workbooks"
+TEMPLATE = WORKBOOKS / "function-apps.json"
+QUERY_FILES = sorted((WORKBOOKS / "queries").glob("*.kql"))
+
+QUERY_PLACEHOLDER = re.compile(r'\$\{jsonencode\(queries\["([a-z0-9-]+)"\]\)\}')
+ENCODED_PLACEHOLDER = re.compile(r"\$\{jsonencode\(([a-z_]+)\)\}")
+PLAIN_PLACEHOLDER = re.compile(r"\$\{([a-z_]+)\}")
+SAMPLE_VALUES = {
+    "workspace_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo/providers/"
+    "Microsoft.OperationalInsights/workspaces/log-demo",
+    "application_insights_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo/providers/"
+    "Microsoft.Insights/components/appi-demo",
+    "cluster_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo/providers/"
+    "Microsoft.ContainerService/managedClusters/aks-demo",
+    "node_resource_group": "MC_rg-demo_aks-demo_francecentral",
+    "cluster_cost_query": '{"version":"ARMEndpoint/1.0","method":"POST"}',
+    "cluster_cost_rows_query": '{"version":"ARMEndpoint/1.0","method":"POST"}',
+}
+
+
+def render(template: str) -> str:
+    queries = {path.stem: path.read_text() for path in QUERY_FILES}
+    rendered = QUERY_PLACEHOLDER.sub(lambda match: json.dumps(queries[match[1]]), template)
+    rendered = ENCODED_PLACEHOLDER.sub(lambda match: json.dumps(SAMPLE_VALUES[match[1]]), rendered)
+    return PLAIN_PLACEHOLDER.sub(lambda match: SAMPLE_VALUES[match[1]], rendered)
+
+
+def test_the_rendered_workbook_is_valid_json_with_no_placeholder_left():
+    rendered = render(TEMPLATE.read_text())
+
+    workbook = json.loads(rendered)
+
+    assert workbook["version"] == "Notebook/1.0"
+    assert "${" not in rendered
+
+
+def test_every_query_file_is_used_by_the_workbook():
+    assert QUERY_FILES, "no query file found"
+
+    used = set(QUERY_PLACEHOLDER.findall(TEMPLATE.read_text()))
+
+    assert {path.stem for path in QUERY_FILES} - used == set()
+
+
+def test_the_workbook_has_the_usage_errors_and_cost_tabs():
+    workbook = json.loads(render(TEMPLATE.read_text()))
+
+    tabs = {item["conditionalVisibility"]["value"] for item in workbook["items"] if item["type"] == 12}
+
+    assert tabs == {"usage", "errors", "cost"}

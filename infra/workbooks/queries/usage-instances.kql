@@ -1,0 +1,9 @@
+// Running instances of the app over time (P004-C01-AC1): KEDA starting and stopping them shows as steps. One sample
+// every 5 minutes, the collection interval of Container Insights (design D2).
+KubePodInventory
+| where TimeGenerated {TimeRange}
+| where Namespace == '{Namespace}' and ControllerKind == "ReplicaSet"
+| where extract(@"^(.+)-[a-z0-9]+$", 1, ControllerName) == '{App}'
+| where PodStatus == "Running"
+| summarize instances = dcount(Name) by bin(TimeGenerated, 5m)
+| order by TimeGenerated asc
