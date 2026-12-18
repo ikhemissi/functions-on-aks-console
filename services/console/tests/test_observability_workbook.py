@@ -22,7 +22,6 @@ SAMPLE_VALUES = {
     "Microsoft.ContainerService/managedClusters/aks-demo",
     "node_resource_group": "MC_rg-demo_aks-demo_francecentral",
     "cluster_cost_query": '{"version":"ARMEndpoint/1.0","method":"POST"}',
-    "cluster_cost_rows_query": '{"version":"ARMEndpoint/1.0","method":"POST"}',
 }
 
 
@@ -31,6 +30,12 @@ def render(template: str) -> str:
     rendered = QUERY_PLACEHOLDER.sub(lambda match: json.dumps(queries[match[1]]), template)
     rendered = ENCODED_PLACEHOLDER.sub(lambda match: json.dumps(SAMPLE_VALUES[match[1]]), rendered)
     return PLAIN_PLACEHOLDER.sub(lambda match: SAMPLE_VALUES[match[1]], rendered)
+
+
+def cost_tab_steps() -> dict:
+    workbook = json.loads(render(TEMPLATE.read_text()))
+    cost_tab = next(item for item in workbook["items"] if item["name"] == "cost-tab")
+    return {step["name"]: step for step in cost_tab["content"]["items"]}
 
 
 def test_the_rendered_workbook_is_valid_json_with_no_placeholder_left():
@@ -68,3 +73,29 @@ def test_namespace_and_app_default_to_their_first_value_rather_than_any_one():
     for dropdown in dropdowns.values():
         assert "value::1" not in json.dumps(dropdown)
         assert "selected = row_number() == 1" in dropdown["query"]
+
+
+def test_the_cost_view_no_longer_reads_a_cluster_daily_cost_text_parameter():
+    rendered = render(TEMPLATE.read_text())
+
+    assert "ClusterDailyCost" not in rendered
+    assert all(step["type"] != 9 for step in cost_tab_steps().values())
+
+
+def test_cost_per_app_merges_the_app_shares_with_the_cluster_cost_of_the_day():
+    steps = cost_tab_steps()
+    shares_query = steps["app-share-per-day"]["content"]["query"]
+
+    for name in ("cost-per-app-per-day", "cost-per-app-per-day-chart"):
+        merge_step = steps[name]["content"]
+        merge = json.loads(merge_step["query"])
+        (join,) = merge["merges"]
+        cost_column = next(column for column in merge["projectRename"] if column.get("mergedName") == "cost")
+
+        assert merge_step["queryType"] == 7
+        assert (join["leftTable"], join["rightTable"]) == ("app-share-per-day", "cluster-cost-per-day")
+        assert join["mergeType"] == "leftouter"
+        assert (join["leftColumn"], join["rightColumn"]) == ("cost_date", "usage_day")
+        assert '["share"] * ["cluster_cost"]' in cost_column["newItemData"][0]["criteriaContext"]["resultVal"]
+    assert 'cost_date = toint(format_datetime(usage_day, "yyyyMMdd"))' in shares_query
+    assert steps["cluster-cost-per-day"]["content"]["queryType"] == 12

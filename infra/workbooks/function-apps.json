@@ -343,32 +343,6 @@
             "name": "cost-method"
           },
           {
-            "type": 9,
-            "content": {
-              "version": "KqlParameterItem/1.0",
-              "parameters": [
-                {
-                  "id": "4f0c1f7e-5b0e-4a51-9d0b-1f3b8e7c2a21",
-                  "version": "KqlParameterItem/1.0",
-                  "name": "ClusterDailyCost",
-                  "label": "Cluster cost rows",
-                  "type": 1,
-                  "isRequired": false,
-                  "isHiddenWhenLocked": true,
-                  "query": ${jsonencode(cluster_cost_rows_query)},
-                  "queryType": 12,
-                  "timeContextFromParameter": "TimeRange",
-                  "timeContext": {
-                    "durationMs": 86400000
-                  }
-                }
-              ],
-              "style": "pills",
-              "queryType": 12
-            },
-            "name": "cost-parameters"
-          },
-          {
             "type": 3,
             "content": {
               "version": "KqlItem/1.0",
@@ -389,9 +363,9 @@
             "type": 3,
             "content": {
               "version": "KqlItem/1.0",
-              "query": ${jsonencode(queries["cost-per-app-per-day"])},
+              "query": ${jsonencode(queries["cost-share-per-app-per-day"])},
               "size": 0,
-              "title": "Cost per app per day",
+              "title": "Share of requested CPU and memory per app per day",
               "showExportToExcel": true,
               "timeContextFromParameter": "TimeRange",
               "timeContext": {
@@ -402,6 +376,19 @@
               "crossComponentResources": [
                 "${workspace_id}"
               ],
+              "visualization": "table"
+            },
+            "name": "app-share-per-day"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "{\"version\":\"Merge/1.0\",\"merges\":[{\"id\":\"4f0c1f7e-5b0e-4a51-9d0b-1f3b8e7c2a31\",\"mergeType\":\"leftouter\",\"leftTable\":\"app-share-per-day\",\"rightTable\":\"cluster-cost-per-day\",\"leftColumn\":\"cost_date\",\"rightColumn\":\"usage_day\"}],\"projectRename\":[{\"originalName\":\"[app-share-per-day].usage_day\",\"mergedName\":\"usage_day\",\"fromId\":\"4f0c1f7e-5b0e-4a51-9d0b-1f3b8e7c2a31\"},{\"originalName\":\"[app-share-per-day].app\",\"mergedName\":\"app\",\"fromId\":\"4f0c1f7e-5b0e-4a51-9d0b-1f3b8e7c2a31\"},{\"originalName\":\"[Added column]\",\"mergedName\":\"cost\",\"fromId\":null,\"isNewItem\":true,\"newItemData\":[{\"criteriaContext\":{\"leftOperand\":\"cluster_cost\",\"operator\":\"isNotNull\",\"rightValType\":\"column\",\"resultValType\":\"expression\",\"resultVal\":\"round([\\\"share\\\"] * [\\\"cluster_cost\\\"] * 100) / 100\"}},{\"criteriaContext\":{\"operator\":\"Default\",\"rightValType\":\"column\",\"resultValType\":\"static\",\"resultVal\":\"\"}}]},{\"originalName\":\"[cluster-cost-per-day].currency\",\"mergedName\":\"currency\",\"fromId\":\"4f0c1f7e-5b0e-4a51-9d0b-1f3b8e7c2a31\"},{\"originalName\":\"[app-share-per-day].share\",\"mergedName\":\"share\",\"fromId\":\"4f0c1f7e-5b0e-4a51-9d0b-1f3b8e7c2a31\"},{\"originalName\":\"[cluster-cost-per-day].cost\",\"mergedName\":\"cluster_cost\",\"fromId\":\"4f0c1f7e-5b0e-4a51-9d0b-1f3b8e7c2a31\"},{\"originalName\":\"[app-share-per-day].cost_date\"},{\"originalName\":\"[app-share-per-day].share_percent\"},{\"originalName\":\"[cluster-cost-per-day].usage_day\"}]}",
+              "size": 0,
+              "title": "Cost per app per day",
+              "noDataMessage": "No cost per app: the shares or the cluster's cost from Cost Management are not available.",
+              "queryType": 7,
               "visualization": "barchart",
               "chartSettings": {
                 "xAxis": "usage_day",
@@ -418,19 +405,12 @@
             "type": 3,
             "content": {
               "version": "KqlItem/1.0",
-              "query": ${jsonencode(queries["cost-per-app-per-day"])},
+              "query": "{\"version\":\"Merge/1.0\",\"merges\":[{\"id\":\"4f0c1f7e-5b0e-4a51-9d0b-1f3b8e7c2a31\",\"mergeType\":\"leftouter\",\"leftTable\":\"app-share-per-day\",\"rightTable\":\"cluster-cost-per-day\",\"leftColumn\":\"cost_date\",\"rightColumn\":\"usage_day\"}],\"projectRename\":[{\"originalName\":\"[app-share-per-day].usage_day\",\"mergedName\":\"usage_day\",\"fromId\":\"4f0c1f7e-5b0e-4a51-9d0b-1f3b8e7c2a31\"},{\"originalName\":\"[app-share-per-day].app\",\"mergedName\":\"app\",\"fromId\":\"4f0c1f7e-5b0e-4a51-9d0b-1f3b8e7c2a31\"},{\"originalName\":\"[Added column]\",\"mergedName\":\"cost\",\"fromId\":null,\"isNewItem\":true,\"newItemData\":[{\"criteriaContext\":{\"leftOperand\":\"cluster_cost\",\"operator\":\"isNotNull\",\"rightValType\":\"column\",\"resultValType\":\"expression\",\"resultVal\":\"round([\\\"share\\\"] * [\\\"cluster_cost\\\"] * 100) / 100\"}},{\"criteriaContext\":{\"operator\":\"Default\",\"rightValType\":\"column\",\"resultValType\":\"static\",\"resultVal\":\"\"}}]},{\"originalName\":\"[cluster-cost-per-day].currency\",\"mergedName\":\"currency\",\"fromId\":\"4f0c1f7e-5b0e-4a51-9d0b-1f3b8e7c2a31\"},{\"originalName\":\"[app-share-per-day].share\",\"mergedName\":\"share\",\"fromId\":\"4f0c1f7e-5b0e-4a51-9d0b-1f3b8e7c2a31\"},{\"originalName\":\"[cluster-cost-per-day].cost\",\"mergedName\":\"cluster_cost\",\"fromId\":\"4f0c1f7e-5b0e-4a51-9d0b-1f3b8e7c2a31\"},{\"originalName\":\"[app-share-per-day].cost_date\"},{\"originalName\":\"[app-share-per-day].share_percent\"},{\"originalName\":\"[cluster-cost-per-day].usage_day\"}]}",
               "size": 0,
-              "title": "Cost and share of requested CPU and memory per app per day",
+              "title": "Cost per app per day (share of the cluster's cost of the day)",
+              "noDataMessage": "No cost per app: the shares or the cluster's cost from Cost Management are not available.",
               "showExportToExcel": true,
-              "timeContextFromParameter": "TimeRange",
-              "timeContext": {
-                "durationMs": 86400000
-              },
-              "queryType": 0,
-              "resourceType": "microsoft.operationalinsights/workspaces",
-              "crossComponentResources": [
-                "${workspace_id}"
-              ],
+              "queryType": 7,
               "visualization": "table"
             },
             "name": "cost-per-app-per-day"

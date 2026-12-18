@@ -44,7 +44,8 @@ locals {
     })
   }
 
-  # Shown as a table of days.
+  # A table of days, shown as is and joined by the workbook's merge step with each app's share of the day (design D3):
+  # usage_day is the merge key.
   cluster_cost_query = jsonencode(merge(local.cluster_cost_request, {
     transformers = [{
       type = "jsonpath"
@@ -55,17 +56,6 @@ locals {
           { path = "$[0]", columnid = "cost" },
           { path = "$[2]", columnid = "currency" },
         ]
-      }
-    }]
-  }))
-
-  # All the rows in one value, for the ClusterDailyCost parameter that the cost per app query reads.
-  cluster_cost_rows_query = jsonencode(merge(local.cluster_cost_request, {
-    transformers = [{
-      type = "jsonpath"
-      settings = {
-        tablePath = "$"
-        columns   = [{ path = "$.properties.rows", columnid = "rows" }]
       }
     }]
   }))
@@ -87,7 +77,6 @@ resource "azurerm_application_insights_workbook" "function_apps" {
     cluster_id              = azurerm_kubernetes_cluster.main.id
     node_resource_group     = azurerm_kubernetes_cluster.main.node_resource_group
     cluster_cost_query      = local.cluster_cost_query
-    cluster_cost_rows_query = local.cluster_cost_rows_query
     queries                 = local.workbook_queries
   })
 }
