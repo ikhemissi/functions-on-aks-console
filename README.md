@@ -12,9 +12,9 @@
 
 </div>
 
-> **Status:** milestones 1 (See, 2026-12-11), 2 (Manage: restart, scale, edit settings, history, 2026-12-16) and 3 (Debug: console, files, environment, processes, 2026-12-17) delivered and checked on the private cluster ([verification](docs/verification.md)); milestone 4 (Observe) is next ([PRD-004](docs/prd/PRD-004-observe.md)).
+> **Status:** milestones 1 (See, 2026-12-11), 2 (Manage: restart, scale, edit settings, history, 2026-12-16) and 3 (Debug: console, files, environment, processes, 2026-12-17) delivered and checked on the private cluster ([verification](docs/verification.md)). Milestone 4 (Observe: usage, errors and cost per app) is deployed and partly checked; its usage and cost views need a day and a week of data ([PRD-004](docs/prd/PRD-004-observe.md)). Milestone 5 (Design: a Material 3-inspired console) is built and tested offline; its check on the cluster is next ([PRD-005](docs/prd/PRD-005-design.md)).
 
-![A developer's browser signs in with Microsoft Entra ID and reaches the console through an Azure Bastion tunnel, opened per session, and the console's internal address; nothing in the virtual network takes inbound traffic from the internet. The console, a Kudu-style web app in the private AKS cluster with no rights of its own, exchanges the user's token on their behalf with Entra ID, using its service account's federated token (no secret), and calls the private API server as the user, where Azure RBAC custom roles decide what the user sees: the instances, logs, scaling and settings of the Function apps orders-api (HTTP), invoice-worker (Storage queue) and nightly-report (timer). Azure Monitor keeps public ingestion with Entra authentication only; the apps' telemetry to it is planned.](docs/overview.svg)
+![A developer's browser signs in with Microsoft Entra ID and reaches the console through an Azure Bastion tunnel, opened per session, and the console's internal address; nothing in the virtual network takes inbound traffic from the internet. The console, a Kudu-style web app in the private AKS cluster with no rights of its own, exchanges the user's token on their behalf with Entra ID, using its service account's federated token (no secret), and calls the private API server as the user, where three Azure RBAC custom roles (reader, operator, debugger) decide whether the user reads, restarts, scales, changes settings or opens a shell in the Function apps orders-api (HTTP), invoice-worker (Storage queue) and nightly-report (timer). The apps send their telemetry to Azure Monitor with Entra authentication through their workload identities; Container Insights records their instances and restarts; a workbook shows usage, errors and cost per app. Azure Monitor keeps public ingestion with Entra authentication only.](docs/overview.svg)
 
 ## Why this sample
 
@@ -27,6 +27,8 @@ Teams running Azure Functions on App Service use Kudu to see their apps, stream 
 - **A Kudu-style log stream:** the logs of every instance of an app in one view, new instances joining as they start, and the last lines before a restart; the streams to the cluster close as soon as the page closes ([V11](docs/verification.md), [V12](docs/verification.md)).
 - **Changes as the user, where their role allows:** restart an app (instances replaced one at a time; no failed order under one order a second, [V21](docs/verification.md)), change its KEDA scaling limits (applied in under a second, reset by the next deployment, [V22](docs/verification.md)), add settings that survive the app's deployments ([V23](docs/verification.md), [ADR-0006](docs/adr/ADR-0006-console-owned-settings.md)) and read its deployment history ([V24](docs/verification.md)); a reader sees the same buttons disabled ([V20](docs/verification.md)).
 - **A look inside an instance, Kudu style:** a command console (one command at a time, 30 seconds and 1 MB each, closed after 10 minutes unused), a file browser with downloads up to 100 MB, the actual environment with values that may come from Secrets masked, and the processes; only for people with a separate debugger role, since a shell reaches everything in the instance ([V25](docs/verification.md)–[V27](docs/verification.md), [ADR-0007](docs/adr/ADR-0007-debugger-role-for-exec.md)).
+- **Usage, errors and cost per app:** the apps send their Functions telemetry to Application Insights with Entra authentication through their workload identities, no key ([V28](docs/verification.md)); an Azure Monitor workbook, opened from the console's app page, groups an app's failures by message and lists its restarts with their reason ([V29](docs/verification.md)); its usage over a day and the cost of each app (the cluster's cost split by requested CPU and memory) are expected and checked next ([V30](docs/verification.md), [D44](docs/DECISIONS.md)).
+- **A modern, ergonomic console:** a Material 3-inspired look in light and dark, a summary of the apps with the failing one first, tabs, dialogs that say what a change will do, a menu of tools per instance, a terminal-like console and a filterable log stream; plain CSS and a little JavaScript, nothing loaded from the internet. Built and tested offline; its check on the cluster is next ([PRD-005](docs/prd/PRD-005-design.md), [D48](docs/DECISIONS.md)).
 - **An audit trail of people, not of the console:** every read and change the console makes appears in the cluster's audit log under the person's name ([V13](docs/verification.md), [V21](docs/verification.md)).
 - **Functions on AKS without keys:** three sample apps reach their storage with Workload Identity, and KEDA scales the queue worker from zero ([V7](docs/verification.md)).
 - **Private only:** a private cluster, private endpoints with public access off, and operators who work from a jumpbox reached through Azure Bastion, opened on demand ([V8](docs/verification.md), [ADR-0005](docs/adr/ADR-0005-private-only.md)).
@@ -45,20 +47,23 @@ flowchart LR
     api --> apps["orders-api · invoice-worker · nightly-report"]
     keda["KEDA (AKS add-on)"] -->|"invoice-worker's workload identity"| queue["Storage queue (private endpoint)"]
     apps -->|"workload identities"| storage["Storage account (private endpoint)"]
+    apps -->|"telemetry, workload identities (Entra)"| monitor["Azure Monitor: Application Insights, Container Insights, workbook"]
+    user -->|"Usage, errors and cost link, Azure portal"| monitor
 ```
 
 - **People** sign in to the console with Entra ID; the console keeps their tokens in its memory and sends the browser only a random session id.
-- **The console** proves it is its app registration with the federated token of its Kubernetes service account, exchanges the user's token on their behalf, and calls the API server with the result ([ADR-0002](docs/adr/ADR-0002-act-as-the-signed-in-user.md)). Two custom roles, *Functions console reader* and *Functions console operator*, give people what the console needs, per namespace.
-- **The sample apps** use one workload identity each for their host storage and the `invoices` queue; KEDA reads the queue with `invoice-worker`'s identity.
+- **The console** proves it is its app registration with the federated token of its Kubernetes service account, exchanges the user's token on their behalf, and calls the API server with the result ([ADR-0002](docs/adr/ADR-0002-act-as-the-signed-in-user.md)). Three custom roles, *Functions console reader*, *operator* and *debugger*, give people what the console needs, per namespace ([ADR-0007](docs/adr/ADR-0007-debugger-role-for-exec.md)).
+- **The sample apps** use one workload identity each for their host storage, the `invoices` queue and their telemetry to Application Insights; KEDA reads the queue with `invoice-worker`'s identity.
+- **Observability** lives in Azure Monitor, not in the console: Container Insights (pods, events and requested resources of the app namespaces only) and Application Insights feed a workbook; the console only links to it, through a URL template a company can point at its own tool ([D45](docs/DECISIONS.md), [D46](docs/DECISIONS.md)).
 
 ## What runs where
 
 | Folder | What it holds |
 |---|---|
-| `services/console/` | The console: FastAPI, Jinja2 pages, MSAL sign-in, a Kubernetes client per request; its tests run against a fake API server |
+| `services/console/` | The console: FastAPI, Jinja2 pages with their CSS, icons and small scripts (`static/`), MSAL sign-in, a Kubernetes client per request; its tests run against a fake API server and a fake exec |
 | `services/sample-apps/` | The three Python Function apps, their Dockerfiles and Kubernetes manifests |
 | `functions/bastion-reaper/` | The .NET function that ends Bastion sessions past their time |
-| `infra/` | One Terraform root: network, private cluster, private endpoints, roles, the console's identity, the jumpbox; azd hooks and scripts |
+| `infra/` | One Terraform root: network, private cluster, private endpoints, roles, the console's identity, the jumpbox, Container Insights and the workbook (`infra/workbooks/`); azd hooks and scripts |
 | `docs/` | Requirements (PRDs), ADRs, decisions, verification, the demo runbook |
 | `openspec/` | Specs and changes (OpenSpec) |
 
@@ -121,9 +126,9 @@ Either way, the cost runs while the cluster runs and the setting is on, not whil
 
 1. `infra/scripts/bastion-up.sh 2`: a Bastion session for two hours (about 11 minutes to create; the reaper removes it afterwards).
 2. `infra/scripts/keep-console-open.sh`, in its own terminal: SSH to the jumpbox through Bastion with your Entra identity, and `http://localhost:8400` forwarded to the console; it renews the tunnel's one-hour certificate by itself.
-3. Open `http://localhost:8400` and sign in: you see the Function apps your roles allow, their status, instances, scaling and settings, and from an app's page its live logs ([V9](docs/verification.md), [V11](docs/verification.md)); with the operator role, also Restart, Save scaling, Save and restart (settings) and the History page ([V20](docs/verification.md)–[V24](docs/verification.md)); with the debugger role, Console, Files, Environment and Processes for each instance ([V25](docs/verification.md)–[V27](docs/verification.md)).
+3. Open `http://localhost:8400` and sign in: you see the Function apps your roles allow, their status, instances, scaling and settings, and from an app's page its live logs ([V9](docs/verification.md), [V11](docs/verification.md)); with the operator role, also Restart, Save scaling, Save and restart (settings) and the History page ([V20](docs/verification.md)–[V24](docs/verification.md)); with the debugger role, Console, Files, Environment and Processes for each instance ([V25](docs/verification.md)–[V27](docs/verification.md)); and from an app's page, "Usage, errors and cost" opens the workbook in the Azure portal ([V30](docs/verification.md)).
 
-Give developers the *Functions console reader* role on their namespaces (`<cluster id>/namespaces/<name>`), the *Functions console operator* role where they may also restart, scale and edit settings, and the *Functions console debugger* role where they may run commands and read files in instances (it can read every value the instance holds, Secrets included); the console shows and does nothing more than those roles allow.
+Give developers the *Functions console reader* role on their namespaces (`<cluster id>/namespaces/<name>`), the *Functions console operator* role where they may also restart, scale and edit settings, and the *Functions console debugger* role where they may run commands and read files in instances (it can read every value the instance holds, Secrets included); the console shows and does nothing more than those roles allow. To read the workbook, people need *Log Analytics Reader* on the workspace and, for the cost, *Cost Management Reader* on the subscription: Azure roles, not cluster roles.
 
 ## Design notes
 
@@ -132,6 +137,8 @@ Give developers the *Functions console reader* role on their namespaces (`<clust
 - **Private only, with one exception.** Monitoring ingestion stays on public endpoints with Entra authentication only; an Azure Monitor Private Link Scope can be added without changing the console ([ADR-0005](docs/adr/ADR-0005-private-only.md)).
 - **Settings set in the console live in a ConfigMap the console owns** (`<app>-console-settings`, read by the app through `envFrom`), so the app's own deployment never overwrites them; settings from the deployment and from Secrets stay read-only ([ADR-0006](docs/adr/ADR-0006-console-owned-settings.md)).
 - **Restarts replace instances in place.** The sample apps roll out with `maxSurge: 0, maxUnavailable: 1`: on the small sample cluster an extra instance had no room (CPU requested at 94–99 %), and a restart waited 4 minutes for it; restart with two instances so that one keeps serving ([D35](docs/DECISIONS.md), [V21](docs/verification.md)).
+- **Observability in a workbook, not in the console.** The Kubernetes API holds no history, so usage, errors and cost need a monitoring backend anyway; the console keeps its rights (the AKS API only) and links to the workbook ([D45](docs/DECISIONS.md)). Cost per app is the cluster's cost split by each app's requested CPU and memory, without the AKS cost analysis add-on and its Standard tier ([D44](docs/DECISIONS.md)).
+- **A console without a build step.** Its look is Material 3-inspired CSS, icons vendored as SVG and a little vanilla JavaScript; forms still post without JavaScript, so the change guard is unchanged ([D48](docs/DECISIONS.md)).
 - **KEDA objects need a broad permission.** Azure has no data action per custom resource kind, so the console's roles read custom resources in their scope; an ABAC condition on the assignment can narrow them (in preview) ([D7](docs/DECISIONS.md), [V5](docs/verification.md)).
 
 ## Tech stack
@@ -140,7 +147,8 @@ Give developers the *Functions console reader* role on their namespaces (`<clust
 |---|---|---|
 | Azure Kubernetes Service, private cluster, Azure CNI Overlay | Runs the console and the Function apps | 1.36.6, Free tier |
 | KEDA, AKS managed add-on | Scales `invoice-worker` on its queue | add-on version of AKS 1.36 |
-| Azure Functions host, Python worker | The sample apps | image `mcr.microsoft.com/azure-functions/python:4-python3.13` |
+| Azure Functions host, Python worker | The sample apps | image `mcr.microsoft.com/azure-functions/python:4-python3.13`, host 4.1055 (2026-12-18) |
+| Azure Monitor: Log Analytics, Application Insights, Container Insights, workbooks | Telemetry, audit log, instances and the usage, errors and cost workbook | — |
 | Python, FastAPI, MSAL, Kubernetes client | The console | 3.13, 0.166, 1.39, 37.0 |
 | Azure Bastion Standard, Flex Consumption (.NET 10) | Operator access on demand, the session reaper | — |
 | Terraform, azurerm, azd | Infrastructure | 1.15.8, 4.81, 1.40 |
@@ -161,6 +169,7 @@ Give developers the *Functions console reader* role on their namespaces (`<clust
 ## Versions and preview notes
 
 - Narrowing the console's custom-resource permission to KEDA's objects uses ABAC conditions on AKS role assignments, in preview on 2026-12-10 ([Microsoft Entra ID authorization for the Kubernetes API](https://learn.microsoft.com/en-us/azure/aks/entra-id-authorization)); the sample does not use them yet.
+- Opening the workbook on a given app from a link: Azure Monitor's documentation describes no parameters in a workbook's portal link (checked 2026-12-18), so the workbook opens on the first app of the first namespace and the user picks the app ([V30](docs/verification.md)).
 - The test subscription did not offer `Standard_D2s_v5` for AKS in `francecentral`; the default node size is `Standard_D2as_v7` (`AKS_NODE_VM_SIZE`) ([V6](docs/verification.md)).
 
 ## Clean up
@@ -169,7 +178,7 @@ End any Bastion session (`infra/scripts/bastion-down.sh`), then `azd down --purg
 
 ## Cost
 
-Not measured as a whole yet ([V2](docs/verification.md)); the cluster's `kube-audit` log alone ingests about 1.2 GB a day on the idle sample, about $100 a month at list price ([V15](docs/verification.md)), so `AKS_AUDIT_LOG_CATEGORY=kube-audit-admin` is the first saving to consider. What runs all the time: two `Standard_D2as_v7` nodes, a Premium container registry, private endpoints, the storage accounts, Log Analytics (with the cluster's audit log, see [Settings](#settings)) and a deallocated jumpbox; Azure Bastion Standard and its NAT Gateway are billed only during a session.
+Not measured as a whole yet ([V2](docs/verification.md)); the cluster's `kube-audit` log alone ingests about 1.2 GB a day on the idle sample, about $100 a month at list price ([V15](docs/verification.md)), so `AKS_AUDIT_LOG_CATEGORY=kube-audit-admin` is the first saving to consider. What runs all the time: three `Standard_D2as_v7` nodes in the verified environment (two by default; the third leaves room for Defender for Containers, enabled there by policy, [D47](docs/DECISIONS.md)), a Premium container registry, private endpoints, the storage accounts, Log Analytics (with the cluster's audit log, see [Settings](#settings), and Container Insights and Application Insights, whose volume is measured next) and a deallocated jumpbox; Azure Bastion Standard and its NAT Gateway are billed only during a session.
 
 ## License
 

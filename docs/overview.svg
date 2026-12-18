@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" width="1320" height="515" viewBox="0 0 1320 515" role="img" aria-labelledby="title desc">
   <title id="title">Functions on AKS console: a Kudu-style console for Azure Functions on a private AKS cluster, acting as the signed-in user</title>
-  <desc id="desc">A developer's browser signs in with Microsoft Entra ID and reaches the console through an Azure Bastion tunnel (created per session) and the console's internal address; nothing in the virtual network takes inbound traffic from the internet. The console, a Kudu-style web app in the private AKS cluster, has no rights of its own: it exchanges the user's token on their behalf with Entra ID, using its service account's federated token and no secret, and calls the private API server as the user, where Azure RBAC custom roles decide what the user sees. The API server returns the instances, logs, scaling and settings of the Function apps orders-api (HTTP), invoice-worker (Storage queue) and nightly-report (timer). Azure Monitor (Log Analytics, Application Insights) keeps public ingestion with Entra authentication only, the one exception; the apps' telemetry to it is planned.</desc>
+  <desc id="desc">A developer's browser signs in with Microsoft Entra ID and reaches the console through an Azure Bastion tunnel (created per session) and the console's internal address; nothing in the virtual network takes inbound traffic from the internet. The console, a Kudu-style web app in the private AKS cluster, has no rights of its own: it exchanges the user's token on their behalf with Entra ID, using its service account's federated token and no secret, and calls the private API server as the user, where Azure RBAC custom roles decide what the user sees. Through the API server, three custom roles (reader, operator, debugger) decide whether the user reads, restarts, scales, changes settings or opens a shell in the Function apps orders-api (HTTP), invoice-worker (Storage queue) and nightly-report (timer). The apps send their telemetry to Azure Monitor with Entra authentication through their workload identities, and Container Insights collects their instances and restarts; an Azure Monitor workbook, opened from the console, shows usage, errors and cost per app. Azure Monitor keeps public ingestion with Entra authentication only, the one exception.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
@@ -13,7 +13,6 @@
     .small { font-size: 11.5px; fill: #444; }
     .zone { font-size: 13px; font-weight: 600; }
     .line { stroke: #333; stroke-width: 1.6; fill: none; marker-end: url(#arrow); }
-    .planned { stroke: #777; stroke-width: 1.4; fill: none; stroke-dasharray: 6 4; marker-end: url(#arrow); }
   </style>
 
   <!-- Boundaries -->
@@ -47,11 +46,12 @@
   <text x="525" y="372" class="small" text-anchor="middle">internal load balancer</text>
 
   <!-- API server -->
-  <rect x="700" y="295" width="120" height="90" rx="8" fill="#ffffff" stroke="#326ce5" stroke-width="1.4"/>
-  <text x="760" y="320" class="text" text-anchor="middle" font-weight="600">API server</text>
-  <text x="760" y="338" class="small" text-anchor="middle">private</text>
-  <text x="760" y="354" class="small" text-anchor="middle">Azure RBAC,</text>
-  <text x="760" y="370" class="small" text-anchor="middle">custom roles</text>
+  <rect x="700" y="288" width="120" height="104" rx="8" fill="#ffffff" stroke="#326ce5" stroke-width="1.4"/>
+  <text x="760" y="310" class="text" text-anchor="middle" font-weight="600">API server</text>
+  <text x="760" y="327" class="small" text-anchor="middle">private, Azure RBAC</text>
+  <text x="760" y="347" class="small" text-anchor="middle">roles: reader,</text>
+  <text x="760" y="363" class="small" text-anchor="middle">operator,</text>
+  <text x="760" y="379" class="small" text-anchor="middle">debugger</text>
 
   <!-- Function apps -->
   <rect x="935" y="225" width="140" height="220" rx="8" fill="#ffffff" stroke="#326ce5" stroke-width="1.4"/>
@@ -67,12 +67,15 @@
   <text x="1005" y="420" class="small" text-anchor="middle">timer</text>
 
   <!-- Azure Monitor -->
-  <rect x="1150" y="290" width="150" height="110" rx="8" fill="#ffffff" stroke="#0078d4" stroke-width="1.4"/>
-  <text x="1225" y="315" class="text" text-anchor="middle" font-weight="600">Azure Monitor</text>
-  <text x="1225" y="333" class="small" text-anchor="middle">Log Analytics,</text>
-  <text x="1225" y="349" class="small" text-anchor="middle">Application Insights</text>
-  <text x="1225" y="369" class="small" text-anchor="middle">public ingestion,</text>
-  <text x="1225" y="385" class="small" text-anchor="middle">Entra auth only</text>
+  <rect x="1150" y="262" width="150" height="160" rx="8" fill="#ffffff" stroke="#0078d4" stroke-width="1.4"/>
+  <text x="1225" y="287" class="text" text-anchor="middle" font-weight="600">Azure Monitor</text>
+  <text x="1225" y="305" class="small" text-anchor="middle">Log Analytics,</text>
+  <text x="1225" y="321" class="small" text-anchor="middle">Application Insights,</text>
+  <text x="1225" y="337" class="small" text-anchor="middle">Container Insights</text>
+  <text x="1225" y="357" class="small" text-anchor="middle">workbook: usage,</text>
+  <text x="1225" y="373" class="small" text-anchor="middle">errors, cost per app</text>
+  <text x="1225" y="393" class="small" text-anchor="middle">public ingestion,</text>
+  <text x="1225" y="409" class="small" text-anchor="middle">Entra auth only</text>
 
   <!-- Browser -> Entra: sign-in -->
   <path class="line" d="M74,300 L74,52 L418,52"/>
@@ -98,11 +101,12 @@
 
   <!-- API server -> apps -->
   <path class="line" d="M820,340 L933,340"/>
-  <text x="877" y="330" class="label" text-anchor="middle">instances, logs,</text>
-  <text x="877" y="358" class="label" text-anchor="middle">scaling, settings</text>
+  <text x="877" y="316" class="label" text-anchor="middle">read, logs, restart,</text>
+  <text x="877" y="330" class="label" text-anchor="middle">scale, settings</text>
+  <text x="877" y="358" class="label" text-anchor="middle">shell (exec)</text>
 
-  <!-- Apps -> Azure Monitor: planned -->
-  <path class="planned" d="M1075,345 L1148,345"/>
-  <text x="1225" y="420" class="label" text-anchor="middle">apps' telemetry:</text>
-  <text x="1225" y="436" class="label" text-anchor="middle">planned (dashed)</text>
+  <!-- Apps -> Azure Monitor: telemetry with Entra -->
+  <path class="line" d="M1075,345 L1148,345"/>
+  <text x="1225" y="442" class="label" text-anchor="middle">← apps' telemetry, Entra:</text>
+  <text x="1225" y="458" class="label" text-anchor="middle">workload identities, no key</text>
 </svg>
