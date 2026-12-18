@@ -23,8 +23,11 @@ def serve_apps(api_server, *deployments: dict) -> None:
 
 
 def status_rows(html: str) -> list[tuple[str, str]]:
-    """(status, app name) for each row of the list, in the order shown."""
-    return re.findall(r'<td class="[^"]*">([^<]+)</td>\s*<td><a href="[^"]+">([^<]+)</a>', html)
+    """(status, app name) for each row of the list, in the order shown; the status is the text of its chip."""
+    name_cell = r'<td><a href="[^"]+">([^<]+)</a></td>'
+    status_cell = r'<td><span class="chip [^"]+"><span class="dot"></span>([^<]+)</span>'
+    rows = re.findall(name_cell + r"\s*" + status_cell, html)
+    return [(status, name) for name, status in rows]
 
 
 def test_running_apps_show_their_image_tag_and_ready_over_desired_instances(client, api_server):

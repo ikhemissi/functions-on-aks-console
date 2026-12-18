@@ -1,0 +1,109 @@
+/* The console's look (m5-console-design D1, D48): Material 3-inspired tokens, primary Azure blue #0F6CBD, light and
+   dark from the system's preference, and the components the pages use. No font, icon or style from another origin. */
+
+/* Tokens: colour roles, shapes, elevation, type. */
+:root {
+  color-scheme: light dark;
+  --md-primary: #0f6cbd; --md-on-primary: #fff; --md-primary-container: #d6e7f8; --md-on-primary-container: #003a6b;
+  --md-surface: #f8f9fc; --md-surface-container: #eef1f6; --md-surface-container-high: #e6eaf1; --md-on-surface: #191c20;
+  --md-on-surface-variant: #43474e; --md-outline: #c3c7cf; --md-error: #b3261e; --md-error-container: #f9dedc;
+  --md-success: #146c2e; --md-success-container: #c4eed0; --md-warning: #7a5900; --md-warning-container: #ffdf9a;
+  --md-neutral-container: #e3e5ea; --md-inverse-surface: #2e3135; --md-inverse-on-surface: #eff0f5;
+  --md-shape-s: 8px; --md-shape-m: 12px; --md-shape-l: 16px; --md-shape-full: 999px;
+  --md-elev-1: 0 1px 2px rgba(0, 0, 0, .3), 0 1px 3px 1px rgba(0, 0, 0, .15);
+  --md-elev-3: 0 4px 8px 3px rgba(0, 0, 0, .15), 0 1px 3px rgba(0, 0, 0, .3);
+  --md-font: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --md-mono: "Cascadia Mono", "Consolas", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --md-primary: #a3c9ff; --md-on-primary: #00315e; --md-primary-container: #004a87; --md-on-primary-container: #d3e4ff;
+    --md-surface: #111418; --md-surface-container: #1d2024; --md-surface-container-high: #272a2f; --md-on-surface: #e1e2e8;
+    --md-on-surface-variant: #c3c6cf; --md-outline: #43474e; --md-error: #ffb4ab; --md-error-container: #5c1712;
+    --md-success: #8fd8a3; --md-success-container: #0f4d22; --md-warning: #f6c04b; --md-warning-container: #4d3800;
+    --md-neutral-container: #33363b; --md-inverse-surface: #e1e2e8; --md-inverse-on-surface: #2e3135;
+  }
+}
+
+/* Page. */
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/20px var(--md-font); background: var(--md-surface); color: var(--md-on-surface); }
+main { max-width: 1200px; margin: 0 auto; padding: 24px; }
+a { color: var(--md-primary); }
+h1 { font-size: 28px; line-height: 36px; font-weight: 400; margin: 0 0 16px; }
+h2 { font-size: 16px; line-height: 24px; font-weight: 500; margin: 24px 0 12px; }
+h3 { font-size: 14px; line-height: 20px; font-weight: 500; margin: 20px 0 8px; }
+code, pre, .mono { font-family: var(--md-mono); font-size: 13px; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.muted { color: var(--md-on-surface-variant); }
+.failing { color: var(--md-error); font-weight: 600; }
+.notice { background: var(--md-success-container); color: var(--md-success); border-radius: var(--md-shape-s); padding: 8px 12px; }
+.icon { width: 20px; height: 20px; fill: currentColor; vertical-align: middle; flex: none; }
+
+/* Top app bar and breadcrumbs. */
+.app-bar { display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 0 24px; background: var(--md-surface-container); }
+.app-bar .title { font-size: 22px; line-height: 28px; font-weight: 500; color: inherit; text-decoration: none; }
+.app-bar .spacer { flex: 1; }
+.avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--md-primary); color: var(--md-on-primary); display: grid; place-items: center; font-weight: 600; }
+.crumbs { color: var(--md-on-surface-variant); margin-bottom: 8px; }
+.crumbs a { text-decoration: none; }
+
+/* Chips: an app's or instance's status, and outlined labels. */
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 12px; border-radius: var(--md-shape-s); font-weight: 500; font-size: 13px; white-space: nowrap; }
+.chip.ok { background: var(--md-success-container); color: var(--md-success); }
+.chip.fail { background: var(--md-error-container); color: var(--md-error); }
+.chip.idle { background: var(--md-neutral-container); color: var(--md-on-surface-variant); }
+.chip.start { background: var(--md-warning-container); color: var(--md-warning); }
+.chip.outline { border: 1px solid var(--md-outline); color: var(--md-on-surface-variant); }
+.chip .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+/* Summary of the app list. */
+.summary { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 24px; }
+.stat { background: var(--md-surface-container); border-radius: var(--md-shape-m); padding: 12px 20px; min-width: 140px; }
+.stat b { display: block; font-size: 28px; line-height: 36px; font-weight: 400; }
+.stat.alert { background: var(--md-error-container); color: var(--md-error); }
+
+/* Cards; wide tables scroll inside their card, not the page (P005-C01-AC4). */
+.card { background: var(--md-surface-container); border-radius: var(--md-shape-m); padding: 16px 20px; overflow-x: auto; }
+.card + .card, .grid + .card, .card + .grid { margin-top: 16px; }
+.card h2 { margin: 0 0 12px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.grid > .card + .card { margin-top: 0; }
+
+/* Tables. */
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 500; color: var(--md-on-surface-variant); font-size: 12px; padding: 8px 12px; border-bottom: 1px solid var(--md-outline); }
+td { padding: 12px; border-bottom: 1px solid var(--md-outline); vertical-align: middle; }
+tbody th { font-size: 14px; width: 40%; }
+
+/* Buttons: a plain submit button is the filled button, so that forms read the same with or without classes. */
+button, .btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 24px; border-radius: var(--md-shape-full); border: 0; font: 500 14px var(--md-font); cursor: pointer; background: var(--md-primary); color: var(--md-on-primary); text-decoration: none; }
+.btn.tonal { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+.btn.text { background: transparent; color: var(--md-primary); padding: 0 12px; }
+.btn.outlined { background: transparent; border: 1px solid var(--md-outline); color: var(--md-primary); }
+button[disabled] { opacity: .38; cursor: not-allowed; }
+
+/* Form fields. */
+input:not([type="hidden"]), textarea { font: inherit; color: var(--md-on-surface); background: var(--md-surface); border: 1px solid var(--md-outline); border-radius: 4px; padding: 8px 12px; max-width: 100%; }
+input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--md-primary); outline-offset: 2px; }
+textarea { font-family: var(--md-mono); width: 100%; }
+form { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 12px 0; }
+form textarea { flex-basis: 100%; }
+
+/* App page header: name, status and image tag chips, primary actions. */
+.page-head { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+.page-head h1 { margin: 0; }
+.head-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-wrap: wrap; }
+.head-actions form { margin: 0; }
+/* The observability link keeps its plain anchor (and its tests); it looks like an outlined button. */
+.head-actions > a:not(.btn) { display: inline-flex; align-items: center; height: 40px; padding: 0 24px; border-radius: var(--md-shape-full); border: 1px solid var(--md-outline); text-decoration: none; font-weight: 500; }
+
+/* Tabs: sections of one page with hash links (D5); without a hash the Overview shows. CSS only, no script. */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--md-outline); margin-bottom: 16px; overflow-x: auto; }
+.tab { padding: 12px 16px; color: var(--md-on-surface-variant); font-weight: 500; border-bottom: 3px solid transparent; text-decoration: none; white-space: nowrap; }
+.tab-panel { display: none; scroll-margin-top: 0; }
+.tab-panel:target, .tab-panels:not(:has(.tab-panel:target)) > .tab-panel:first-child { display: block; }
+body:not(:has(.tab-panel:target)) .tab:first-child,
+body:has(#overview:target) .tab[href="#overview"], body:has(#instances:target) .tab[href="#instances"],
+body:has(#logs:target) .tab[href="#logs"], body:has(#settings:target) .tab[href="#settings"],
+body:has(#history:target) .tab[href="#history"] { color: var(--md-primary); border-bottom-color: var(--md-primary); }

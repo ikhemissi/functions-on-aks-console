@@ -22,6 +22,8 @@ class Settings:
     session_hours: int
     # A link template with {namespace} and {app}; empty means no link (design D5 of m4-observe-function-apps).
     observability_url: str = ""
+    # Shown in the top app bar so that a user with several consoles knows which cluster this is; empty shows none.
+    cluster_name: str = ""
 
     @property
     def authority(self) -> str:
@@ -54,6 +56,7 @@ def load_settings() -> Settings:
         app_namespaces=parse_namespaces(os.environ.get("CONSOLE_APP_NAMESPACES", "")),
         session_hours=int(os.environ.get("CONSOLE_SESSION_HOURS", "8")),
         observability_url=os.environ.get("CONSOLE_OBSERVABILITY_URL", ""),
+        cluster_name=os.environ.get("CONSOLE_CLUSTER_NAME", ""),
     )
 
 

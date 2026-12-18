@@ -30,3 +30,18 @@ The console is a FastAPI service rendering Jinja2 templates with a little inline
 ## Measurements
 
 To fill during apply: contrast ratios of the main colour pairs, light and dark; the size of the static assets.
+
+Computed on 2026-12-18 from the token values in `static/console.css` (WCAG 2 relative luminance); to be confirmed in the browser on the cluster (task 4.1):
+
+| Pair (text on background) | Light | Dark |
+|---|---|---|
+| on-surface on surface | 16.2:1 | 14.3:1 |
+| on-surface-variant on surface-container | 8.2:1 | 9.6:1 |
+| primary (links) on surface | 5.1:1 | 10.9:1 |
+| on-primary on primary (filled button) | 5.4:1 | 7.7:1 |
+| Running chip (success on success-container) | 5.1:1 | 5.9:1 |
+| Failing chip (error on error-container) | 5.1:1 | 7.8:1 |
+| Idle chip (on-surface-variant on neutral-container) | 7.4:1 | 7.1:1 |
+| Starting chip (warning on warning-container) | 5.0:1 | 6.7:1 |
+
+Static assets after tasks 1.1–1.3: `console.css` 8.3 kB, `icons.svg` 3.3 kB (uncompressed).
