@@ -47,6 +47,7 @@ Tailwind Traders (a fictional company) runs three Function apps on one AKS clust
 | M2 Manage | [PRD-002](PRD-002-manage.md) | Restart, scale, edit settings, deployment history | delivered |
 | M3 Debug | [PRD-003](PRD-003-debug.md) | A console into a running instance, a file browser, environment and processes | delivered |
 | M4 Observe | [PRD-004](PRD-004-observe.md) | An Azure Monitor workbook: usage, errors and cost per app | planned |
+| M5 Design | [PRD-005](PRD-005-design.md) | A Material 3-inspired, ergonomic console: summary, tabs, dialogs, snackbars, terminal-like console, log filters, dark mode | planned |
 
 ## Kudu comparison
 
