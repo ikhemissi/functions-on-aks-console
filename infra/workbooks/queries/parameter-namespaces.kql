@@ -1,5 +1,7 @@
-// The namespaces Container Insights collects (the app namespaces, design D2), for the Namespace parameter.
+// The namespaces Container Insights collects (the app namespaces, design D2), for the Namespace parameter. The first
+// namespace is selected by default (the dropdown's value, label and selected columns).
 KubePodInventory
 | where TimeGenerated {TimeRange}
 | distinct Namespace
 | order by Namespace asc
+| project value = Namespace, label = Namespace, selected = row_number() == 1

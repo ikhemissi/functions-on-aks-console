@@ -1,18 +1,9 @@
-// Each app's cost per day (P004-C03-AC1): the cluster's daily cost from Cost Management (the ClusterDailyCost
-// parameter, design D6) split by the app's share of the nodes' CPU and memory that its containers request over the
-// day, half each (design D3); what no app requests (free capacity, system pods, add-ons) is "shared".
-// ClusterDailyCost holds Cost Management's rows ([cost, yyyyMMdd, currency]); when it is empty, the shares still show.
+// Each app's share of the cluster per day (P004-C03-AC1): the share of the nodes' CPU and memory that its containers
+// request over the day, half each (design D3); what no app requests (free capacity, system pods, add-ons) is "shared",
+// so the shares of a day add up to 1. The workbook's merge step multiplies each share by the cluster's cost of the day
+// from Cost Management (design D6), joined on cost_date (yyyyMMdd, as Cost Management returns it); this table still
+// shows when Cost Management cannot be read.
 let sample_interval = 5m;
-let cluster_cost_rows = dynamic([{ClusterDailyCost}])[0];
-let cluster_cost_per_day = print rows = cluster_cost_rows
-    | mv-expand row = rows
-    | extend cost_date = tostring(row[1])
-    | project
-        usage_day = make_datetime(
-            toint(substring(cost_date, 0, 4)), toint(substring(cost_date, 4, 2)), toint(substring(cost_date, 6, 2))
-        ),
-        cluster_cost = todouble(row[0]),
-        currency = tostring(row[2]);
 let app_pods = KubePodInventory
     | where TimeGenerated {TimeRange}
     | where ControllerKind == "ReplicaSet"
@@ -47,11 +38,10 @@ let shared_per_day = app_share_per_day
     | summarize apps_share = sum(share) by usage_day
     | project usage_day, app = "shared", share = 1.0 - apps_share;
 union app_share_per_day, shared_per_day
-| join kind=leftouter cluster_cost_per_day on usage_day
 | project
     usage_day,
+    cost_date = toint(format_datetime(usage_day, "yyyyMMdd")),
     app,
-    share_percent = round(100 * share, 1),
-    cost = round(share * cluster_cost, 2),
-    currency
+    share,
+    share_percent = round(100 * share, 1)
 | order by usage_day desc, app asc
