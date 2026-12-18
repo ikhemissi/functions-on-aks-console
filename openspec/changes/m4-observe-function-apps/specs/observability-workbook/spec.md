@@ -12,7 +12,7 @@ The workbook SHALL group an app's failures by exception message, most frequent f
 
 #### Scenario: Malformed messages
 - **WHEN** `invoice-worker` was fed 5 malformed messages
-- **THEN** the workbook shows one group of 5 failures with the message and a link to one of their traces
+- **THEN** the workbook shows one group with the message, 25 failed executions (5 attempts per message before the poison queue), and a link to one of their traces
 
 ### Requirement: Cost per app
 The workbook SHALL show each app's cost per day: the cluster's cost from Cost Management, split by each app's share of requested CPU and memory over the day, with the rest shown as shared (P004-C03-AC1, D44).

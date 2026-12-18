@@ -23,7 +23,7 @@
 
 - [x] 5.1 [Azure] `azd provision --preview` (role assignments, monitoring add-on, data collection rule, workbook; no destroy), `azd provision`; `azd deploy --all` from the jumpbox; verify the monitoring agent pods run (`kubectl -n kube-system get pods -l component=ama-logs`)
 - [x] 5.2 [Azure] Post 10 orders; verify requests of `create_order` and `invoice_order` in Application Insights with the app's role name, and record the delay (P004-C01); if the host cannot authenticate with the workload identity, stop and apply the design's fallback
-- [ ] 5.3 [Azure] Queue 5 malformed messages and restart an instance by killing its process; verify the workbook's Errors tab (P004-C02-AC1, AC2)
+- [x] 5.3 [Azure] Queue 5 malformed messages and restart an instance by killing its process; verify the workbook's Errors tab (P004-C02-AC1, AC2)
 - [ ] 5.4 [Azure] After a day: Usage tab on `invoice-worker` (P004-C01-AC1); the daily ingestion of Container Insights and Application Insights (`Usage` table) and its cost, in verification and the README's cost section
 - [ ] 5.5 [Azure] After 7 days: Cost tab; apps plus shared equal Cost Management's cluster cost within 10 % (P004-C03-AC1)
 - [ ] 5.6 [Azure] From `orders-api` in the console, open the workbook (D5); walkthrough of the PRD-004 demo with the owner; README (capabilities, roles to read the workbook, cost), runbook (M4 steps), verification

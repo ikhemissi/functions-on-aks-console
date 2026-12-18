@@ -4,9 +4,11 @@ AppExceptions
 | where TimeGenerated {TimeRange}
 | where AppRoleName == '{App}'
 | extend message = coalesce(InnermostMessage, OuterMessage)
+// The host logs each failed execution's exception twice, and a queue message is tried 5 times before the poison
+// queue (V29): count failed executions, not exception records.
 | summarize
-    failure_count = sum(ItemCount),
+    failed_executions = dcount(OperationId),
     last_seen = max(TimeGenerated),
     sample_operation_id = take_any(OperationId)
     by message, exception_type = ExceptionType, function_name = OperationName
-| order by failure_count desc
+| order by failed_executions desc

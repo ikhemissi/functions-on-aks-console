@@ -16,7 +16,7 @@ A failed function execution SHALL appear as a failed request with its exception 
 
 #### Scenario: Malformed invoice requests
 - **WHEN** 5 malformed messages are queued for `invoice-worker`
-- **THEN** 5 failed executions are recorded, each with its exception message
+- **THEN** 25 failed executions are recorded (each message is tried 5 times before the poison queue), each with its exception message
 
 ### Requirement: Instances, restarts and requests over time
 The cluster SHALL record, for the app namespaces only, each pod's state and restarts, the Kubernetes events and each container's requested CPU and memory, without collecting container logs (P004-C01-AC1, P004-C02-AC2, P004-C03).

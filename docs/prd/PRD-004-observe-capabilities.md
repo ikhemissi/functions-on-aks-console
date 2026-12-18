@@ -20,7 +20,7 @@
 
 | # | Given | When | Then |
 |---|---|---|---|
-| AC1 | `invoice-worker` fed 5 malformed messages | The workbook is opened | 5 failures, grouped by message, each linking to its trace |
+| AC1 | `invoice-worker` fed 5 malformed messages | The workbook is opened | Their failed executions (5 attempts each before the poison queue, V29), grouped by message, linking to a trace |
 | AC2 | An instance restarted after a crash | The workbook is opened | The restart is shown with its reason |
 
 ## P004-C03 — Cost per app
