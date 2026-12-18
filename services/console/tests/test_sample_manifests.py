@@ -58,6 +58,8 @@ def test_every_sample_app_sends_telemetry_with_its_own_identity_and_no_key():
         assert 'value: "{{ .Env.APPLICATIONINSIGHTS_CONNECTION_STRING }}"' in text, manifest
         assert "name: APPLICATIONINSIGHTS_AUTHENTICATION_STRING" in text, manifest
         assert f'value: "Authorization=AAD;ClientId={{{{ .Env.{client_id_value} }}}}"' in text, manifest
+        # The Functions host's AppRoleName, which the workbook selects the app by.
+        assert f"name: WEBSITE_SITE_NAME\n              value: {manifest.parent.parent.name}\n" in text, manifest
 
 
 def is_local_artefact(path: Path, root: Path) -> bool:

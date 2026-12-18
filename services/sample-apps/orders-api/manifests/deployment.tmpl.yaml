@@ -52,6 +52,10 @@ spec:
               value: python
             # Functions telemetry to Application Insights with Entra, as the app's workload identity: the connection
             # string only locates the resource, which accepts no key (design D1 of m4-observe-function-apps).
+            # The Functions host names the app in its telemetry (AppRoleName) after the site name, as on App Service;
+            # without it the role name is empty and the workbook cannot select the app (V28).
+            - name: WEBSITE_SITE_NAME
+              value: orders-api
             - name: APPLICATIONINSIGHTS_CONNECTION_STRING
               value: "{{ .Env.APPLICATIONINSIGHTS_CONNECTION_STRING }}"
             - name: APPLICATIONINSIGHTS_AUTHENTICATION_STRING
