@@ -1,0 +1,32 @@
+/* Actions and feedback (m5-console-design D1, D4, D7): the role banner, change dialogs, snackbars and the key/value
+   settings editor. Reads the tokens of console.css; nothing from another origin. */
+
+/* Buttons are flex boxes in console.css; `hidden` must still hide them (the script shows what it enhances). */
+[hidden] { display: none !important; }
+
+/* Role banner: what the user's role does not allow in a section, said once. */
+.banner { display: flex; gap: 12px; align-items: flex-start; background: var(--md-primary-container); color: var(--md-on-primary-container); border-radius: var(--md-shape-m); padding: 12px 16px; margin-bottom: 16px; }
+.banner.error { background: var(--md-error-container); color: var(--md-error); }
+.banner p { margin: 0; }
+
+/* A disabled control keeps its reason in a tooltip on its wrapper: disabled elements get no pointer events. */
+.why-disabled { display: inline-flex; cursor: not-allowed; }
+
+/* Change dialogs (native <dialog>: focus trap and Escape come with it). */
+dialog.dialog { border: 0; background: var(--md-surface-container-high); color: var(--md-on-surface); border-radius: 28px; padding: 24px; width: min(440px, calc(100vw - 32px)); box-shadow: var(--md-elev-3); }
+dialog.dialog::backdrop { background: rgba(0, 0, 0, .32); }
+dialog.dialog h3 { font-size: 24px; line-height: 32px; font-weight: 400; margin: 0 0 16px; }
+dialog.dialog p { margin: 0 0 8px; color: var(--md-on-surface-variant); }
+dialog.dialog .actions { justify-content: flex-end; gap: 8px; margin: 24px 0 0; }
+
+/* Snackbar: the result of a change; it closes by itself, an error stays until dismissed. */
+.snackbar { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 10; display: flex; gap: 24px; align-items: center; max-width: calc(100vw - 32px); background: var(--md-inverse-surface); color: var(--md-inverse-on-surface); border-radius: 4px; padding: 14px 16px; box-shadow: var(--md-elev-3); }
+.snackbar .btn.text { color: var(--md-primary-container); height: 32px; }
+.snackbar.error { background: var(--md-error-container); color: var(--md-error); }
+
+/* Key/value settings editor. */
+.settings-editor { flex-basis: 100%; }
+.settings-editor table { margin-bottom: 8px; }
+.settings-editor td { padding: 6px 12px 6px 0; }
+.settings-editor input { width: 100%; font-family: var(--md-mono); }
+.settings-editor td:last-child { width: 1%; }

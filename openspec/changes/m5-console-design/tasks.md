@@ -8,9 +8,9 @@
 
 ## 2. Actions and feedback (P005-C02)
 
-- [ ] 2.1 [cloud agent] `static/console.js`: dialogs for restart, scaling and settings (D4), snackbars from `done` (D7); verify the forms still post with the change token (existing tests) and a test that each change form has its dialog text
-- [ ] 2.2 [cloud agent] Role banner per section, disabled controls with tooltips keeping the existing texts; verify the existing permission tests and a banner test
-- [ ] 2.3 [cloud agent] Key/value settings editor posting the current `NAME=value` format; verify the settings tests and one for the editor's rows
+- [x] 2.1 [cloud agent] `static/console.js`: dialogs for restart, scaling and settings (D4), snackbars from `done` (D7); verify the forms still post with the change token (existing tests) and a test that each change form has its dialog text
+- [x] 2.2 [cloud agent] Role banner per section, disabled controls with tooltips keeping the existing texts; verify the existing permission tests and a banner test
+- [x] 2.3 [cloud agent] Key/value settings editor posting the current `NAME=value` format; verify the settings tests and one for the editor's rows
 
 ## 3. Working in an instance (P005-C03)
 

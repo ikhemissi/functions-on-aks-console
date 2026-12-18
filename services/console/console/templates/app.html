@@ -5,6 +5,52 @@
 {% block content %}
 {% set app_url = "/apps/" ~ app.summary.namespace ~ "/" ~ app.summary.name %}
 {% set not_allowed = "Your role on this namespace does not allow changes." %}
+{% set instance_count = app.instances | length %}
+{% set done_messages = {
+  "restart": "Restart started: the instances are replaced one by one.",
+  "scaling": "Saved. The next deployment of the app resets these limits to its manifest.",
+  "settings": "Settings saved; the app is restarting to use them.",
+} %}
+
+{# What a restart does, said in its dialog and in the settings dialog (P005-C02-AC1). #}
+{% macro replaced_instances(count) -%}
+{% if count == 0 %}It has no instance running, so no instance is replaced now.
+{%- elif count == 1 %}Its 1 instance is replaced by a new one.
+{%- else %}Its {{ count }} instances are replaced one at a time.{% endif %}
+{%- endmacro %}
+
+{# A <dialog> the script opens before the form posts (D4); without the script the form posts directly. #}
+{% macro change_dialog(dialog_id, title, confirm_label) -%}
+<dialog class="dialog" id="{{ dialog_id }}" aria-labelledby="{{ dialog_id }}-title">
+  <h3 id="{{ dialog_id }}-title">{{ title }}</h3>
+  {{ caller() }}
+  <form method="dialog" class="actions">
+    <button type="submit" class="btn text" value="cancel">Cancel</button>
+    <button type="submit" class="btn" value="confirm">{{ confirm_label }}</button>
+  </form>
+</dialog>
+{%- endmacro %}
+
+{# One banner per section, naming the role a change needs (P005-C02-AC3); the controls keep the reason as a tooltip. #}
+{% macro role_banner(namespace, is_reader, changes_needing_a_role) -%}
+<div class="banner" role="note">
+  <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#info"></use></svg>
+  <p>Your role on <b>{{ namespace }}</b> {{ "allows reading only" if is_reader else "does not allow every change here" }}: to {{ changes_needing_a_role }}, ask for the <b>Functions console operator</b> role.</p>
+</div>
+{%- endmacro %}
+
+{% macro why_disabled(is_disabled) -%}
+{% if is_disabled %}<span class="why-disabled" title="{{ not_allowed }}">{{ caller() }}</span>{% else %}{{ caller() }}{% endif %}
+{%- endmacro %}
+
+{% macro setting_row(name, value, is_disabled) -%}
+<tr>
+  <td><input aria-label="Name" data-setting-name value="{{ name }}" placeholder="NAME" {{ "disabled" if is_disabled }}></td>
+  <td><input aria-label="Value" data-setting-value value="{{ value }}" placeholder="value" {{ "disabled" if is_disabled }}></td>
+  <td><button type="button" class="btn text" data-remove-setting {{ "disabled" if is_disabled }}>Remove</button></td>
+</tr>
+{%- endmacro %}
+
 <div class="page-head">
   <h1>{{ app.summary.name }}</h1>
   {{ status_chip(app.summary.status, app.summary.ready_instances ~ " / " ~ app.summary.desired_instances) }}
@@ -12,16 +58,20 @@
   <span class="head-actions">
     <a class="btn text" href="{{ app_url }}">Refresh</a>
     {% if observability_url %}<a href="{{ observability_url }}" target="_blank" rel="noopener">Usage, errors and cost</a>{% endif %}
-    <form method="post" action="{{ app_url }}/restart" onsubmit="return confirm('Restart {{ app.summary.name }}? Its instances are replaced one by one.');">
+    <form method="post" action="{{ app_url }}/restart" data-dialog="restart-dialog">
       <input type="hidden" name="change_token" value="{{ change_token }}">
-      <button type="submit" {{ "disabled" if not app.permissions.can_restart }}>Restart</button>
+      {% call why_disabled(not app.permissions.can_restart) %}<button type="submit" {{ "disabled" if not app.permissions.can_restart }}>Restart</button>{% endcall %}
     </form>
   </span>
 </div>
-{% if not app.permissions.can_restart %}<p class="muted">{{ not_allowed }}</p>{% endif %}
-{% if done == "restart" %}<p class="notice">Restart started: the instances are replaced one by one.</p>{% endif %}
-{% if done == "scaling" %}<p class="notice">Saved. The next deployment of the app resets these limits to its manifest.</p>{% endif %}
-{% if done == "settings" %}<p class="notice">Settings saved; the app is restarting to use them.</p>{% endif %}
+{% if app.permissions.can_restart %}
+{% call change_dialog("restart-dialog", "Restart " ~ app.summary.name ~ "?", "Restart") %}
+  <p>{{ replaced_instances(instance_count) }}</p>
+{% endcall %}
+{% endif %}
+{% if done in done_messages %}
+<div class="snackbar" role="status">{{ done_messages[done] }} <button type="button" class="btn text" data-dismiss hidden>Dismiss</button></div>
+{% endif %}
 
 <nav class="tabs" aria-label="Sections of the app">
   <a class="tab" href="#overview">Overview</a>
@@ -33,6 +83,12 @@
 
 <div class="tab-panels">
 <section class="tab-panel" id="overview" aria-label="Overview">
+{% set head_changes_needing_a_role = [] %}
+{% if not app.permissions.can_restart %}{% set head_changes_needing_a_role = head_changes_needing_a_role + ["restart"] %}{% endif %}
+{% if not app.permissions.can_scale %}{% set head_changes_needing_a_role = head_changes_needing_a_role + ["scale"] %}{% endif %}
+{% if head_changes_needing_a_role %}
+{{ role_banner(app.summary.namespace, not app.permissions.can_change_anything, head_changes_needing_a_role | join(" or ") ~ " the app") }}
+{% endif %}
 <div class="grid">
 <div class="card">
 <h2>Scaling</h2>
@@ -48,17 +104,28 @@
 {% else %}
 <p>Fixed number of instances: {{ app.summary.desired_instances }}</p>
 {% endif %}
-<form method="post" action="{{ app_url }}/scaling" onsubmit="return confirm('Change the scaling of {{ app.summary.name }}?');">
+<form method="post" action="{{ app_url }}/scaling" data-dialog="scaling-dialog">
   <input type="hidden" name="change_token" value="{{ change_token }}">
+  {% set scaling_disabled = "disabled" if not app.permissions.can_scale else "" %}
   {% if app.scaling %}
-  <label>Minimum <input name="minimum" type="number" min="0" max="100" value="{{ app.scaling.minimum }}"></label>
-  <label>Maximum <input name="maximum" type="number" min="0" max="100" value="{{ app.scaling.maximum }}"></label>
+  <label>Minimum <input name="minimum" type="number" min="0" max="100" value="{{ app.scaling.minimum }}" {{ scaling_disabled }}></label>
+  <label>Maximum <input name="maximum" type="number" min="0" max="100" value="{{ app.scaling.maximum }}" {{ scaling_disabled }}></label>
   {% else %}
-  <label>Instances <input name="instances" type="number" min="0" max="100" value="{{ app.summary.desired_instances }}"></label>
+  <label>Instances <input name="instances" type="number" min="0" max="100" value="{{ app.summary.desired_instances }}" {{ scaling_disabled }}></label>
   {% endif %}
-  <button type="submit" {{ "disabled" if not app.permissions.can_scale }}>Save scaling</button>
-  {% if app.permissions.can_scale %}<span class="muted">The next deployment of the app resets these limits to its manifest.</span>{% else %}<span class="muted">{{ not_allowed }}</span>{% endif %}
+  {% call why_disabled(not app.permissions.can_scale) %}<button type="submit" {{ "disabled" if not app.permissions.can_scale }}>Save scaling</button>{% endcall %}
+  <span class="muted">The next deployment of the app resets these limits to its manifest.</span>
 </form>
+{% if app.permissions.can_scale %}
+{% call change_dialog("scaling-dialog", "Change the scaling of " ~ app.summary.name ~ "?", "Save scaling") %}
+  {% if app.scaling %}
+  <p>KEDA keeps {{ app.summary.name }} between the new minimum and maximum number of instances.</p>
+  {% else %}
+  <p>{{ app.summary.name }} runs the new number of instances; it has {{ instance_count }} now.</p>
+  {% endif %}
+  <p>The next deployment of the app resets these limits to its manifest.</p>
+{% endcall %}
+{% endif %}
 </div>
 <div class="card">
 <h2>At a glance</h2>
@@ -118,6 +185,9 @@
 </section>
 
 <section class="tab-panel" id="settings" aria-label="Settings">
+{% if app.is_opted_in_to_console_settings and not app.permissions.can_edit_settings %}
+{{ role_banner(app.summary.namespace, not app.permissions.can_change_anything, "change the settings set in the console") }}
+{% endif %}
 <div class="card">
 <h2>Settings</h2>
 {% if app.settings %}
@@ -148,13 +218,32 @@
       optional: true</pre>
 {% else %}
 <p class="muted">Kept across deployments. Only these can be changed here; the other settings in the table above come from the app's deployment.</p>
-<form method="post" action="{{ app_url }}/settings" onsubmit="return confirm('Save the settings and restart {{ app.summary.name }}?');">
+<form method="post" action="{{ app_url }}/settings" data-dialog="settings-dialog">
   <input type="hidden" name="change_token" value="{{ change_token }}">
-  <textarea name="settings" rows="6" cols="60" placeholder="NAME=value, one per line" {{ "disabled" if not app.permissions.can_edit_settings }}>{% for key, value in app.console_settings | dictsort %}{{ key }}={{ value }}
-{% endfor %}</textarea><br>
-  <button type="submit" {{ "disabled" if not app.permissions.can_edit_settings }}>Save and restart</button>
-  {% if not app.permissions.can_edit_settings %}<span class="muted">{{ not_allowed }}</span>{% endif %}
+  {% set settings_disabled = not app.permissions.can_edit_settings %}
+  {# Rows without a name are not posted: the script writes them into the textarea below (D4, ADR-0006). #}
+  <div class="settings-editor" data-settings-editor hidden>
+    <table>
+      <thead><tr><th>Name</th><th>Value</th><th></th></tr></thead>
+      <tbody>
+      {% for key, value in app.console_settings | dictsort %}
+      {{ setting_row(key, value, settings_disabled) }}
+      {% endfor %}
+      </tbody>
+    </table>
+    <template>{{ setting_row("", "", false) }}</template>
+    <button type="button" class="btn tonal" data-add-setting {{ "disabled" if settings_disabled }}>Add a setting</button>
+  </div>
+  <textarea name="settings" rows="6" cols="60" placeholder="NAME=value, one per line" {{ "disabled" if settings_disabled }}>{% for key, value in app.console_settings | dictsort %}{{ key }}={{ value }}
+{% endfor %}</textarea>
+  {% call why_disabled(settings_disabled) %}<button type="submit" {{ "disabled" if settings_disabled }}>Save and restart</button>{% endcall %}
 </form>
+{% if not settings_disabled %}
+{% call change_dialog("settings-dialog", "Save the settings and restart " ~ app.summary.name ~ "?", "Save and restart") %}
+  <p>The settings set in the console become the ones in the editor; the deployment's settings stay as they are.</p>
+  <p>{{ replaced_instances(instance_count) }}</p>
+{% endcall %}
+{% endif %}
 {% endif %}
 </div>
 </section>
