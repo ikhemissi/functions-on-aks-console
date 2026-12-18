@@ -59,12 +59,8 @@
             "isRequired": true,
             "query": ${jsonencode(queries["parameter-namespaces"])},
             "typeSettings": {
-              "additionalResourceOptions": [
-                "value::1"
-              ],
               "showDefault": false
             },
-            "defaultValue": "value::1",
             "timeContextFromParameter": "TimeRange",
             "timeContext": {
               "durationMs": 86400000
@@ -84,12 +80,8 @@
             "isRequired": true,
             "query": ${jsonencode(queries["parameter-apps"])},
             "typeSettings": {
-              "additionalResourceOptions": [
-                "value::1"
-              ],
               "showDefault": false
             },
-            "defaultValue": "value::1",
             "timeContextFromParameter": "TimeRange",
             "timeContext": {
               "durationMs": 86400000

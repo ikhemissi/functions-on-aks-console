@@ -56,3 +56,15 @@ def test_the_workbook_has_the_usage_errors_and_cost_tabs():
     tabs = {item["conditionalVisibility"]["value"] for item in workbook["items"] if item["type"] == 12}
 
     assert tabs == {"usage", "errors", "cost"}
+
+
+def test_namespace_and_app_default_to_their_first_value_rather_than_any_one():
+    workbook = json.loads(render(TEMPLATE.read_text()))
+    parameters = next(item for item in workbook["items"] if item["name"] == "parameters")["content"]["parameters"]
+
+    dropdowns = {parameter["name"]: parameter for parameter in parameters if parameter["name"] in ("Namespace", "App")}
+
+    assert set(dropdowns) == {"Namespace", "App"}
+    for dropdown in dropdowns.values():
+        assert "value::1" not in json.dumps(dropdown)
+        assert "selected = row_number() == 1" in dropdown["query"]

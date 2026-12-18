@@ -1,5 +1,6 @@
 // The apps of the chosen namespace, for the App parameter: a Deployment's pods belong to a ReplicaSet named after the
-// Deployment and a hash, so the app's name is the ReplicaSet's name without its last part.
+// Deployment and a hash, so the app's name is the ReplicaSet's name without its last part. The first app is selected
+// by default (the dropdown's value, label and selected columns): the portal link cannot carry the app (design D5).
 KubePodInventory
 | where TimeGenerated {TimeRange}
 | where Namespace == '{Namespace}' and ControllerKind == "ReplicaSet"
@@ -7,3 +8,4 @@ KubePodInventory
 | where isnotempty(app)
 | distinct app
 | order by app asc
+| project value = app, label = app, selected = row_number() == 1
