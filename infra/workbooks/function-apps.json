@@ -4,7 +4,7 @@
     {
       "type": 1,
       "content": {
-        "json": "## Function apps: usage, errors and cost\nPick a namespace and an app. Executions, durations and failures come from Application Insights; instances, restarts and requested CPU and memory from Container Insights, in the same Log Analytics workspace. You see what your own Azure roles let you read."
+        "json": "## Function apps: usage, errors and cost\nThe workbook opens on the first namespace and app: pick the app you came for. Executions, durations and failures come from Application Insights; instances, restarts and requested CPU and memory from Container Insights, in the same Log Analytics workspace. You see what your own Azure roles let you read."
       },
       "name": "title"
     },

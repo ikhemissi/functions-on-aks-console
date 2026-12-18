@@ -14,6 +14,8 @@
 
 - [x] 3.1 [cloud agent] `infra/workbooks/function-apps.json` template and its `azurerm_application_insights_workbook`: app parameter; Usage (executions, p50/p95 per function per hour, instances over time); Errors (failures by message with a trace link, restarts with reason); Cost (D3, D6); output `OBSERVABILITY_WORKBOOK_URL`; verify `terraform validate` and that the JSON parses (`python3 -m json.tool`)
 - [x] 3.2 [cloud agent] KQL of each view in `infra/workbooks/queries/*.kql`, included in the template; verify each file is referenced by the template
+- [x] 3.3 [cloud agent] Fix of V30 (link): no documented way to pass workbook parameter values in the portal link, so Namespace and App select their first value (the dropdown query's `selected` column) instead of "Any one", and `OBSERVABILITY_WORKBOOK_URL` stays without placeholders; verify the render test
+- [x] 3.4 [cloud agent] Fix of V30 (cost): replace the `ClusterDailyCost` text parameter with a merge step joining each app's share per day (KQL) and the cluster's cost per day (Cost Management) on the day, cost = share × cluster cost; the shares table stays on its own; verify the render test, `terraform validate`
 
 ## 4. Console link (design D5)
 
