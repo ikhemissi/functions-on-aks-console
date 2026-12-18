@@ -2,9 +2,9 @@
 
 ## 1. Foundation (P005-C01)
 
-- [ ] 1.1 [cloud agent] `static/console.css` (tokens light and dark, components), `static/icons.svg` (Material Symbols subset, Apache 2.0 notice in `services/console/THIRD-PARTY-NOTICES.md`), mount `/static` in `main.py`; `base.html` with the app bar and breadcrumbs block; verify a test that every page's assets are local paths, and the existing tests
-- [ ] 1.2 [cloud agent] App list: summary cards, status chips, failing first; verify tests for the summary counts and the order
-- [ ] 1.3 [cloud agent] App page: header (status, image tag, primary actions), tabs (Overview, Instances, Logs, Settings, History), cards; verify tests for the tabs and the header
+- [x] 1.1 [cloud agent] `static/console.css` (tokens light and dark, components), `static/icons.svg` (Material Symbols subset, Apache 2.0 notice in `services/console/THIRD-PARTY-NOTICES.md`), mount `/static` in `main.py`; `base.html` with the app bar and breadcrumbs block; verify a test that every page's assets are local paths, and the existing tests
+- [x] 1.2 [cloud agent] App list: summary cards, status chips, failing first; verify tests for the summary counts and the order
+- [x] 1.3 [cloud agent] App page: header (status, image tag, primary actions), tabs (Overview, Instances, Logs, Settings, History), cards; verify tests for the tabs and the header
 
 ## 2. Actions and feedback (P005-C02)
 
