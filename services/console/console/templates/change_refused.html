@@ -2,6 +2,10 @@
 {% block breadcrumbs %}<a href="/">Function apps</a> › {{ namespace }} › <a href="/apps/{{ namespace }}/{{ name }}">{{ name }}</a>{% endblock %}
 {% block content %}
 <h1>Change not made</h1>
-<p>{{ reason }}</p>
-<p><a href="/apps/{{ namespace }}/{{ name }}">Back to {{ name }}</a></p>
+{# A refusal keeps its page (D7) and stays until the user goes back, unlike a result's snackbar. #}
+<div class="banner error" role="alert">
+  <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#info"></use></svg>
+  <p>{{ reason }}</p>
+</div>
+<p><a class="btn tonal" href="/apps/{{ namespace }}/{{ name }}">Back to {{ name }}</a></p>
 {% endblock %}
