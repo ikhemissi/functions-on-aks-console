@@ -9,7 +9,7 @@ from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from console import auth, change_routes, debug_routes
+from console import auth, change_routes, debug_routes, instance_list
 from console.apps import list_function_apps, read_function_app
 from console.change_requests import change_token_of
 from console.cluster import AppNotFoundError, NoAccessError
@@ -41,6 +41,7 @@ def create_app(
     app.include_router(auth.router)
     app.include_router(change_routes.router)
     app.include_router(debug_routes.router)
+    app.include_router(instance_list.router)
 
     @app.exception_handler(auth.SignInRequired)
     def redirect_to_sign_in(request: Request, error: auth.SignInRequired) -> RedirectResponse:

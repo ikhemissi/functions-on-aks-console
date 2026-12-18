@@ -1,0 +1,48 @@
+/* The look of the instance tools (P005-C03; design D1 of m5-console-design): the instances table's row menus, the
+   instance pages' tabs, the terminal-like console and the log stream with its toolbar. Loaded by the templates that use
+   it, after console.css, whose tokens it reads. The terminal and the logs stay dark in both themes. */
+
+:root {
+  --terminal-surface: #16181c; --terminal-text: #e1e2e8; --terminal-muted: #a9adb5;
+  --terminal-prompt: #a3c9ff; --terminal-error: #ffb4ab; --terminal-mark: #f6c04b; --terminal-on-mark: #16181c;
+}
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Instances table: a menu button at the end of each row, its menu in the top layer (a popover, so the card's scrolling
+   does not cut it); the script places it under its button. */
+.row-tools { width: 48px; text-align: right; padding: 4px 8px; }
+.icon-btn { width: 40px; height: 40px; padding: 0; justify-content: center; border-radius: 50%; background: transparent; color: var(--md-on-surface-variant); }
+.icon-btn:hover { background: var(--md-surface-container-high); }
+.menu[popover] { border: 0; padding: 8px 0; min-width: 220px; border-radius: var(--md-shape-s); background: var(--md-surface-container-high); color: var(--md-on-surface); box-shadow: var(--md-elev-3); }
+.menu a { display: flex; align-items: center; gap: 12px; padding: 10px 16px; color: inherit; text-decoration: none; }
+.menu a:hover, .menu a:focus-visible { background: var(--md-surface-container); }
+
+/* Instance pages: the instance's tools as tabs. */
+.instance-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--md-outline); margin-bottom: 16px; overflow-x: auto; }
+.instance-tab { display: inline-flex; align-items: center; gap: 8px; padding: 12px 16px; color: var(--md-on-surface-variant); font-weight: 500; border-bottom: 3px solid transparent; text-decoration: none; white-space: nowrap; }
+.instance-tab[aria-current="page"] { color: var(--md-primary); border-bottom-color: var(--md-primary); }
+
+/* Terminal-like console: a dark monospace transcript, the prompt under it. */
+.terminal, .log-lines { background: var(--terminal-surface); color: var(--terminal-text); border-radius: var(--md-shape-m); font-family: var(--md-mono); font-size: 13px; }
+.terminal { padding: 16px; }
+.transcript { max-height: 60vh; overflow-y: auto; }
+.transcript pre { margin: 0 0 12px; }
+.terminal strong { color: var(--terminal-prompt); font-weight: 600; }
+.terminal .failing { color: var(--terminal-error); }
+.terminal .muted { color: var(--terminal-muted); }
+.terminal .prompt { margin: 0; flex-wrap: nowrap; }
+.terminal .prompt label { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+.terminal .prompt code { color: var(--terminal-prompt); white-space: nowrap; }
+.terminal .prompt input[name="command"] { flex: 1; min-width: 0; background: transparent; color: inherit; border: 0; border-bottom: 1px solid var(--terminal-muted); border-radius: 0; font-family: var(--md-mono); }
+
+/* Log stream: toolbar, then one line per element so that lines can be hidden and searched. */
+.log-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 12px; padding: 8px 16px; background: var(--md-surface-container); border-radius: var(--md-shape-m); }
+.log-toolbar label { display: inline-flex; align-items: center; gap: 8px; }
+.log-toolbar select { font: inherit; color: var(--md-on-surface); background: var(--md-surface); border: 1px solid var(--md-outline); border-radius: 4px; padding: 8px 12px; }
+.log-lines { padding: 12px 16px; min-height: 240px; }
+.log-lines pre { margin: 0; }
+.log-line { white-space: pre-wrap; overflow-wrap: anywhere; }
+.log-lines.no-wrap { overflow-x: auto; }
+.log-lines.no-wrap .log-line { white-space: pre; overflow-wrap: normal; }
+.log-lines mark { background: var(--terminal-mark); color: var(--terminal-on-mark); border-radius: 2px; }

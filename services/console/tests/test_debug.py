@@ -270,7 +270,8 @@ def test_the_processes_show_id_cpu_memory_and_command(client, api_server, instan
     page = client.get(f"{ORDERS_INSTANCE}/processes").text
 
     assert "<tr><td>17</td><td>2.5</td><td>96.0</td><td>/azure-functions-host/" in page
-    assert "setInterval" in page and "5000" in page
+    assert f'data-refresh-url="{ORDERS_INSTANCE}/processes/table" data-refresh-seconds="5"' in page
+    assert '<script src="/static/instance.js" defer></script>' in page
 
 
 def test_the_processes_table_alone_is_served_for_the_refresh(client, api_server, instances):

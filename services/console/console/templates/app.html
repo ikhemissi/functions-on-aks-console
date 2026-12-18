@@ -138,31 +138,7 @@
 <section class="tab-panel" id="instances" aria-label="Instances">
 <div class="card">
 <h2>Instances</h2>
-{% if app.instances %}
-<table>
-  <thead><tr><th>Instance</th><th>State</th><th>Age</th><th>Restarts</th><th>Node</th></tr></thead>
-  <tbody>
-  {% for instance in app.instances %}
-    <tr>
-      <td>{{ instance.name }}</td>
-      <td>{{ instance.state }}</td>
-      <td>{{ instance.age }}</td>
-      <td>{{ instance.restart_count }}</td>
-      <td>{{ instance.node }}</td>
-    </tr>
-  {% endfor %}
-  </tbody>
-</table>
-<p>Look inside an instance (needs the debugger role):</p>
-<ul>
-  {% for instance in app.instances %}
-  {% set instance_url = app_url ~ "/instances/" ~ instance.name %}
-  <li>{{ instance.name }}: <a href="{{ instance_url }}/console">Console</a> · <a href="{{ instance_url }}/files">Files</a> · <a href="{{ instance_url }}/environment">Environment</a> · <a href="{{ instance_url }}/processes">Processes</a></li>
-  {% endfor %}
-</ul>
-{% else %}
-<p>No instance is running.</p>
-{% endif %}
+{% with instances=app.instances, namespace=app.summary.namespace, name=app.summary.name %}{% include "instances_table.html" %}{% endwith %}
 </div>
 </section>
 

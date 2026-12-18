@@ -1,0 +1,47 @@
+{# An app's instances (P001-C03, P005-C03): each row with its state chip, its age with the exact UTC start on hover (AC4)
+   and a menu of its tools (AC1). The app page includes it; GET …/instances returns it alone (`is_fragment`), which the
+   page's script puts in place every 10 seconds (design D6). The menu is a native popover: it opens without the script. #}
+{% macro state_chip(state) -%}
+{%- if state == "Ready" %}{% set colour = "ok" %}
+{%- elif state.startswith("Failing") %}{% set colour = "fail" %}
+{%- elif state == "Starting" %}{% set colour = "start" %}
+{%- else %}{% set colour = "idle" %}{% endif -%}
+<span class="chip {{ colour }}"><span class="dot"></span>{{ state }}</span>
+{%- endmacro %}
+{% set app_url = "/apps/" ~ namespace ~ "/" ~ name %}
+{% if not is_fragment %}
+<link rel="stylesheet" href="/static/instance.css">
+<script src="/static/instance.js" defer></script>
+<div class="instances-table" data-refresh-url="{{ app_url }}/instances" data-refresh-seconds="10">
+{% endif %}
+{% if instances %}
+<table>
+  <thead><tr><th>Instance</th><th>State</th><th>Age</th><th>Restarts</th><th>Node</th><th><span class="visually-hidden">Tools</span></th></tr></thead>
+  <tbody>
+  {% for instance in instances %}
+  {% set instance_url = app_url ~ "/instances/" ~ instance.name %}
+    <tr>
+      <td class="mono">{{ instance.name }}</td>
+      <td>{{ state_chip(instance.state) }}</td>
+      <td{% if instance.started_utc %} title="Started {{ instance.started_utc }}"{% endif %}>{{ instance.age }}</td>
+      <td>{{ instance.restart_count }}</td>
+      <td class="muted">{{ instance.node }}</td>
+      <td class="row-tools">
+        <button type="button" class="icon-btn" popovertarget="tools-{{ instance.name }}" aria-label="Tools of {{ instance.name }}" title="Tools of this instance"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#more_vert"></use></svg></button>
+        <div class="menu" id="tools-{{ instance.name }}" popover>
+          <a href="{{ instance_url }}/console"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#terminal"></use></svg>Console</a>
+          <a href="{{ instance_url }}/files"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#folder"></use></svg>Files</a>
+          <a href="{{ instance_url }}/environment"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#memory"></use></svg>Environment &amp; processes</a>
+        </div>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="muted">The tools of an instance (the menu at the end of its row) need the debugger role.</p>
+{% else %}
+<p>No instance is running.</p>
+{% endif %}
+{% if not is_fragment %}
+</div>
+{% endif %}

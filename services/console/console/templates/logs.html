@@ -2,36 +2,17 @@
 {% block title %}Logs of {{ name }} · Functions on AKS console{% endblock %}
 {% block breadcrumbs %}<a href="/">Function apps</a> › {{ namespace }} › <a href="/apps/{{ namespace }}/{{ name }}">{{ name }}</a>{% endblock %}
 {% block content %}
+<link rel="stylesheet" href="/static/instance.css">
+<script src="/static/instance.js" defer></script>
 <h1>Logs of {{ name }}</h1>
 <p id="log-status" class="muted">Connecting…</p>
-<pre id="log-lines"></pre>
-<script>
-  // Appends each line the console sends: one JSON message per line, tagged with its instance (P001-C04-AC1).
-  // Lines are added as text, never as HTML, since a log line can hold anything.
-  const MAXIMUM_LINES_KEPT = 5000;
-  const logLines = document.getElementById("log-lines");
-  const logStatus = document.getElementById("log-status");
-  const socketScheme = location.protocol === "https:" ? "wss:" : "ws:";
-  const socket = new WebSocket(`${socketScheme}//${location.host}${location.pathname}`);
-
-  socket.onopen = () => { logStatus.textContent = "Streaming the logs of every instance."; };
-  socket.onmessage = (event) => {
-    const message = JSON.parse(event.data);
-    if ("instances" in message) {
-      logStatus.textContent = message.instances === 0
-        ? "No instance is running (an app scaled to zero has none); its logs appear here as soon as one starts."
-        : `Streaming the logs of ${message.instances} instance(s).`;
-      return;
-    }
-    const line = message;
-    const isFollowingTheEnd = window.innerHeight + window.scrollY >= document.body.scrollHeight - 8;
-    logLines.append(`${line.time} [${line.instance}] ${line.text}\n`);
-    if (logLines.childNodes.length > MAXIMUM_LINES_KEPT) logLines.firstChild.remove();
-    if (isFollowingTheEnd) window.scrollTo(0, document.body.scrollHeight);
-  };
-  socket.onclose = (event) => {
-    const reason = event.reason || "The log stream closed.";
-    logStatus.textContent = `${reason} Reload the page to stream again.`;
-  };
-</script>
+{# The script streams the lines from the WebSocket at this page's path and drives the toolbar (P001-C04, P005-C03-AC3). #}
+<div class="log-toolbar" role="toolbar" aria-label="Log tools">
+  <label>Instance <select id="log-instance"><option value="">All instances</option></select></label>
+  <label>Search <input id="log-search" type="search" autocomplete="off" spellcheck="false"></label>
+  <button type="button" id="log-pause" class="btn tonal" aria-pressed="false">Pause</button>
+  <label><input id="log-wrap" type="checkbox" checked> Wrap lines</label>
+  <span id="log-held" class="muted" aria-live="polite"></span>
+</div>
+<div id="log-lines" class="log-lines" role="log" aria-label="Log lines"></div>
 {% endblock %}

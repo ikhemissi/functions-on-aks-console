@@ -2,7 +2,7 @@
 KEDA ScaledObject targeting the app, if any (ADR-0003)."""
 
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 from console.app_status import CRASHING_REASONS, IMAGE_NOT_FOUND_REASONS, is_ready, waiting_reasons
 
@@ -32,6 +32,8 @@ class Instance:
     name: str
     state: str
     age: str
+    # The exact start, shown on hover next to the relative age (P005-C03-AC4); empty when Kubernetes has none.
+    started_utc: str
     restart_count: int
     node: str
 
@@ -55,6 +57,7 @@ def instance_of(pod, now: datetime) -> Instance:
         name=pod.metadata.name,
         state=instance_state(pod),
         age=format_age(now - created) if created else "unknown",
+        started_utc=format_utc(created) if created else "",
         restart_count=sum(status.restart_count for status in statuses),
         node=node_of(pod),
     )
@@ -110,6 +113,10 @@ def format_age(age: timedelta) -> str:
     if seconds < 2 * 86400:
         return f"{seconds // 3600} h"
     return f"{seconds // 86400} d"
+
+
+def format_utc(moment: datetime) -> str:
+    return moment.astimezone(UTC).strftime("%Y-%m-%d %H:%M UTC")
 
 
 def scaled_object_for(scaled_objects: list[dict], app_name: str) -> dict | None:

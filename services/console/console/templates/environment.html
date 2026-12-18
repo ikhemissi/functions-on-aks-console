@@ -1,9 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Environment of {{ instance }} · Functions on AKS console{% endblock %}
 {% block content %}
-{% include "instance_nav.html" %}
+{% with current = "environment" %}{% include "instance_nav.html" %}{% endwith %}
 <h1>Environment</h1>
 <p class="muted">The environment of the instance's main process, as it runs. Values that may come from a Secret are masked.</p>
+<div class="card">
 <table>
   <thead><tr><th>Name</th><th>Source</th><th>Value</th></tr></thead>
   <tbody>
@@ -12,4 +13,5 @@
   {% endfor %}
   </tbody>
 </table>
+</div>
 {% endblock %}
