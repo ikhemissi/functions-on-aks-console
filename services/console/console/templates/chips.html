@@ -1,0 +1,5 @@
+{# An app's status as a coloured chip (P005-C01-AC1); the text stays the plain-word status of P001-C02. #}
+{% macro status_chip(status, details="") -%}
+{%- set colour = {"Running": "ok", "Failing": "fail", "Idle": "idle", "Starting": "start"}.get(status.label, "idle") -%}
+<span class="chip {{ colour }}"><span class="dot"></span>{{ status.text }}{% if details %} · {{ details }}{% endif %}</span>
+{%- endmacro %}

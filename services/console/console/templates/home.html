@@ -1,22 +1,31 @@
 {% extends "base.html" %}
+{% from "chips.html" import status_chip %}
 {% block content %}
 <h1>Function apps</h1>
 <p class="muted">Signed in as {{ user.username }}. You see what your own roles on the cluster allow. <a href="/">Refresh</a></p>
 {% if apps %}
+{% set failing_count = apps | selectattr("status.is_failing") | list | length %}
+<div class="summary">
+  <div class="stat"><b>{{ apps | length }}</b>apps</div>
+  <div class="stat"><b>{{ apps | sum(attribute="ready_instances") }}</b>instances running</div>
+  <div class="stat{{ ' alert' if failing_count }}"><b>{{ failing_count }}</b>failing</div>
+</div>
+<div class="card">
 <table>
-  <thead><tr><th>Status</th><th>Name</th><th>Namespace</th><th>Image tag</th><th>Instances (ready / desired)</th></tr></thead>
+  <thead><tr><th>App</th><th>Status</th><th>Namespace</th><th>Instances (ready / desired)</th><th>Image tag</th></tr></thead>
   <tbody>
   {% for app in apps %}
     <tr>
-      <td class="{{ 'failing' if app.status.is_failing }}">{{ app.status.text }}</td>
       <td><a href="/apps/{{ app.namespace }}/{{ app.name }}">{{ app.name }}</a></td>
+      <td>{{ status_chip(app.status) }}</td>
       <td>{{ app.namespace }}</td>
-      <td>{{ app.image_tag }}</td>
       <td>{{ app.ready_instances }} / {{ app.desired_instances }}</td>
+      <td>{{ app.image_tag }}</td>
     </tr>
   {% endfor %}
   </tbody>
 </table>
+</div>
 {% else %}
 <p>No Function app in the namespaces you can read.</p>
 {% endif %}
