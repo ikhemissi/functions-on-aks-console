@@ -3,24 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>{% block title %}Functions on AKS console{% endblock %}</title>
-  <style>
-    body { font-family: system-ui, sans-serif; margin: 0; color: #1b1b1b; }
-    header { display: flex; justify-content: space-between; align-items: center; padding: .75rem 1.5rem; background: #0f3d6e; color: #fff; }
-    header a { color: #fff; }
-    main { padding: 1.5rem; max-width: 72rem; }
-    .muted { color: #5c5c5c; }
-    .notice { background: #e8f4ea; padding: .5rem .75rem; border-left: 4px solid #107c10; }
-    .failing { color: #a4262c; font-weight: 600; }
-    th, td { text-align: left; padding: .25rem .75rem .25rem 0; }
-    pre { white-space: pre-wrap; font-size: .85rem; }
-  </style>
+  <link rel="stylesheet" href="/static/console.css">
 </head>
 <body>
-  <header>
-    <strong>Functions on AKS console</strong>
-    {% if user %}<span>{{ user.name or user.username }} · <a href="/signout">Sign out</a></span>{% endif %}
+  <header class="app-bar">
+    <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#apps"></use></svg>
+    <a class="title" href="/">Functions on AKS console</a>
+    {% if cluster_name %}<span class="chip outline" title="Cluster">{{ cluster_name }}</span>{% endif %}
+    <span class="spacer"></span>
+    {% if user %}
+    {% set display_name = user.name or user.username %}
+    <span class="muted">{{ display_name }}</span>
+    <span class="avatar" aria-hidden="true">{{ (display_name.split() | map("first") | join)[:2] | upper }}</span>
+    <a href="/signout">Sign out</a>
+    {% endif %}
   </header>
-  <main>{% block content %}{% endblock %}</main>
+  <main>
+    {% set breadcrumbs %}{% block breadcrumbs %}{% endblock %}{% endset %}
+    {% if breadcrumbs | trim %}<nav class="crumbs" aria-label="Breadcrumbs">{{ breadcrumbs }}</nav>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
 </body>
 </html>

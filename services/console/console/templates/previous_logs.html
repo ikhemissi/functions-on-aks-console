@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Previous logs of {{ instance }} · Functions on AKS console{% endblock %}
+{% block breadcrumbs %}<a href="/">Function apps</a> › {{ namespace }} › <a href="/apps/{{ namespace }}/{{ name }}">{{ name }}</a>{% endblock %}
 {% block content %}
-<p><a href="/">Function apps</a> / {{ namespace }} / <a href="/apps/{{ namespace }}/{{ name }}">{{ name }}</a></p>
 <h1>Previous logs of {{ instance }}</h1>
 {% if not is_known_instance %}
 <p>No instance named {{ instance }} in {{ name }}.</p>

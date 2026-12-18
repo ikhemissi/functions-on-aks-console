@@ -1,0 +1,17 @@
+# Third-party notices
+
+The console ships the following third-party material.
+
+## Material Symbols
+
+- **What:** the icon paths in `console/static/icons.svg` (apps, monitoring, restart_alt, info, more_vert, terminal,
+  folder, memory), vendored so that pages load nothing from another origin (D48).
+- **Source:** [Material Symbols](https://github.com/google/material-design-icons) by Google.
+- **Licence:** [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+
+Copyright Google LLC. Licensed under the Apache License, Version 2.0 (the "License"); you may not use these files
+except in compliance with the License. You may obtain a copy of the License at
+<https://www.apache.org/licenses/LICENSE-2.0>. Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+either express or implied. See the License for the specific language governing permissions and limitations under the
+License.

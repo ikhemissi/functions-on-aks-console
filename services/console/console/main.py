@@ -6,6 +6,7 @@ from urllib.parse import quote
 
 from fastapi import FastAPI, Request, WebSocket
 from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from console import auth, change_routes, debug_routes
@@ -20,6 +21,8 @@ from console.sessions import COOKIE_NAME, SessionStore
 from console.settings import Settings, load_settings, observability_link
 
 TEMPLATES_DIR = Path(__file__).parent / "templates"
+# The stylesheet and icons are served by the console itself: pages load nothing from another origin (D48, ADR-0005).
+STATIC_DIR = Path(__file__).parent / "static"
 
 
 def create_app(
@@ -33,6 +36,8 @@ def create_app(
     app.state.clock = clock or (lambda: datetime.now(UTC))
     app.state.sessions = SessionStore(lifetime=timedelta(hours=settings.session_hours))
     app.state.templates = Jinja2Templates(directory=TEMPLATES_DIR)
+    app.state.templates.env.globals["cluster_name"] = settings.cluster_name
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
     app.include_router(auth.router)
     app.include_router(change_routes.router)
     app.include_router(debug_routes.router)

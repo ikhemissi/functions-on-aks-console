@@ -1,6 +1,6 @@
 {% extends "base.html" %}
+{% block breadcrumbs %}<a href="/">Function apps</a> › {{ namespace }} › <a href="/apps/{{ namespace }}/{{ name }}">{{ name }}</a>{% endblock %}
 {% block content %}
-<p><a href="/">Function apps</a> / {{ namespace }} / <a href="/apps/{{ namespace }}/{{ name }}">{{ name }}</a></p>
 <h1>Not available</h1>
 <p>{{ reason }}</p>
 <p><a href="/apps/{{ namespace }}/{{ name }}">Back to {{ name }}</a></p>
