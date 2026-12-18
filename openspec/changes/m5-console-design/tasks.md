@@ -14,10 +14,10 @@
 
 ## 3. Working in an instance (P005-C03)
 
-- [ ] 3.1 [cloud agent] Instance menu per row; instance pages (console, files, environment, processes) in the new look; verify the existing M3 tests
-- [ ] 3.2 [cloud agent] Terminal-like console with ↑/↓ history (client-side, this console's commands); verify a test of the transcript markup
-- [ ] 3.3 [cloud agent] Log toolbar: filter by instance, search, pause, wrap; verify the log tests
-- [ ] 3.4 [cloud agent] Relative times with UTC tooltips; `GET …/instances` fragment refreshed every 10 s (D6); verify a test of the fragment and its access check
+- [x] 3.1 [cloud agent] Instance menu per row; instance pages (console, files, environment, processes) in the new look; verify the existing M3 tests
+- [x] 3.2 [cloud agent] Terminal-like console with ↑/↓ history (client-side, this console's commands); verify a test of the transcript markup
+- [x] 3.3 [cloud agent] Log toolbar: filter by instance, search, pause, wrap; verify the log tests
+- [x] 3.4 [cloud agent] Relative times with UTC tooltips; `GET …/instances` fragment refreshed every 10 s (D6); verify a test of the fragment and its access check
 
 ## 4. On the cluster
 
