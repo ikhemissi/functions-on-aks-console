@@ -102,7 +102,7 @@ Set with `azd env set <name> <value>` before `azd provision`; each one is a vari
 |---|---|---|
 | `AKS_AUDIT_LOG_CATEGORY` | `kube-audit` | Which AKS audit log goes to Log Analytics (table `AKSAudit` or `AKSAuditAdmin`), so that every call the console makes on a user's behalf shows the person ([`infra/aks-audit.tf`](infra/aks-audit.tf)) |
 | `AKS_NODE_VM_SIZE` | `Standard_D2as_v7` | The cluster's node size; pick one the subscription offers in the region |
-| `AKS_NODE_COUNT` | `2` | The number of nodes |
+| `AKS_NODE_COUNT` | `2` | The number of nodes; set `3` when Microsoft Defender for Containers is on in the subscription, whose agents with Container Insights' leave no room for the apps on two nodes ([D47](docs/DECISIONS.md)) |
 | `CONSOLE_LOCAL_PORT` | `8400` | The port of `http://localhost:<port>` where `infra/scripts/open-console.sh` serves the console (the registered redirect URI follows it) |
 | `RESOURCE_TAGS` | none | Tags your tenant's policies require, as `key=value,key=value` |
 

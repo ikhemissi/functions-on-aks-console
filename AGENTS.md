@@ -67,4 +67,5 @@ infrastructure or services: it lists pitfalls known for this kind of project.
 - An exec in a pod fails with `exec …: invalid argument`: an argument holds a NUL character; pass escapes (`\0`) for the command to expand instead.
 - The console answers 503 during a long command: a blocking call in an `async` FastAPI handler stops the event loop and the health probe; run it with `run_in_threadpool`.
 - An optional azd value renders as `<no value>` in a `*.tmpl.yaml` manifest when unset (`{{ .Env.NAME }}`, Go templates): write ``{{ index .Env `NAME` }}``, which renders an empty string.
+- Apps go Pending (`Insufficient cpu`) after a provision adds an AKS add-on (Container Insights): the system pool's CPU is already requested by add-ons; raise `AKS_NODE_COUNT` (D47) and read the preview for new agents.
 Add a pitfall here every time something bites you, in one line: the symptom, then what to do.
