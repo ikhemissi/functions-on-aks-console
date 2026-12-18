@@ -1,16 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Processes of {{ instance }} · Functions on AKS console{% endblock %}
 {% block content %}
-{% include "instance_nav.html" %}
+{% with current = "processes" %}{% include "instance_nav.html" %}{% endwith %}
 <h1>Processes</h1>
 <p class="muted">Refreshed every 5 seconds while this page is open. CPU is the average since each process started, as <code>ps</code> reports it.</p>
-<div id="processes">{% include "processes_table.html" %}</div>
-<script>
-  // Replaces the table with a fresh one from the console every 5 seconds (P003-C03-AC1).
-  const processes = document.getElementById("processes");
-  setInterval(async () => {
-    const response = await fetch(`${location.pathname}/table`);
-    processes.innerHTML = await response.text();
-  }, 5000);
-</script>
+{# The script replaces the table with a fresh one from the console every 5 seconds (P003-C03-AC1). #}
+<div class="card" id="processes" data-refresh-url="{{ url }}/processes/table" data-refresh-seconds="5">{% include "processes_table.html" %}</div>
 {% endblock %}

@@ -22,9 +22,11 @@ def scaled_objects_path(namespace: str) -> str:
 
 
 def table_rows(html: str) -> list[tuple[str, ...]]:
-    """The cells of each table row made of plain cells only (the instances table)."""
-    rows = re.findall(r"<tr>\s*((?:<td>[^<]*</td>\s*)+)</tr>", html)
-    return [tuple(re.findall(r"<td>([^<]*)</td>", row)) for row in rows]
+    """The text of each cell of the instances table's rows, without the tools menu at the end of each row."""
+    table = html.split('<div class="instances-table"', 1)[1].split("</table>", 1)[0]
+    rows = re.findall(r"<tr>(.*?)</tr>", table, re.DOTALL)
+    cells = [re.findall(r'<td(?! class="row-tools")[^>]*>(.*?)</td>', row, re.DOTALL) for row in rows]
+    return [tuple(re.sub(r"<[^>]+>", "", cell).strip() for cell in row) for row in cells if row]
 
 
 def serve_orders_api_with_two_instances(api_server) -> None:
