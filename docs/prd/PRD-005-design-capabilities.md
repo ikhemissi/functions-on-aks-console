@@ -12,7 +12,7 @@
 |---|---|---|---|
 | AC1 | Three apps, one failing | The user opens the console | A summary (apps, running instances, failing) and the list with coloured status chips, the failing app first |
 | AC2 | Any page | The system is in dark mode | The page is dark, with the same contrast (WCAG AA for text) |
-| AC3 | The app page | It is opened | A top app bar, breadcrumbs, the status in the header, tabs (Overview, Instances, Logs, Settings, History) and the primary action in the header |
+| AC3 | The app page | It is opened | A top app bar, breadcrumbs, the status in the header, tabs (Overview with the instances, Settings), and in the header the primary action and the links to the logs and the history |
 | AC4 | A 1280 × 800 and a 900-pixel-wide window | Any page is opened | No horizontal scrolling of the page; tables scroll on their own |
 | AC5 | The private cluster | Any page is opened | No request leaves for a font, icon or script on the internet |
 

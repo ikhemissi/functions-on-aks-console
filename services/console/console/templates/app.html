@@ -56,7 +56,8 @@
   {{ status_chip(app.summary.status, app.summary.ready_instances ~ " / " ~ app.summary.desired_instances) }}
   <span class="chip outline mono" title="Image tag">{{ app.summary.image_tag }}</span>
   <span class="head-actions">
-    <a class="btn text" href="{{ app_url }}">Refresh</a>
+    <a href="{{ app_url }}/logs">Logs</a>
+    <a href="{{ app_url }}/history">History</a>
     {% if observability_url %}<a href="{{ observability_url }}" target="_blank" rel="noopener">Usage, errors and cost</a>{% endif %}
     <form method="post" action="{{ app_url }}/restart" data-dialog="restart-dialog">
       <input type="hidden" name="change_token" value="{{ change_token }}">
@@ -75,10 +76,7 @@
 
 <nav class="tabs" aria-label="Sections of the app">
   <a class="tab" href="#overview">Overview</a>
-  <a class="tab" href="#instances">Instances</a>
-  <a class="tab" href="#logs">Logs</a>
   <a class="tab" href="#settings">Settings</a>
-  <a class="tab" href="#history">History</a>
 </nav>
 
 <div class="tab-panels">
@@ -89,7 +87,6 @@
 {% if head_changes_needing_a_role %}
 {{ role_banner(app.summary.namespace, not app.permissions.can_change_anything, head_changes_needing_a_role | join(" or ") ~ " the app") }}
 {% endif %}
-<div class="grid">
 <div class="card">
 <h2>Scaling</h2>
 {% if app.scaling %}
@@ -128,35 +125,8 @@
 {% endif %}
 </div>
 <div class="card">
-<h2>At a glance</h2>
-<p>{{ app.instances | length }} instance(s), image tag <span class="mono">{{ app.summary.image_tag }}</span>.</p>
-<p><a class="btn tonal" href="#instances">See the instances</a> <a class="btn text" href="{{ app_url }}/history">See history</a></p>
-</div>
-</div>
-</section>
-
-<section class="tab-panel" id="instances" aria-label="Instances">
-<div class="card">
 <h2>Instances</h2>
 {% with instances=app.instances, namespace=app.summary.namespace, name=app.summary.name %}{% include "instances_table.html" %}{% endwith %}
-</div>
-</section>
-
-<section class="tab-panel" id="logs" aria-label="Logs">
-<div class="card">
-<h2>Logs</h2>
-<p><a href="/apps/{{ app.summary.namespace }}/{{ app.summary.name }}/logs">Stream the logs of every instance</a></p>
-{% set restarted = app.instances | selectattr("restart_count") | list %}
-{% if restarted %}
-<p>Last lines before the latest restart:</p>
-<ul>
-  {% for instance in restarted %}
-  <li><a href="/apps/{{ app.summary.namespace }}/{{ app.summary.name }}/instances/{{ instance.name }}/previous-logs">{{ instance.name }}</a></li>
-  {% endfor %}
-</ul>
-{% else %}
-<p>No instance has restarted.</p>
-{% endif %}
 </div>
 </section>
 
@@ -224,12 +194,5 @@
 </div>
 </section>
 
-<section class="tab-panel" id="history" aria-label="History">
-<div class="card">
-<h2>History</h2>
-<p>The revisions the cluster keeps of {{ app.summary.name }}: image deployments, restarts and settings changes.</p>
-<p><a class="btn tonal" href="{{ app_url }}/history">See the revisions</a></p>
-</div>
-</section>
 </div>
 {% endblock %}

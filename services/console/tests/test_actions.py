@@ -142,7 +142,7 @@ def test_the_banner_names_the_role_a_reader_needs_once_per_section(client, api_s
 
     overview, settings = section(page, "overview"), section(page, "settings")
     assert page.count('<div class="banner"') == 2
-    assert plain_text(overview.split('<div class="grid">')[0]) == (
+    assert plain_text(overview.split('<div class="card">')[0]) == (
         "Your role on orders allows reading only: to restart or scale the app, "
         "ask for the Functions console operator role."
     )

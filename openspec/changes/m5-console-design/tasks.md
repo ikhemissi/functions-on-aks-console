@@ -22,4 +22,5 @@
 ## 4. On the cluster
 
 - [ ] 4.1 [Azure] Deploy the console; the owner walks through every page in light and dark, at 1280 and 900 pixels; contrast measured; record in verification
+- [x] 4.1a Owner's walkthrough findings (2026-12-19, D49): logo instead of the grid icon, user name and refresh in the app bar, no redundant title on the app list, two tabs with Logs and History in the header; verify `pytest services/console`
 - [ ] 4.2 [Azure] README screenshots (one session, identities cleaned) and runbook wording; archive the change

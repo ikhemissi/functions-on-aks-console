@@ -1,8 +1,6 @@
 {% extends "base.html" %}
 {% from "chips.html" import status_chip %}
 {% block content %}
-<h1>Function apps</h1>
-<p class="muted">Signed in as {{ user.username }}. You see what your own roles on the cluster allow. <a href="/">Refresh</a></p>
 {% if apps %}
 {% set failing_count = apps | selectattr("status.is_failing") | list | length %}
 <div class="summary">

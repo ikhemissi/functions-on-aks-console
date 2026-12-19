@@ -2,7 +2,7 @@
    as tabs, `current` being the page shown. #}
 <link rel="stylesheet" href="/static/instance.css">
 <script src="/static/instance.js" defer></script>
-<nav class="crumbs" aria-label="Breadcrumbs"><a href="/">Function apps</a> › {{ namespace }} › <a href="/apps/{{ namespace }}/{{ name }}#instances">{{ name }}</a> › <span class="mono">{{ instance }}</span></nav>
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="/">Function apps</a> › {{ namespace }} › <a href="/apps/{{ namespace }}/{{ name }}">{{ name }}</a> › <span class="mono">{{ instance }}</span></nav>
 <nav class="instance-tabs" aria-label="Tools of the instance">
   {% for tool, label, icon in [("console", "Console", "terminal"), ("files", "Files", "folder"), ("environment", "Environment", "info"), ("processes", "Processes", "memory")] %}
   <a class="instance-tab" href="{{ url }}/{{ tool }}"{% if tool == current %} aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#{{ icon }}"></use></svg>{{ label }}</a>

@@ -69,7 +69,7 @@ def test_the_rendered_pages_use_the_consoles_own_stylesheet_and_icons(client, ap
         paths = asset_paths(client.get(page).text)
 
         assert "/static/console.css" in paths
-        assert "/static/icons.svg#apps" in paths
+        assert "/static/icons.svg#bolt" in paths
         assert all(is_console_path(path) for path in paths)
     assert client.get("/static/console.css").status_code == 200
     assert client.get("/static/icons.svg").status_code == 200
@@ -106,22 +106,29 @@ def test_the_failing_app_comes_first_with_its_reason_in_an_error_chip(client, ap
     ]
 
 
-def test_the_app_page_has_the_five_tabs(client, api_server):
+def test_the_app_page_has_two_tabs_and_its_instances_in_the_overview(client, api_server):
     serve_orders_api(api_server)
     sign_in(client)
 
     page = client.get(ORDERS_API).text
 
     tabs = re.findall(r'<a class="tab" href="#(\w+)">([^<]+)</a>', page)
-    assert tabs == [
-        ("overview", "Overview"),
-        ("instances", "Instances"),
-        ("logs", "Logs"),
-        ("settings", "Settings"),
-        ("history", "History"),
-    ]
+    assert tabs == [("overview", "Overview"), ("settings", "Settings")]
     for section, _ in tabs:
         assert f'<section class="tab-panel" id="{section}"' in page
+    overview = page.split('<section class="tab-panel" id="overview"', 1)[1].split("</section>", 1)[0]
+    assert '<div class="instances-table"' in overview
+
+
+def test_the_app_page_header_links_to_the_logs_and_the_history(client, api_server):
+    serve_orders_api(api_server)
+    sign_in(client)
+
+    page = client.get(ORDERS_API).text
+
+    header = page.split('<div class="page-head">', 1)[1].split('<nav class="tabs"', 1)[0]
+    assert f'<a href="{ORDERS_API}/logs">Logs</a>' in header
+    assert f'<a href="{ORDERS_API}/history">History</a>' in header
 
 
 def test_the_app_page_header_shows_the_status_image_tag_and_restart(client, api_server):
@@ -156,6 +163,20 @@ def test_the_app_bar_shows_the_user_and_sign_out(client, api_server):
     assert '<span class="avatar" aria-hidden="true">AD</span>' in app_bar
     assert '<a href="/signout">Sign out</a>' in app_bar
     assert "chip outline" not in app_bar
+
+
+def test_the_app_bar_holds_the_user_name_and_a_refresh_of_the_current_page(client, api_server):
+    serve_orders_api(api_server)
+    sign_in(client)
+
+    page = client.get(ORDERS_API).text
+
+    app_bar = page.split('<header class="app-bar">', 1)[1].split("</header>", 1)[0]
+    main = page.split("<main>", 1)[1]
+    assert f'<a class="bar-icon" href="{ORDERS_API}" aria-label="Refresh"' in app_bar
+    assert '<span class="user-name">' in app_bar
+    assert "Signed in as" not in main
+    assert ">Refresh<" not in main
 
 
 def test_the_app_bar_shows_the_cluster_name_when_it_is_set(settings, identity, instances, clock, api_server):

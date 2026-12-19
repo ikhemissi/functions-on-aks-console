@@ -19,6 +19,7 @@ The console is a FastAPI service rendering Jinja2 templates with a little inline
 | D3 | `static/console.js`, one module of small named functions: tabs (hash-based, so a tab has a URL), dialogs (`<dialog>` element), menus, snackbars, relative times, the instances refresh, console history, log toolbar | Inline scripts per page | One place to read; each function is one behaviour |
 | D4 | Progressive enhancement: forms keep posting with the change token; the script only intercepts the submit to show the dialog first | Fetch-based changes | Keeps M2's guard (change token, Origin) and the tests unchanged |
 | D5 | Tabs are sections of the same page (no new routes); the logs tab links to the log page, which gets the toolbar | Separate pages | No new server code; the log WebSocket stays on its page |
+| D5a | Superseded D5 after the owner's walkthrough (2026-12-19, D49): two tabs, Overview (scaling and instances) and Settings; Logs and History are links in the header; the previous logs of a restarted instance open from its restart count | Five tabs | The Logs and History tabs only linked to their pages, and the instances are what an operator looks at first |
 | D6 | The instances table refreshes by fetching the app page's instances fragment every 10 seconds (a new `GET …/instances` returning the table) | WebSocket | Same pattern as the processes table (M3 D7) |
 | D7 | Snackbars read the existing `done` query parameter; refusals keep their page | New message mechanism | No server change |
 

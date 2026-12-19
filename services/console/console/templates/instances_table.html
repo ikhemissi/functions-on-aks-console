@@ -24,7 +24,7 @@
       <td class="mono">{{ instance.name }}</td>
       <td>{{ state_chip(instance.state) }}</td>
       <td{% if instance.started_utc %} title="Started {{ instance.started_utc }}"{% endif %}>{{ instance.age }}</td>
-      <td>{{ instance.restart_count }}</td>
+      <td>{% if instance.restart_count %}<a href="{{ instance_url }}/previous-logs" title="Last lines before the latest restart">{{ instance.restart_count }}</a>{% else %}0{% endif %}</td>
       <td class="muted">{{ instance.node }}</td>
       <td class="row-tools">
         <button type="button" class="icon-btn" popovertarget="tools-{{ instance.name }}" aria-label="Tools of {{ instance.name }}" title="Tools of this instance"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#more_vert"></use></svg></button>

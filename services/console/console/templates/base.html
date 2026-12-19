@@ -11,14 +11,17 @@
 </head>
 <body>
   <header class="app-bar">
-    <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#apps"></use></svg>
-    <a class="title" href="/">Functions on AKS console</a>
+    {# A logo rather than a grid icon, which reads as an app launcher menu (D49). #}
+    <a class="title" href="/"><svg class="icon logo" aria-hidden="true"><use href="/static/icons.svg#bolt"></use></svg>Functions on AKS console</a>
     {% if cluster_name %}<span class="chip outline" title="Cluster">{{ cluster_name }}</span>{% endif %}
     <span class="spacer"></span>
     {% if user %}
     {% set display_name = user.name or user.username %}
-    <span class="muted">{{ display_name }}</span>
-    <span class="avatar" aria-hidden="true">{{ (display_name.split() | map("first") | join)[:2] | upper }}</span>
+    <a class="bar-icon" href="{{ request.url.path }}" aria-label="Refresh" title="Refresh"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#refresh"></use></svg></a>
+    <span class="user" title="Signed in as {{ user.username }}. You see what your own roles on the cluster allow.">
+      <span class="avatar" aria-hidden="true">{{ (display_name.split() | map("first") | join)[:2] | upper }}</span>
+      <span class="user-names">{{ display_name }}{% if display_name != user.username %}<span class="user-name">{{ user.username }}</span>{% endif %}</span>
+    </span>
     <a href="/signout">Sign out</a>
     {% endif %}
   </header>

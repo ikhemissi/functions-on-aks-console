@@ -1,11 +1,11 @@
 ## ADDED Requirements
 
 ### Requirement: One look on every page
-Every page SHALL use the console's design tokens (colour roles, shapes, elevation, type scale), a top app bar with the console's name, the cluster and the signed-in user, and breadcrumbs below it (P005-C01-AC3, D48).
+Every page SHALL use the console's design tokens (colour roles, shapes, elevation, type scale), a top app bar with the console's logo and name, the cluster, a refresh of the current page and the signed-in user's name and user name, and breadcrumbs below it (P005-C01-AC3, D48).
 
 #### Scenario: App page
 - **WHEN** a user opens `orders-api`
-- **THEN** the page shows the top app bar, the breadcrumbs "Function apps › orders", the app's status chip in the header and the tabs Overview, Instances, Logs, Settings and History
+- **THEN** the page shows the top app bar, the breadcrumbs "Function apps › orders", the app's status chip, Logs and History in the header, the tabs Overview (scaling and instances) and Settings
 
 ### Requirement: The failing app stands out
 The app list SHALL show a summary of apps, running instances and failing apps, and each app's status as a coloured chip, failing apps first (P005-C01-AC1).
