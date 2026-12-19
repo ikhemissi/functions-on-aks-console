@@ -68,4 +68,5 @@ infrastructure or services: it lists pitfalls known for this kind of project.
 - The console answers 503 during a long command: a blocking call in an `async` FastAPI handler stops the event loop and the health probe; run it with `run_in_threadpool`.
 - An optional azd value renders as `<no value>` in a `*.tmpl.yaml` manifest when unset (`{{ .Env.NAME }}`, Go templates): write ``{{ index .Env `NAME` }}``, which renders an empty string.
 - Apps go Pending (`Insufficient cpu`) after a provision adds an AKS add-on (Container Insights): the system pool's CPU is already requested by add-ons; raise `AKS_NODE_COUNT` (D47) and read the preview for new agents.
+- `localhost:8400` is unreachable after a new Bastion session although `keep-console-open.sh` runs: a copy from an earlier session still holds port 2222 with a tunnel to the deleted host; stop every old `keep-console-open.sh` and `az network bastion tunnel` process first (`ss -ltnp | grep 2222`).
 Add a pitfall here every time something bites you, in one line: the symptom, then what to do.
