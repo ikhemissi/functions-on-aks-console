@@ -81,7 +81,20 @@ resource "azurerm_application_insights_workbook" "function_apps" {
   })
 }
 
-# Opens the workbook on its first namespace and app; the user picks another in its parameters.
+locals {
+  # The console replaces {namespace} and {app} (design D5), so they stay literal in the encoded parameters.
+  workbook_parameters = replace(replace(
+    urlencode(jsonencode({ Namespace = "{namespace}", App = "{app}" })),
+  "%7Bnamespace%7D", "{namespace}"), "%7Bapp%7D", "{app}")
+}
+
+# Opens the workbook on the console's app through the portal's NotebookParams input, which Microsoft Learn did not
+# document on 2026-12-19 (D54); without it, or if the portal ignores it, the workbook opens on its first app.
 output "OBSERVABILITY_WORKBOOK_URL" {
-  value = "https://portal.azure.com/#resource${azurerm_application_insights_workbook.function_apps.id}/workbook"
+  value = join("/", [
+    "https://portal.azure.com/#blade/AppInsightsExtension/WorkbookViewerBlade",
+    "ComponentId", urlencode(lower(module.monitoring.log_analytics_workspace_id)),
+    "ConfigurationId", urlencode(azurerm_application_insights_workbook.function_apps.id),
+    "NotebookParams", local.workbook_parameters,
+  ])
 }
