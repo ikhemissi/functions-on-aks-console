@@ -1,9 +1,12 @@
 // Running instances of the app over time (P004-C01-AC1): KEDA starting and stopping them shows as steps. One sample
-// every 5 minutes, the collection interval of Container Insights (design D2).
+// every 5 minutes, the collection interval of Container Insights (design D2). A 5-minute bin with no Running pod has
+// no row, so make-series fills it with 0 over the whole time range (V32): a scale-in to zero shows as 0, not a gap.
+// The bounds are the workbook's time parameter tokens (https://learn.microsoft.com/azure/azure-monitor/visualize/workbooks-time).
 KubePodInventory
 | where TimeGenerated {TimeRange}
 | where Namespace == '{Namespace}' and ControllerKind == "ReplicaSet"
 | where extract(@"^(.+)-[a-z0-9]+$", 1, ControllerName) == '{App}'
 | where PodStatus == "Running"
-| summarize instances = dcount(Name) by bin(TimeGenerated, 5m)
+| make-series instances = dcount(Name) default = 0 on TimeGenerated from {TimeRange:start} to {TimeRange:end} step 5m
+| mv-expand TimeGenerated to typeof(datetime), instances to typeof(long)
 | order by TimeGenerated asc
