@@ -84,7 +84,7 @@ def settings(api_server: FakeApiServer) -> Settings:
 def build_client(
     settings: Settings, identity: FakeIdentityProvider, instances: FakeInstances, clock: FakeClock
 ) -> TestClient:
-    app = create_app(settings, identity, run_in_instance=instances.run, clock=clock)
+    app = create_app(settings, identity, run_in_instance=instances.run, clock=clock, open_exec=instances.open_exec)
     return TestClient(app, base_url="https://console.example", follow_redirects=False)
 
 
