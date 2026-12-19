@@ -10,12 +10,13 @@
 </div>
 <div class="card">
 <table>
-  <thead><tr><th>App</th><th>Status</th><th>Namespace</th><th>Instances (ready / desired)</th><th>Image tag</th></tr></thead>
+  <thead><tr><th>App</th><th>Status</th><th>Trigger</th><th>Namespace</th><th>Instances (ready / desired)</th><th>Image tag</th></tr></thead>
   <tbody>
   {% for app in apps %}
     <tr>
       <td><a href="/apps/{{ app.namespace }}/{{ app.name }}">{{ app.name }}</a></td>
       <td>{{ status_chip(app.status) }}</td>
+      <td{% if not app.trigger %} class="muted"{% endif %}>{{ app.trigger or "Not declared" }}</td>
       <td>{{ app.namespace }}</td>
       <td>{{ app.ready_instances }} / {{ app.desired_instances }}</td>
       <td>{{ app.image_tag }}</td>

@@ -7,6 +7,13 @@ Every page SHALL use the console's design tokens (colour roles, shapes, elevatio
 - **WHEN** a user opens `orders-api`
 - **THEN** the page shows the top app bar, the breadcrumbs "Function apps › orders", the app's status chip, Logs and History in the header, the tabs Overview (scaling and instances) and Settings
 
+### Requirement: Each app's functions and triggers
+The app list SHALL show each app's trigger and the app page its functions with their triggers, as the team declares them in the Deployment's `functions-console/functions` annotation; an app without the annotation SHALL show the scalers KEDA uses, or that its functions are not declared and how to declare them (P005-C01-AC6, D51).
+
+#### Scenario: Declared and undeclared apps
+- **WHEN** `orders-api` declares `create_order: HTTP POST /api/orders`, `invoice-worker` declares nothing and is scaled by a KEDA queue scaler, and `nightly-report` declares nothing
+- **THEN** the list shows "HTTP POST /api/orders", "Storage queue (KEDA)" and "Not declared", and the page of `orders-api` lists `create_order` with its trigger
+
 ### Requirement: The failing app stands out
 The app list SHALL show a summary of apps, running instances and failing apps, and each app's status as a coloured chip, failing apps first (P005-C01-AC1).
 

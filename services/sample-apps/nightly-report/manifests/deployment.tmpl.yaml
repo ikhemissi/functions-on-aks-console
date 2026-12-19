@@ -7,6 +7,10 @@ metadata:
     app: nightly-report
     # The console lists the Deployments with this label as Function apps (ADR-0003).
     functions-console/app: nightly-report
+  annotations:
+    # The functions and their triggers, as the console shows them (D51): Kubernetes does not know them.
+    functions-console/functions: |
+      nightly_report: Timer, schedule from REPORT_SCHEDULE
 spec:
   replicas: 1
   selector:

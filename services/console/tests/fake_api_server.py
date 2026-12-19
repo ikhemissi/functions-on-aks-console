@@ -266,6 +266,7 @@ def deployment(
     env: list[dict] | None = None,
     env_from: list[dict] | None = None,
     revision: int | None = None,
+    annotations: dict[str, str] | None = None,
 ) -> dict:
     """A Deployment as the API server returns it for a sample app, with the fields the client requires."""
     selector_labels = {"app": name}
@@ -282,7 +283,8 @@ def deployment(
             "name": name,
             "namespace": namespace,
             "labels": labels,
-            "annotations": {"deployment.kubernetes.io/revision": str(revision)} if revision else {},
+            "annotations": ({"deployment.kubernetes.io/revision": str(revision)} if revision else {})
+            | (annotations or {}),
         },
         "spec": {
             "replicas": desired,

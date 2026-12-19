@@ -7,6 +7,10 @@ metadata:
     app: orders-api
     # The console lists the Deployments with this label as Function apps (ADR-0003).
     functions-console/app: orders-api
+  annotations:
+    # The functions and their triggers, as the console shows them (D51): Kubernetes does not know them.
+    functions-console/functions: |
+      create_order: HTTP POST /api/orders
 spec:
   replicas: 1
   selector:

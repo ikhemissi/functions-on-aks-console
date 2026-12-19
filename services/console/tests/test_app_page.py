@@ -170,3 +170,27 @@ def test_no_observability_link_when_the_setting_is_empty(client, api_server):
 
     assert response.status_code == 200
     assert "Usage, errors and cost" not in response.text
+
+
+def test_the_overview_lists_the_functions_declared_on_the_deployment(client, api_server):
+    declared = {"functions-console/functions": "create_order: HTTP POST /api/orders\nnot a function line\n"}
+    orders_api = deployment("orders", "orders-api", annotations=declared)
+    api_server.respond(deployment_path("orders", "orders-api"), 200, orders_api)
+    api_server.respond(pods_path("orders"), 200, pod_list())
+    sign_in(client)
+
+    response = client.get("/apps/orders/orders-api")
+
+    functions_card = response.text.split("<h2>Functions</h2>", 1)[1].split("</table>", 1)[0]
+    rows = re.findall(r'<tr><td class="mono">([^<]+)</td><td>([^<]+)</td></tr>', functions_card)
+    assert rows == [("create_order", "HTTP POST /api/orders")]
+
+
+def test_an_app_without_declared_functions_says_how_to_declare_them(client, api_server):
+    serve_orders_api_with_two_instances(api_server)
+    sign_in(client)
+
+    response = client.get("/apps/orders/orders-api")
+
+    assert "Its functions are not declared. To list them here" in response.text
+    assert "functions-console/functions: |" in response.text

@@ -127,3 +127,33 @@ def test_a_deployment_without_the_app_label_is_not_listed(client, api_server):
 
     assert status_rows(response.text) == [("Running", "orders-api")]
     assert "orders-db" not in response.text
+
+
+def trigger_cells(html: str) -> dict[str, str]:
+    """The text of the Trigger column, by app name."""
+    rows = re.findall(r'<td><a href="[^"]+">([^<]+)</a></td>.*?</td>\s*<td[^>]*>([^<]*)</td>', html, re.DOTALL)
+    return dict(rows)
+
+
+def test_each_app_shows_its_declared_trigger_else_its_keda_scaler_else_not_declared(client, api_server):
+    declared = {"functions-console/functions": "create_order: HTTP POST /api/orders\n"}
+    serve_apps(
+        api_server,
+        deployment("orders", "orders-api", annotations=declared),
+        deployment("invoices", "invoice-worker"),
+        deployment("reports", "nightly-report"),
+    )
+    for namespace in ["orders", "invoices", "reports"]:
+        api_server.respond(pods_path(namespace), 200, pod_list())
+    api_server.respond(
+        scaled_objects_path("invoices"), 200, scaled_object_list(scaled_object("invoices", "invoice-worker"))
+    )
+    sign_in(client)
+
+    response = client.get("/")
+
+    assert trigger_cells(response.text) == {
+        "orders-api": "HTTP POST /api/orders",
+        "invoice-worker": "Storage queue (KEDA)",
+        "nightly-report": "Not declared",
+    }

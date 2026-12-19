@@ -15,6 +15,7 @@
 | AC3 | The app page | It is opened | A top app bar, breadcrumbs, the status in the header, tabs (Overview with the instances, Settings), and in the header the primary action and the links to the logs and the history |
 | AC4 | A 1280 × 800 and a 900-pixel-wide window | Any page is opened | No horizontal scrolling of the page; tables scroll on their own |
 | AC5 | The private cluster | Any page is opened | No request leaves for a font, icon or script on the internet |
+| AC6 | Apps whose team declares their functions, and an app that does not | The user opens the console, then an app | Each app's trigger in the list; the app's functions with their triggers on its page; for an app without them, what KEDA scales it by, or that they are not declared and how to declare them |
 
 ## P005-C02 — Actions and feedback
 

@@ -88,6 +88,25 @@
 {{ role_banner(app.summary.namespace, not app.permissions.can_change_anything, head_changes_needing_a_role | join(" or ") ~ " the app") }}
 {% endif %}
 <div class="card">
+<h2>Functions</h2>
+{% if app.functions %}
+<table>
+  <thead><tr><th>Function</th><th>Trigger</th></tr></thead>
+  <tbody>
+  {% for function in app.functions %}
+    <tr><td class="mono">{{ function.name }}</td><td>{{ function.trigger }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="muted">As declared on the app's Deployment by its team.</p>
+{% else %}
+<p>Its functions are not declared{% if app.scaling %}; KEDA scales it by {{ app.scaling.triggers | join(", ") }}{% endif %}. To list them here, add to the Deployment's metadata:</p>
+<pre>annotations:
+  functions-console/functions: |
+    function_name: Queue orders</pre>
+{% endif %}
+</div>
+<div class="card">
 <h2>Scaling</h2>
 {% if app.scaling %}
 <table>

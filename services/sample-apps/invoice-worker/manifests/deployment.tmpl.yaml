@@ -7,6 +7,10 @@ metadata:
     app: invoice-worker
     # The console lists the Deployments with this label as Function apps (ADR-0003).
     functions-console/app: invoice-worker
+  annotations:
+    # The functions and their triggers, as the console shows them (D51): Kubernetes does not know them.
+    functions-console/functions: |
+      invoice_order: Storage queue invoices
 spec:
   replicas: 1
   selector:

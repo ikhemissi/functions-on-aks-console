@@ -35,9 +35,11 @@ class FunctionAppSummary:
     ready_instances: int
     desired_instances: int
     status: AppStatus
+    # The functions' triggers in a few words (D51); empty when nothing is declared.
+    trigger: str
 
 
-def summarise(deployment, pods: list, is_scaled_by_keda: bool, now: datetime) -> FunctionAppSummary:
+def summarise(deployment, pods: list, is_scaled_by_keda: bool, trigger: str, now: datetime) -> FunctionAppSummary:
     desired = desired_instances(deployment)
     ready = ready_instances(deployment)
     return FunctionAppSummary(
@@ -47,6 +49,7 @@ def summarise(deployment, pods: list, is_scaled_by_keda: bool, now: datetime) ->
         ready_instances=ready,
         desired_instances=desired,
         status=app_status(desired, ready, pods, is_scaled_by_keda, now),
+        trigger=trigger,
     )
 
 
