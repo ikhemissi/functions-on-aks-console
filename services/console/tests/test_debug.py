@@ -5,7 +5,9 @@ import base64
 import re
 from datetime import timedelta
 
-from console.instances import COMMAND_LIMITS, DOWNLOAD_LIMITS, CommandResult
+from console import instances as instances_module
+from console import shell
+from console.instances import DOWNLOAD_LIMITS, CommandResult, ExecLimits
 from tests.conftest import USER_AKS_TOKEN, sign_in
 from tests.fake_api_server import config_map, deployment, pod, pod_list
 
@@ -24,7 +26,7 @@ def serve_orders_api(api_server, env: list[dict] | None = None, env_from: list[d
 
 
 def console_command(directory: str, command: str) -> list[str]:
-    return ["/bin/sh", "-c", f"cd {directory} && {command}"]
+    return shell.grouped_command_argv(directory, command)
 
 
 def run_in_console(client, command: str):
@@ -49,7 +51,6 @@ def test_a_debugger_runs_a_command_in_the_instance_as_themselves(client, api_ser
     call = instances.calls[-1]
     assert call.authorization == f"Bearer {USER_AKS_TOKEN}"
     assert (call.instance.pod, call.instance.container) == ("orders-api-a", "orders-api")
-    assert call.limits == COMMAND_LIMITS
 
 
 def test_the_working_directory_is_kept_between_commands(client, api_server, instances):
@@ -122,7 +123,11 @@ def test_a_command_without_the_sessions_token_is_not_run(client, api_server, ins
     assert instances.calls == []
 
 
-def test_a_command_stopped_at_the_time_limit_says_so(client, api_server, instances):
+def test_a_command_stopped_at_the_time_limit_says_so_and_its_process_group_is_interrupted(
+    client, api_server, instances, monkeypatch
+):
+    monkeypatch.setattr(shell, "POSTED_COMMAND_LIMITS", ExecLimits(timeout_seconds=0.2, max_output_bytes=1_000))
+    monkeypatch.setattr(instances_module, "STOP_GRACE_SECONDS", 0.1)
     serve_orders_api(api_server)
     stopped = CommandResult(stdout=b"", stderr=b"", exit_code=None, is_timed_out=True)
     instances.answer_with(console_command(APP_DIRECTORY, "sleep 60"), stopped)
@@ -130,7 +135,28 @@ def test_a_command_stopped_at_the_time_limit_says_so(client, api_server, instanc
 
     page = run_in_console(client, "sleep 60")
 
-    assert "Stopped after 30 seconds, the limit for a command." in page.text
+    assert "Stopped after 0.2 seconds, the limit for a command." in page.text
+    stop = instances.calls[-1]
+    assert stop.argv == ["/bin/sh", "-c", "kill -INT -4242"]
+    assert stop.authorization == f"******"
+
+
+def test_an_image_without_setsid_runs_the_command_alone_and_says_so(client, api_server, instances):
+    serve_orders_api(api_server)
+    instances.is_setsid_missing = True
+    instances.answer(shell.ungrouped_command_argv(APP_DIRECTORY, "ls"), stdout=b"host.json\n")
+    sign_in(client)
+
+    page = run_in_console(client, "ls")
+
+    assert "host.json" in page.text
+    assert "setsid: not found" not in page.text
+    assert shell.NO_PROCESS_GROUP_NOTE.replace("'", "&#39;") in page.text
+
+
+def test_limits_are_described_in_seconds_or_minutes():
+    assert shell.duration_of(30) == "30 seconds"
+    assert shell.duration_of(300) == "5 minutes"
 
 
 def test_a_console_unused_for_ten_minutes_closes_and_says_so(client, api_server, instances, clock):
