@@ -1,6 +1,6 @@
 # PRD-005 — Design: a modern, ergonomic console
 
-**Status:** planned · **Capabilities:** [PRD-005-design-capabilities.md](PRD-005-design-capabilities.md)
+**Status:** delivered (2026-12-19) · **Capabilities:** [PRD-005-design-capabilities.md](PRD-005-design-capabilities.md)
 
 ## Goal
 
@@ -22,9 +22,9 @@ M4 delivered; the preview of 2026-12-18 approved (D48).
 
 | # | Capability | Change | Status |
 |---|---|---|---|
-| 1 | P005-C01 — Look and layout | `m5-console-design` | planned |
-| 2 | P005-C02 — Actions and feedback | `m5-console-design` | planned |
-| 3 | P005-C03 — Working in an instance | `m5-console-design` | planned |
+| 1 | P005-C01 — Look and layout | `m5-console-design` | delivered |
+| 2 | P005-C02 — Actions and feedback | `m5-console-design` | delivered |
+| 3 | P005-C03 — Working in an instance | `m5-console-design` | delivered |
 
 ## Demo
 
