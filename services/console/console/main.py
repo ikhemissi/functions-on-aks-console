@@ -13,7 +13,9 @@ from console import auth, change_routes, debug_routes, instance_list
 from console.apps import list_function_apps, read_function_app
 from console.change_requests import change_token_of
 from console.cluster import AppNotFoundError, NoAccessError
+from console.console_socket import serve_instance_console
 from console.identity import IdentityProvider, MsalIdentityProvider, SignInError
+from console.instances import open_exec as open_kubernetes_exec
 from console.instances import run_in_instance as run_with_kubernetes_exec
 from console.log_socket import serve_app_logs
 from console.logs import PREVIOUS_LOG_LINES, InstanceNotFoundError, read_previous_log
@@ -26,13 +28,18 @@ STATIC_DIR = Path(__file__).parent / "static"
 
 
 def create_app(
-    settings: Settings, identity: IdentityProvider, run_in_instance=run_with_kubernetes_exec, clock=None
+    settings: Settings,
+    identity: IdentityProvider,
+    run_in_instance=run_with_kubernetes_exec,
+    clock=None,
+    open_exec=open_kubernetes_exec,
 ) -> FastAPI:
     """`run_in_instance` and `clock` are replaced in tests: commands in instances need a cluster, idle limits time."""
     app = FastAPI(title="Functions on AKS console", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
     app.state.identity = identity
     app.state.run_in_instance = run_in_instance
+    app.state.open_exec = open_exec
     app.state.clock = clock or (lambda: datetime.now(UTC))
     app.state.sessions = SessionStore(lifetime=timedelta(hours=settings.session_hours))
     app.state.templates = Jinja2Templates(directory=TEMPLATES_DIR)
@@ -94,6 +101,10 @@ def create_app(
     @app.websocket("/apps/{namespace}/{name}/logs")
     async def log_stream(websocket: WebSocket, namespace: str, name: str) -> None:
         await serve_app_logs(websocket, namespace, name)
+
+    @app.websocket("/apps/{namespace}/{name}/instances/{instance}/console/socket")
+    async def console_socket(websocket: WebSocket, namespace: str, name: str, instance: str) -> None:
+        await serve_instance_console(websocket, namespace, name, instance)
 
     @app.get("/apps/{namespace}/{name}/instances/{instance}/previous-logs", response_class=HTMLResponse)
     def previous_log_page(

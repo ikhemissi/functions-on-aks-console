@@ -12,8 +12,9 @@
 |---|---|---|---|
 | AC1 | A debugger and a running `orders-api` instance | They open the console and run `ls /home/site/wwwroot` | The output appears within 2 seconds |
 | AC2 | A user without the debugger role (reader or operator) | They try to open a console | It is refused with the role needed |
-| AC3 | A console unused for 10 minutes, or a command running 30 seconds | — | The console is closed or the command stopped, and the user is told |
-| AC4 | Any command | It runs | The cluster's audit log records the user's identity and the command |
+| AC3 | A console unused for 10 minutes, or a command running 5 minutes (30 seconds without JavaScript) | — | The console is closed or the command stopped in the instance, and the user is told |
+| AC4 | Any command, or a stop | It runs | The cluster's audit log records the user's identity and the command |
+| AC5 | A debugger running `tail -f` on a log file | They watch, then press Stop or Ctrl+C | The lines appear as they are written; the command ends in the instance and the console takes the next one |
 
 ## P003-C02 — File browser
 

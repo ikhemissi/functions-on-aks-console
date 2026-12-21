@@ -3,11 +3,12 @@
 {% block content %}
 {% with current = "console" %}{% include "instance_nav.html" %}{% endwith %}
 <h1>Console</h1>
-<p class="muted">One command at a time, run in the instance as you (each one is in the cluster's audit log); at most 30 seconds and 1 MB of output each. No interactive programs. The console closes after 10 minutes without a command.</p>
+<p class="muted">One command at a time, run in the instance as you (each one is in the cluster's audit log); at most 5 minutes (30 seconds without JavaScript) and 1 MB of output each; Stop or Ctrl+C ends a running command. No interactive programs. The console closes after 10 minutes without a command.</p>
 {% if was_closed %}<p class="notice">The previous console closed after 10 minutes without a command; this is a new one.</p>{% endif %}
-{# A terminal-like transcript (P005-C03-AC2): Enter posts the command as before; the script brings back this console's
-   commands, read from `data-command`, with the Up and Down keys. #}
-<div class="terminal">
+{# A terminal-like transcript (P005-C03-AC2): the script sends the command on the page's socket and appends its output as
+   it comes (P003-C01-AC5, design D7 of console-streamed-output); without the socket, Enter posts it as before. The script
+   brings back this console's commands, read from `data-command`, with the Up and Down keys. #}
+<div class="terminal" data-socket-url="{{ url }}/console/socket">
 <div class="transcript" role="log" aria-label="Commands and their output">
 {% for entry in console.entries %}
 <pre class="entry" data-command="{{ entry.command }}"><strong>{{ entry.directory }}&gt; {{ entry.command }}</strong>
@@ -19,7 +20,8 @@
   <input type="hidden" name="change_token" value="{{ change_token }}">
   <label><code>{{ console.directory }}&gt;</code> <input name="command" size="60" autofocus autocomplete="off" spellcheck="false" aria-label="Command"></label>
   <button type="submit">Run</button>
+  <button type="button" class="stop" hidden>Stop</button>
 </form>
 </div>
-<p class="muted">Enter runs the command; ↑ and ↓ bring back the commands run in this console.</p>
+<p class="muted">Enter runs the command; Stop or Ctrl+C ends it; ↑ and ↓ bring back the commands run in this console.</p>
 {% endblock %}
