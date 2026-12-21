@@ -104,7 +104,7 @@ def test_the_instances_fragment_requires_sign_in(client, api_server):
     assert response.headers["location"].startswith("/signin")
 
 
-def test_the_console_page_has_the_transcript_and_the_history_script(client, api_server, instances):
+def test_the_console_page_streams_on_its_socket_and_still_posts_without_it(client, api_server, instances):
     serve_orders_api(api_server, pod("orders", "orders-api", "orders-api-a"))
     instances.answer(["/bin/sh", "-c", f"cd {APP_DIRECTORY} && ls"], stdout=b"host.json\n")
     sign_in(client)
@@ -114,10 +114,11 @@ def test_the_console_page_has_the_transcript_and_the_history_script(client, api_
     client.post(f"{ORDERS_INSTANCE}/console", data={"change_token": token, "command": "ls"})
     page = client.get(f"{ORDERS_INSTANCE}/console").text
 
-    transcript = page.split('<div class="terminal">', 1)[1]
+    transcript = page.split(f'<div class="terminal" data-socket-url="{ORDERS_INSTANCE}/console/socket">', 1)[1]
     assert '<div class="transcript" role="log"' in transcript
     assert f'<pre class="entry" data-command="ls"><strong>{APP_DIRECTORY}&gt; ls</strong>' in transcript
     assert '<form class="prompt" method="post"' in transcript
+    assert '<button type="button" class="stop" hidden>Stop</button>' in transcript
     assert '<script src="/static/instance.js" defer></script>' in page
 
 

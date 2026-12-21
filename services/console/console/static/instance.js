@@ -78,6 +78,11 @@ function createCommandHistory(commands) {
       position += 1;
       return position === commands.length ? draft : commands[position];
     },
+    add(command) {
+      commands.push(command);
+      position = commands.length;
+      draft = "";
+    },
   };
 }
 
@@ -94,20 +99,119 @@ function recallOnArrowKeys(prompt, history) {
 }
 
 function showRunningWhileSubmitting(form, prompt) {
-  form.addEventListener("submit", () => {
+  form.addEventListener("submit", (event) => {
+    // A command sent on the socket is not posted (streamCommands).
+    if (event.defaultPrevented) return;
     // Read-only, not disabled: a disabled field would not be posted.
     prompt.readOnly = true;
     form.querySelector("button[type=submit]").textContent = "Running…";
   });
 }
 
+// Streamed commands (P003-C01-AC5, design D7 of console-streamed-output): while the page's socket is open, a command
+// goes over it and its output is appended as it comes; Stop or Ctrl+C asks the console to stop it. Without the socket
+// (closed, or never opened), the form posts as before.
+
+function appendText(element, text, className) {
+  if (!className) {
+    element.append(text);
+    return;
+  }
+  const span = document.createElement("span");
+  span.className = className;
+  span.textContent = text;
+  element.append(span);
+}
+
+function startStreamedEntry(transcript, directory, command) {
+  const entry = document.createElement("pre");
+  entry.className = "entry";
+  entry.dataset.command = command;
+  const heading = document.createElement("strong");
+  heading.textContent = `${directory}> ${command}`;
+  entry.append(heading, "\n");
+  transcript.append(entry);
+  return entry;
+}
+
+function streamCommands(terminal, prompt, history) {
+  const form = prompt.form;
+  const transcript = terminal.querySelector(".transcript");
+  const runButton = form.querySelector("button[type=submit]");
+  const stopButton = form.querySelector("button.stop");
+  const directoryLabel = form.querySelector("code");
+  const socketScheme = location.protocol === "https:" ? "wss:" : "ws:";
+  const socket = new WebSocket(`${socketScheme}//${location.host}${terminal.dataset.socketUrl}`);
+  let runningEntry = null;
+
+  const showRunning = (isRunning) => {
+    prompt.readOnly = isRunning;
+    runButton.hidden = isRunning;
+    stopButton.hidden = !isRunning;
+  };
+  const scrollToEnd = () => { transcript.scrollTop = transcript.scrollHeight; };
+  const askToStop = () => {
+    if (runningEntry && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ stop: true }));
+  };
+
+  form.addEventListener("submit", (event) => {
+    if (socket.readyState !== WebSocket.OPEN) return;
+    event.preventDefault();
+    const command = prompt.value.trim();
+    if (!command || runningEntry) return;
+    const changeToken = form.querySelector("input[name=change_token]").value;
+    socket.send(JSON.stringify({ command, change_token: changeToken }));
+    runningEntry = startStreamedEntry(transcript, directoryLabel.textContent.replace(/>$/, ""), command);
+    history.add(command);
+    prompt.value = "";
+    showRunning(true);
+    scrollToEnd();
+  });
+  stopButton.addEventListener("click", askToStop);
+  prompt.addEventListener("keydown", (event) => {
+    if (event.ctrlKey && event.key === "c" && runningEntry) {
+      event.preventDefault();
+      askToStop();
+    }
+  });
+
+  socket.addEventListener("message", (event) => {
+    const message = JSON.parse(event.data);
+    if (message.reload) location.reload();
+    if (!runningEntry) return;
+    if ("output" in message) {
+      appendText(runningEntry, message.output, message.stream === "stderr" ? "failing" : "");
+      scrollToEnd();
+    }
+    if ("outcome" in message) {
+      appendText(runningEntry, `\n${message.outcome}`, "muted");
+      directoryLabel.textContent = `${message.directory}>`;
+      runningEntry = null;
+      showRunning(false);
+      scrollToEnd();
+      prompt.focus();
+    }
+  });
+  socket.addEventListener("close", (event) => {
+    if (runningEntry) {
+      appendText(runningEntry, `\nThe connection to the console ended (${event.reason || "closed"}); reload the page.`, "failing");
+      runningEntry = null;
+    }
+    // From here the form posts, as without the script.
+    showRunning(false);
+  });
+}
+
 function startConsole() {
   const prompt = document.querySelector(".terminal input[name=command]");
   if (!prompt) return;
-  const transcript = document.querySelector(".transcript");
+  const terminal = prompt.closest(".terminal");
+  const transcript = terminal.querySelector(".transcript");
   transcript.scrollTop = transcript.scrollHeight;
   const commands = Array.from(transcript.querySelectorAll("[data-command]"), (entry) => entry.dataset.command);
-  recallOnArrowKeys(prompt, createCommandHistory(commands));
+  const history = createCommandHistory(commands);
+  recallOnArrowKeys(prompt, history);
+  if (terminal.dataset.socketUrl && "WebSocket" in window) streamCommands(terminal, prompt, history);
   showRunningWhileSubmitting(prompt.form, prompt);
 }
 
