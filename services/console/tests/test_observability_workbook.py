@@ -99,3 +99,16 @@ def test_cost_per_app_merges_the_app_shares_with_the_cluster_cost_of_the_day():
         assert '["share"] * ["cluster_cost"]' in cost_column["newItemData"][0]["criteriaContext"]["resultVal"]
     assert 'cost_date = toint(format_datetime(usage_day, "yyyyMMdd"))' in shares_query
     assert steps["cluster-cost-per-day"]["content"]["queryType"] == 12
+
+
+def test_the_instances_chart_shows_zero_for_bins_without_a_running_pod():
+    workbook = json.loads(render(TEMPLATE.read_text()))
+    usage_tab = next(item for item in workbook["items"] if item["name"] == "usage-tab")
+    instances_step = next(step for step in usage_tab["content"]["items"] if step["name"] == "instances")
+
+    query = instances_step["content"]["query"]
+
+    assert "make-series instances = dcount(Name) default = 0 on TimeGenerated" in query
+    assert "from {TimeRange:start} to {TimeRange:end} step 5m" in query
+    assert "summarize" not in query
+    assert instances_step["content"]["timeContextFromParameter"] == "TimeRange"

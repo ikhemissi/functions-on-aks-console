@@ -175,7 +175,7 @@ Give developers the *Functions console reader* role on their namespaces (`<clust
 ## Versions and preview notes
 
 - Narrowing the console's custom-resource permission to KEDA's objects uses ABAC conditions on AKS role assignments, in preview on 2026-12-10 ([Microsoft Entra ID authorization for the Kubernetes API](https://learn.microsoft.com/en-us/azure/aks/entra-id-authorization)); the sample does not use them yet.
-- Opening the workbook on a given app from a link: Azure Monitor's documentation describes no parameters in a workbook's portal link (checked 2026-12-18), so the workbook opens on the first app of the first namespace and the user picks the app ([V30](docs/verification.md)).
+- Opening the workbook on a given app from a link: the console's link passes the namespace and app through the portal's `NotebookParams` input, which Microsoft Learn did not document on 2026-12-19 and which a [Workbooks team answer](https://stackoverflow.com/questions/69456152/how-to-pass-workbook-parameters-in-the-url-to-an-azure-monitor-workbook) describes; if the portal stops taking it, the workbook opens on its first app and the user picks one ([V34](docs/verification.md), [D54](docs/DECISIONS.md)).
 - The test subscription did not offer `Standard_D2s_v5` for AKS in `francecentral`; the default node size is `Standard_D2as_v7` (`AKS_NODE_VM_SIZE`) ([V6](docs/verification.md)).
 
 ## Clean up
