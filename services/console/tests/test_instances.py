@@ -142,3 +142,63 @@ def test_a_command_that_ignores_the_interrupt_is_killed_after_the_grace_period(m
 
     assert result.is_stopped and result.exit_code is None
     assert follower.signals == ["INT", "KILL"]
+
+
+class BrokenAfterInterrupt(FakeCommandConnection):
+    """A command whose exec connection the path dropped while it was silent: reading it fails once it is signalled."""
+
+    def __init__(self):
+        super().__init__([], [], exit_code=0, keeps_running=True, ignores_interrupt=True)
+        self.is_interrupted = False
+
+    def signal(self, signal_name: str) -> None:
+        self.is_interrupted = True
+        super().signal(signal_name)
+
+    def update(self, timeout: float) -> None:
+        if self.is_interrupted:
+            raise ConnectionResetError("the exec's socket was dropped")
+        super().update(timeout)
+
+
+class Socket:
+    def __init__(self):
+        self.pings = 0
+
+    def ping(self) -> None:
+        self.pings += 1
+
+
+def test_a_connection_lost_during_the_stop_at_the_limit_still_kills_the_command_and_reports_the_limit(monkeypatch):
+    monkeypatch.setattr(instances_module, "STOP_GRACE_SECONDS", 0.01)
+    connection = BrokenAfterInterrupt()
+    follower = RecordingFollower(connection)
+
+    result = follow_command(
+        connection, ExecLimits(timeout_seconds=0.05, max_output_bytes=1_000), follower.as_follower()
+    )
+
+    assert result.is_timed_out and not result.is_connection_lost
+    assert follower.signals == ["INT", "KILL"]
+
+
+def test_a_connection_lost_while_the_command_runs_ends_it_as_lost():
+    connection = FakeCommandConnection([], [], exit_code=0, keeps_running=True)
+    connection.update = lambda timeout: (_ for _ in ()).throw(ConnectionResetError("dropped"))
+    follower = RecordingFollower(connection)
+
+    result = follow_command(connection, GENEROUS_LIMITS, follower.as_follower())
+
+    assert result.is_connection_lost and result.exit_code is None
+    assert follower.signals == []
+
+
+def test_a_silent_command_has_its_exec_connection_pinged(monkeypatch):
+    monkeypatch.setattr(instances_module, "KEEPALIVE_SECONDS", 0.02)
+    connection = FakeCommandConnection([], [], exit_code=0, keeps_running=True)
+    connection.sock = Socket()
+    follower = RecordingFollower(connection)
+
+    follow_command(connection, ExecLimits(timeout_seconds=0.2, max_output_bytes=1_000), follower.as_follower())
+
+    assert connection.sock.pings >= 2

@@ -27,6 +27,16 @@ TEMPLATES_DIR = Path(__file__).parent / "templates"
 STATIC_DIR = Path(__file__).parent / "static"
 
 
+class RevalidatedStaticFiles(StaticFiles):
+    """The console's own assets, which the browser checks again (ETag, 304) before each use: without the header it
+    kept a stylesheet from before a deploy and showed the new page with the old look (2026-12-21)."""
+
+    def file_response(self, *args, **kwargs):
+        response = super().file_response(*args, **kwargs)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 def create_app(
     settings: Settings,
     identity: IdentityProvider,
@@ -44,7 +54,7 @@ def create_app(
     app.state.sessions = SessionStore(lifetime=timedelta(hours=settings.session_hours))
     app.state.templates = Jinja2Templates(directory=TEMPLATES_DIR)
     app.state.templates.env.globals["cluster_name"] = settings.cluster_name
-    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+    app.mount("/static", RevalidatedStaticFiles(directory=STATIC_DIR), name="static")
     app.include_router(auth.router)
     app.include_router(change_routes.router)
     app.include_router(debug_routes.router)

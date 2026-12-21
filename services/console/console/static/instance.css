@@ -35,6 +35,9 @@
 .terminal .prompt { margin: 0; flex-wrap: nowrap; }
 .terminal .prompt label { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
 .terminal .prompt code { color: var(--terminal-prompt); white-space: nowrap; }
+/* A running command (D56): a red Stop and the time since it started, so a long command reads as running, not stuck. */
+.terminal .prompt button.stop { background: #b3261e; color: #fff; }
+.terminal .prompt .elapsed { color: var(--terminal-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .terminal .prompt input[name="command"] { flex: 1; min-width: 0; background: transparent; color: inherit; border: 0; border-bottom: 1px solid var(--terminal-muted); border-radius: 0; font-family: var(--md-mono); }
 
 /* Log stream: toolbar, then one line per element so that lines can be hidden and searched. */

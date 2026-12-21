@@ -163,4 +163,5 @@ def test_the_instance_script_and_stylesheet_are_served_by_the_console(client):
         response = client.get(asset)
 
         assert response.status_code == 200
+        assert response.headers["cache-control"] == "no-cache"
         assert "http://" not in response.text and "https://" not in response.text

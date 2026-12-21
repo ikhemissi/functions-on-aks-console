@@ -140,14 +140,26 @@ function streamCommands(terminal, prompt, history) {
   const runButton = form.querySelector("button[type=submit]");
   const stopButton = form.querySelector("button.stop");
   const directoryLabel = form.querySelector("code");
+  const elapsed = form.querySelector(".elapsed");
   const socketScheme = location.protocol === "https:" ? "wss:" : "ws:";
   const socket = new WebSocket(`${socketScheme}//${location.host}${terminal.dataset.socketUrl}`);
   let runningEntry = null;
+  let elapsedTimer = null;
 
+  const showElapsed = (startedAt) => {
+    const seconds = Math.floor((Date.now() - startedAt) / 1000);
+    elapsed.textContent = `Running ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  };
   const showRunning = (isRunning) => {
     prompt.readOnly = isRunning;
     runButton.hidden = isRunning;
     stopButton.hidden = !isRunning;
+    elapsed.hidden = !isRunning;
+    clearInterval(elapsedTimer);
+    if (!isRunning) return;
+    const startedAt = Date.now();
+    showElapsed(startedAt);
+    elapsedTimer = setInterval(() => showElapsed(startedAt), 1000);
   };
   const scrollToEnd = () => { transcript.scrollTop = transcript.scrollHeight; };
   const askToStop = () => {

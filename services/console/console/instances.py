@@ -26,6 +26,9 @@ COMMAND_LIMITS = ExecLimits(timeout_seconds=30, max_output_bytes=1_000_000)
 DOWNLOAD_LIMITS = ExecLimits(timeout_seconds=300, max_output_bytes=140_000_000)
 # A command gets 2 seconds to end after SIGINT, then SIGKILL; after 2 more the console closes the connection (D3).
 STOP_GRACE_SECONDS = 2.0
+# A silent exec connection gets a WebSocket ping this often: an idle connection to the API server was dropped after
+# about 4 minutes on the cluster (V36), which left a 5-minute command unanswered [Inference: an idle timeout on the path].
+KEEPALIVE_SECONDS = 30.0
 STOPPED_ON_REQUEST = "request"
 STOPPED_AT_TIME_LIMIT = "time limit"
 STOPPED_AT_OUTPUT_LIMIT = "output limit"
@@ -46,6 +49,8 @@ class CommandResult:
     is_timed_out: bool = False
     is_truncated: bool = False
     is_stopped: bool = False
+    # The exec's connection broke before the command's end was read.
+    is_connection_lost: bool = False
 
     @property
     def is_success(self) -> bool:
@@ -168,6 +173,15 @@ class CommandStop:
         self.interrupted_at = now
         self.send_signal("INT")
 
+    def finish_without_connection(self) -> None:
+        """The connection broke during a stop: the SIGKILL still goes out after the grace period, so that the command
+        ends in the instance."""
+        if self.interrupted_at is None or self.killed_at is not None:
+            return
+        time.sleep(STOP_GRACE_SECONDS)
+        self.killed_at = time.monotonic()
+        self.send_signal("KILL")
+
     def has_given_up(self, now: float) -> bool:
         if self.interrupted_at is None:
             return False
@@ -185,6 +199,8 @@ def follow_command(connection, limits: ExecLimits, follower: CommandFollower) ->
     deadline = time.monotonic() + limits.timeout_seconds
     output = KeptOutput(limits.max_output_bytes, follower.on_output)
     stop = CommandStop(follower.send_signal)
+    keepalive = Keepalive(connection, time.monotonic())
+    is_connection_lost = False
     while connection.is_open():
         now = time.monotonic()
         if follower.is_stop_requested():
@@ -195,16 +211,47 @@ def follow_command(connection, limits: ExecLimits, follower: CommandFollower) ->
             stop.begin(STOPPED_AT_OUTPUT_LIMIT, now)
         if stop.has_given_up(now):
             break
-        connection.update(timeout=1)
-        output.add("stdout", connection.read_stdout(timeout=0))
-        output.add("stderr", connection.read_stderr(timeout=0))
-    output.add("stdout", connection.read_stdout(timeout=0))
-    output.add("stderr", connection.read_stderr(timeout=0))
+        try:
+            keepalive.ping_if_silent(now)
+            read_available(connection, output, keepalive)
+        except Exception:  # noqa: BLE001 - any failure of the exec's socket ends the command the same way
+            is_connection_lost = True
+            stop.finish_without_connection()
+            break
+    if not is_connection_lost:
+        read_available(connection, output, keepalive, timeout=0)
     return CommandResult(
         bytes(output.stdout),
         bytes(output.stderr),
-        exit_code=None if stop.reason or connection.is_open() else connection.returncode,
+        exit_code=None if stop.reason or is_connection_lost or connection.is_open() else connection.returncode,
         is_timed_out=stop.reason == STOPPED_AT_TIME_LIMIT,
         is_truncated=stop.reason == STOPPED_AT_OUTPUT_LIMIT,
         is_stopped=stop.reason == STOPPED_ON_REQUEST,
+        is_connection_lost=is_connection_lost and not stop.reason,
     )
+
+
+@dataclass
+class Keepalive:
+    """Pings the exec's WebSocket when it has been silent for KEEPALIVE_SECONDS, so that the path keeps it open."""
+
+    connection: object
+    heard_at: float
+
+    def ping_if_silent(self, now: float) -> None:
+        socket = getattr(self.connection, "sock", None)
+        if socket is None or now - self.heard_at < KEEPALIVE_SECONDS:
+            return
+        socket.ping()
+        self.heard_at = now
+
+
+def read_available(connection, output: KeptOutput, keepalive: Keepalive, timeout: float = 1) -> None:
+    if timeout:
+        connection.update(timeout=timeout)
+    stdout = connection.read_stdout(timeout=0)
+    stderr = connection.read_stderr(timeout=0)
+    if stdout or stderr:
+        keepalive.heard_at = time.monotonic()
+    output.add("stdout", stdout)
+    output.add("stderr", stderr)

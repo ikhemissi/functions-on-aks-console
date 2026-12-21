@@ -182,6 +182,8 @@ def outcome_of(result: CommandResult, limits: ExecLimits = COMMAND_LIMITS) -> st
         return f"Stopped after {duration_of(limits.timeout_seconds)}, the limit for a command."
     if result.is_truncated:
         return f"Stopped at {limits.max_output_bytes // 1_000_000} MB of output, the limit for a command."
+    if result.is_connection_lost:
+        return "The connection to the instance ended before the command did; it may still run (see Processes)."
     return f"Exit code {result.exit_code}"
 
 

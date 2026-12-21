@@ -5,6 +5,7 @@ log stream's checks (console.log_socket): a signed-in user, a console page's Ori
 import asyncio
 import codecs
 import json
+import logging
 import threading
 from dataclasses import dataclass
 
@@ -27,6 +28,8 @@ from console.sessions import COOKIE_NAME
 # 20 seconds without output keeps a quiet command (`sleep 90`) followed.
 HEARTBEAT_SECONDS = 20
 SESSION_ENDED = "Your session has ended; sign in again."
+COMMAND_FAILED = "The console could not follow this command (the error is in its log); reload the page."
+logger = logging.getLogger(__name__)
 PAGE_EXPIRED = "This page has expired; reload it and try again."
 
 
@@ -176,6 +179,12 @@ async def run_and_record(socket: ConsoleSocket, command: str, stop_requested: th
         return
     except SignInError:
         socket.outgoing.put_nowait(Closing(CLOSE_POLICY_VIOLATION, SESSION_ENDED))
+        return
+    except Exception:
+        # The task is kept until the page leaves, so an error here would otherwise never be seen: log it and end the
+        # command on the page.
+        logger.exception("Following a console command in %s/%s failed", socket.namespace, socket.pod_name)
+        socket.outgoing.put_nowait({"outcome": COMMAND_FAILED, "directory": console.directory})
         return
     entry = shell.record_result(console, command, run, now)
     socket.outgoing.put_nowait({"outcome": entry.outcome, "directory": console.directory})
