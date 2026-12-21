@@ -2,8 +2,8 @@
 
 ## 1. Commands that stream and stop (P003-C01-AC5, AC3)
 
-- [ ] 1.1 [cloud agent] `shell.py`: the command script in its own process group with its id on stderr behind a marker (design D2), the stop commands (D3), 5 minutes for a streamed command and 30 seconds for the post (D5); verify unit tests for the script, the marker taken out of the output, and the `setsid` fallback (exit code 127)
-- [ ] 1.2 [cloud agent] `instances.py`: an exec that yields stdout and stderr chunks as they come and its exit code, with the limits; the post path and the limit stop the process group (D3); verify tests with the fake API server's exec (chunks in order, limit reached, output cap)
+- [x] 1.1 [cloud agent] `shell.py`: the command script in its own process group with its id on stderr behind a marker (design D2), the stop commands (D3), 5 minutes for a streamed command and 30 seconds for the post (D5); verify unit tests for the script, the marker taken out of the output, and the `setsid` fallback (exit code 127)
+- [x] 1.2 [cloud agent] `instances.py`: an exec that yields stdout and stderr chunks as they come and its exit code, with the limits; the post path and the limit stop the process group (D3); verify tests with the fake API server's exec (chunks in order, limit reached, output cap)
 - [ ] 1.3 [cloud agent] `console_socket.py` and its route: `log_socket.py`'s checks (signed-in user, Origin, user's token), the change token in the command message, the worker thread and queue, a heartbeat after 20 s without output, a stop message, the entry recorded in the console state (D1, D4, D6); verify tests: refused without sign-in, from another Origin and without the debugger role; output streamed in order; stop sends `kill -INT` then `kill -KILL` as execs with the user's token; heartbeat; entry on reload
 
 ## 2. The page (P003-C01-AC5)

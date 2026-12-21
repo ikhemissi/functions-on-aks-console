@@ -15,8 +15,9 @@ SIGKILL_EXIT_CODE = 137
 
 
 class FakeCommandConnection:
-    """An exec connection with the Kubernetes client's interface: one chunk of each stream per update, then the exit
-    code; a command that keeps running ends only when a stop exec signals it."""
+    """Stands for the Kubernetes exec stream (the client's WSClient, as `console.instances.open_exec` returns it), with
+    its interface: one chunk of each stream per update, then the exit code; a command that keeps running ends only when
+    a stop exec signals it."""
 
     def __init__(self, stdout_chunks, stderr_chunks, exit_code, keeps_running=False, ignores_interrupt=False):
         self.stdout_chunks = list(stdout_chunks)

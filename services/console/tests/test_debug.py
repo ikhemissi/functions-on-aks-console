@@ -55,7 +55,7 @@ def test_a_debugger_runs_a_command_in_the_instance_as_themselves(client, api_ser
 
 def test_the_working_directory_is_kept_between_commands(client, api_server, instances):
     serve_orders_api(api_server)
-    instances.answer(console_command(APP_DIRECTORY, "cd /tmp && pwd"), stdout=b"/tmp\n")
+    instances.answer(console_command(APP_DIRECTORY, "cd /tmp"), stdout=b"/tmp\n")
     instances.answer(console_command("/tmp", "cat notes.txt"), stdout=b"hello\n")
     sign_in(client)
 
@@ -138,7 +138,7 @@ def test_a_command_stopped_at_the_time_limit_says_so_and_its_process_group_is_in
     assert "Stopped after 0.2 seconds, the limit for a command." in page.text
     stop = instances.calls[-1]
     assert stop.argv == ["/bin/sh", "-c", "kill -INT -4242"]
-    assert stop.authorization == f"******"
+    assert stop.authorization == f"Bearer {USER_AKS_TOKEN}"
 
 
 def test_an_image_without_setsid_runs_the_command_alone_and_says_so(client, api_server, instances):
@@ -161,7 +161,7 @@ def test_limits_are_described_in_seconds_or_minutes():
 
 def test_a_console_unused_for_ten_minutes_closes_and_says_so(client, api_server, instances, clock):
     serve_orders_api(api_server)
-    instances.answer(console_command(APP_DIRECTORY, "cd /tmp && pwd"), stdout=b"/tmp\n")
+    instances.answer(console_command(APP_DIRECTORY, "cd /tmp"), stdout=b"/tmp\n")
     sign_in(client)
     run_in_console(client, "cd /tmp")
 
