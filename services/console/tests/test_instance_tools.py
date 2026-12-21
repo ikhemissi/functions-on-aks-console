@@ -28,7 +28,7 @@ def tool_links(html: str, instance: str) -> list[tuple[str, str]]:
     return re.findall(r'<a href="([^"]+)">.*?</svg>([^<]+)</a>', menu)
 
 
-def test_each_instance_row_has_the_three_tools_linking_to_that_instance(client, api_server):
+def test_each_instance_menu_holds_the_environment_and_processes(client, api_server):
     serve_orders_api(api_server, *two_instances())
     sign_in(client)
 
@@ -37,11 +37,7 @@ def test_each_instance_row_has_the_three_tools_linking_to_that_instance(client, 
     for instance in ["orders-api-a", "orders-api-b"]:
         instance_url = f"{ORDERS_API}/instances/{instance}"
         assert f'popovertarget="tools-{instance}" aria-label="Tools of {instance}"' in page
-        assert tool_links(page, instance) == [
-            (f"{instance_url}/console", "Console"),
-            (f"{instance_url}/files", "Files"),
-            (f"{instance_url}/environment", "Environment &amp; processes"),
-        ]
+        assert tool_links(page, instance) == [(f"{instance_url}/environment", "Environment &amp; processes")]
 
 
 def test_each_instance_row_shows_its_console_and_files_without_opening_the_menu(client, api_server):

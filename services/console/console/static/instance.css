@@ -11,7 +11,8 @@
 
 /* Instances table: a menu button at the end of each row, its menu in the top layer (a popover, so the card's scrolling
    does not cut it); the script places it under its button. */
-.row-tools { width: 1%; text-align: right; padding: 4px 8px; white-space: nowrap; }
+.row-tools { width: 1%; padding: 4px 8px; }
+.row-tool-buttons { display: inline-flex; align-items: center; gap: 4px; }
 .icon-btn { display: inline-flex; align-items: center; width: 40px; height: 40px; padding: 0; justify-content: center; border-radius: 50%; background: transparent; color: var(--md-on-surface-variant); }
 .icon-btn:hover { background: var(--md-surface-container-high); }
 .menu[popover] { border: 0; padding: 8px 0; min-width: 220px; border-radius: var(--md-shape-s); background: var(--md-surface-container-high); color: var(--md-on-surface); box-shadow: var(--md-elev-3); }

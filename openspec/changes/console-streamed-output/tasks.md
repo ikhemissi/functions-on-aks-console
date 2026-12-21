@@ -18,5 +18,5 @@
 
 ## 4. On the cluster
 
-- [ ] 4.1 [Azure] Deploy the console; on an instance of each sample app, `command -v setsid`; the scenarios "Output as it comes", "Silent command" (`sleep 90`) and "Ctrl+C on tail -f" with the processes page; record in verification with the measured delay of the first line
-- [ ] 4.2 [Azure] "Long command" (`sleep 600` stopped at 5 minutes) and "Command that ignores SIGINT"; `AKSAudit` shows each command and each stop under the owner; record in verification; archive the change
+- [x] 4.1 [Azure] (V36; first-line delay not measured separately: the numbers came about 2 s apart) Deploy the console; on an instance of each sample app, `command -v setsid`; the scenarios "Output as it comes", "Silent command" (`sleep 90`) and "Ctrl+C on tail -f" with the processes page; record in verification with the measured delay of the first line
+- [ ] 4.2 [Azure] (V36: stops audited and SIGINT-ignored case confirmed; outcome at the 5-minute limit still to see on the page) "Long command" (`sleep 600` stopped at 5 minutes) and "Command that ignores SIGINT"; `AKSAudit` shows each command and each stop under the owner; record in verification; archive the change

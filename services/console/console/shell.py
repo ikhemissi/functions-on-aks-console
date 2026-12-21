@@ -25,6 +25,8 @@ POSTED_COMMAND_LIMITS = COMMAND_LIMITS
 # The record separator around the process id. The script writes it as the escape `\036` for printf: an exec argument
 # with a raw control character can fail in the instance.
 PROCESS_MARKER = b"\x1e"
+# What `setsid -w` writes when the console's stop killed its child; noise after a stop, so it is not shown.
+SETSID_CHILD_KILLED = re.compile(rb"setsid: child \d+ did not exit normally[^\n]*\n?")
 WRITE_PROCESS_ID = "printf '\\036%s\\036' \"$$\" >&2"
 # `setsid` puts the script in a session and process group of its own; a shell that cannot find it exits with 127.
 IN_OWN_PROCESS_GROUP = 'exec setsid -w /bin/sh -c "$1"'
@@ -137,6 +139,8 @@ class MarkedOutput:
         self.held = []
 
     def pass_on(self, stream_name: str, data: bytes) -> None:
+        if stream_name == "stderr" and self.is_process_group:
+            data = SETSID_CHILD_KILLED.sub(b"", data)
         if not data:
             return
         (self.stdout if stream_name == "stdout" else self.stderr).extend(data)

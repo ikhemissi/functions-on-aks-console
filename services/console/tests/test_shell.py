@@ -57,6 +57,18 @@ def test_the_marker_is_taken_out_of_the_output_and_names_the_process_group():
     assert result.stderr == b"warning\n"
 
 
+def test_setsids_note_about_its_killed_child_is_not_shown():
+    marked = shell.MarkedOutput(forward=None, is_process_group=True)
+    passed_on = collected_by(marked)
+
+    marked.add("stderr", MARKED_PROCESS_ID + b"partial line\n")
+    marked.add("stderr", b"setsid: child 3336 did not exit normally: No such file or directory\n")
+    result = marked.finish(CommandResult(stdout=b"", stderr=b"", exit_code=None, is_stopped=True))
+
+    assert passed_on == [("stderr", b"partial line\n")]
+    assert result.stderr == b"partial line\n"
+
+
 def test_a_marker_without_digits_gives_no_process_to_stop():
     marked = shell.MarkedOutput(forward=None, is_process_group=True)
     collected_by(marked)
