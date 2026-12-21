@@ -27,6 +27,9 @@
       <td>{% if instance.restart_count %}<a href="{{ instance_url }}/previous-logs" title="Last lines before the latest restart">{{ instance.restart_count }}</a>{% else %}0{% endif %}</td>
       <td class="muted">{{ instance.node }}</td>
       <td class="row-tools">
+        {# The two tools used most, visible on the row (D55); the menu keeps every tool. #}
+        <a class="icon-btn" href="{{ instance_url }}/console" aria-label="Console of {{ instance.name }}" title="Console"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#terminal"></use></svg></a>
+        <a class="icon-btn" href="{{ instance_url }}/files" aria-label="Files of {{ instance.name }}" title="Files"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#folder"></use></svg></a>
         <button type="button" class="icon-btn" popovertarget="tools-{{ instance.name }}" aria-label="Tools of {{ instance.name }}" title="Tools of this instance"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#more_vert"></use></svg></button>
         <div class="menu" id="tools-{{ instance.name }}" popover>
           <a href="{{ instance_url }}/console"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#terminal"></use></svg>Console</a>

@@ -44,6 +44,18 @@ def test_each_instance_row_has_the_three_tools_linking_to_that_instance(client, 
         ]
 
 
+def test_each_instance_row_shows_its_console_and_files_without_opening_the_menu(client, api_server):
+    serve_orders_api(api_server, *two_instances())
+    sign_in(client)
+
+    page = client.get(ORDERS_API).text
+
+    for instance in ["orders-api-a", "orders-api-b"]:
+        instance_url = f"{ORDERS_API}/instances/{instance}"
+        assert f'<a class="icon-btn" href="{instance_url}/console" aria-label="Console of {instance}"' in page
+        assert f'<a class="icon-btn" href="{instance_url}/files" aria-label="Files of {instance}"' in page
+
+
 def test_an_instance_age_is_relative_with_its_utc_start_on_hover(client, api_server):
     started = pod("orders", "orders-api", "orders-api-a", age=timedelta(minutes=38, seconds=20))
     serve_orders_api(api_server, started)
