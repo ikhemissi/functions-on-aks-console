@@ -12,9 +12,9 @@
 
 ## 3. Documents
 
-- [ ] 3.1 [cloud agent] PRD-003 capabilities: P003-C01-AC3 (5 minutes, 30 seconds without JavaScript) and new AC5 (output as it comes, Stop and Ctrl+C); verify `openspec validate --all --strict`
-- [ ] 3.2 [cloud agent] README (the console's limits and Stop), runbook step 12 (`tail -f` then Ctrl+C instead of `sleep 60`); verify the README states only what V-lines show or says "expected"
-- [ ] 3.3 [cloud agent] `docs/DECISIONS.md`: D52 (streamed console, stop as its own exec) and D53 (5 minutes streamed, 30 seconds posted; supersedes D39's command limit); verify the lines exist and D39 is not rewritten
+- [x] 3.1 [cloud agent] PRD-003 capabilities: P003-C01-AC3 (5 minutes, 30 seconds without JavaScript) and new AC5 (output as it comes, Stop and Ctrl+C); verify `openspec validate --all --strict`
+- [x] 3.2 [cloud agent] README (the console's limits and Stop), runbook step 12 (`tail -f` then Ctrl+C instead of `sleep 60`); verify the README states only what V-lines show or says "expected"
+- [x] 3.3 [cloud agent] `docs/DECISIONS.md`: D52 (streamed console, stop as its own exec) and D53 (5 minutes streamed, 30 seconds posted; supersedes D39's command limit); verify the lines exist and D39 is not rewritten
 
 ## 4. On the cluster
 
