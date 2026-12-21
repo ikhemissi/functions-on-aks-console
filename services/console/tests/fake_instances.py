@@ -70,6 +70,7 @@ class FakeInstances:
         self.calls: list[ExecCall] = []
         self.is_exec_refused = False
         self.is_setsid_missing = False
+        self.is_interrupt_ignored = False
         self.running: list[FakeCommandConnection] = []
 
     def answer(self, argv: list[str], stdout: bytes = b"", stderr: bytes = b"", exit_code: int = 0) -> None:
@@ -104,7 +105,11 @@ class FakeInstances:
         stdout_chunks = [chunk for chunk in result.stdout.split(b"\n") if chunk]
         stdout_chunks = [chunk + b"\n" for chunk in stdout_chunks]
         connection = FakeCommandConnection(
-            stdout_chunks, [marker, result.stderr], result.exit_code, keeps_running=result.is_timed_out
+            stdout_chunks,
+            [marker, result.stderr],
+            result.exit_code,
+            keeps_running=result.is_timed_out,
+            ignores_interrupt=self.is_interrupt_ignored,
         )
         self.running.append(connection)
         return connection

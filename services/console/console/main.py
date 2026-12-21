@@ -13,6 +13,7 @@ from console import auth, change_routes, debug_routes, instance_list
 from console.apps import list_function_apps, read_function_app
 from console.change_requests import change_token_of
 from console.cluster import AppNotFoundError, NoAccessError
+from console.console_socket import serve_instance_console
 from console.identity import IdentityProvider, MsalIdentityProvider, SignInError
 from console.instances import open_exec as open_kubernetes_exec
 from console.instances import run_in_instance as run_with_kubernetes_exec
@@ -100,6 +101,10 @@ def create_app(
     @app.websocket("/apps/{namespace}/{name}/logs")
     async def log_stream(websocket: WebSocket, namespace: str, name: str) -> None:
         await serve_app_logs(websocket, namespace, name)
+
+    @app.websocket("/apps/{namespace}/{name}/instances/{instance}/console/socket")
+    async def console_socket(websocket: WebSocket, namespace: str, name: str, instance: str) -> None:
+        await serve_instance_console(websocket, namespace, name, instance)
 
     @app.get("/apps/{namespace}/{name}/instances/{instance}/previous-logs", response_class=HTMLResponse)
     def previous_log_page(
