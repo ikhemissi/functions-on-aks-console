@@ -61,10 +61,6 @@
             "typeSettings": {
               "showDefault": false
             },
-            "timeContextFromParameter": "TimeRange",
-            "timeContext": {
-              "durationMs": 86400000
-            },
             "queryType": 0,
             "resourceType": "microsoft.operationalinsights/workspaces",
             "crossComponentResources": [
@@ -81,10 +77,6 @@
             "query": ${jsonencode(queries["parameter-apps"])},
             "typeSettings": {
               "showDefault": false
-            },
-            "timeContextFromParameter": "TimeRange",
-            "timeContext": {
-              "durationMs": 86400000
             },
             "queryType": 0,
             "resourceType": "microsoft.operationalinsights/workspaces",

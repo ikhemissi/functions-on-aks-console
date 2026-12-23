@@ -1,7 +1,9 @@
 // The namespaces Container Insights collects (the app namespaces, design D2), for the Namespace parameter. The first
 // namespace is selected by default (the dropdown's value, label and selected columns).
 KubePodInventory
-| where TimeGenerated {TimeRange}
+// A fixed window, not the TimeRange parameter: re-run on a time change, this list re-applied its first-row
+// default over the app the console's link chose (V40).
+| where TimeGenerated > ago(30d)
 | where Namespace != "kube-system"
 | distinct Namespace
 | order by Namespace asc

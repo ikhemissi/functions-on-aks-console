@@ -112,3 +112,14 @@ def test_the_instances_chart_shows_zero_for_bins_without_a_running_pod():
     assert "from {TimeRange:start} to {TimeRange:end} step 5m" in query
     assert "summarize" not in query
     assert instances_step["content"]["timeContextFromParameter"] == "TimeRange"
+
+
+def test_the_namespace_and_app_lists_do_not_follow_the_time_range():
+    workbook = json.loads(render(TEMPLATE.read_text()))
+    parameters = next(item for item in workbook["items"] if item["name"] == "parameters")["content"]["parameters"]
+    lists = {parameter["name"]: parameter for parameter in parameters if parameter["name"] in ("Namespace", "App")}
+
+    for parameter in lists.values():
+        assert "timeContextFromParameter" not in parameter
+        assert "{TimeRange}" not in parameter["query"]
+        assert "ago(30d)" in parameter["query"]

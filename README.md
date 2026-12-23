@@ -29,11 +29,13 @@ Each claim is checked on the sample's cluster: see [verification](docs/verificat
 
 The scenario is fictional: Tailwind Traders runs `orders-api` (HTTP), `invoice-worker` (Storage queue, scaled by KEDA to zero) and `nightly-report` (timer) on one cluster.
 
-| The app list | An app's page | An instance's console |
-|---|---|---|
-| [![The app list: three apps with their status, trigger, namespace, instances and image tag; a summary above with 3 apps, 2 instances running, 0 failing.](docs/images/console-app-list.png)](docs/images/console-app-list.png) | [![The page of orders-api: status, image tag, Logs, History, Usage, errors and cost, and Restart in the header; the Overview tab with its function create_order (HTTP POST /api/orders), its scaling and its instance.](docs/images/console-app-page.png)](docs/images/console-app-page.png) | [![The console of an orders-api instance after ls -la and python --version, each with its output and exit code, and the prompt for the next command.](docs/images/console-instance-console.png)](docs/images/console-instance-console.png) |
+| The app list | An app's page |
+|---|---|
+| [![The app list: three apps with their status, trigger, namespace, instances and image tag; a summary above with 3 apps, 2 instances running, 0 failing.](docs/images/console-app-list.png)](docs/images/console-app-list.png) | [![The page of orders-api: status, image tag, Logs, History, Usage, errors and cost, and Restart in the header; the Overview tab with its function create_order (HTTP POST /api/orders), its scaling, and its instance with Console, Files and a menu at the end of the row.](docs/images/console-app-page.png)](docs/images/console-app-page.png) |
+| **An instance's console** | **An instance's files** |
+| [![The console of an orders-api instance while sleep 30 runs: a red Stop button and "Running 0:01" next to the prompt.](docs/images/console-instance-console.png)](docs/images/console-instance-console.png) | [![The files of an orders-api instance in /home/site/wwwroot, with their sizes and modification times, each one a download link.](docs/images/console-instance-files.png)](docs/images/console-instance-files.png) |
 
-Screenshots taken on the sample's cluster on 2026-12-19, the signed-in user replaced by a fictional one; they predate the Console and Files buttons on each instance row and the streamed console's Stop button ([D55](docs/DECISIONS.md), [D56](docs/DECISIONS.md)).
+Screenshots taken on the sample's cluster on 2026-12-23, the signed-in user replaced by a fictional one.
 
 ## How it works
 

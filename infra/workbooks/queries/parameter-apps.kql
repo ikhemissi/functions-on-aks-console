@@ -2,7 +2,9 @@
 // Deployment and a hash, so the app's name is the ReplicaSet's name without its last part. The first app is selected
 // by default (the dropdown's value, label and selected columns): the portal link cannot carry the app (design D5).
 KubePodInventory
-| where TimeGenerated {TimeRange}
+// A fixed window, not the TimeRange parameter: re-run on a time change, this list re-applied its first-row
+// default over the app the console's link chose (V40).
+| where TimeGenerated > ago(30d)
 | where Namespace == '{Namespace}' and ControllerKind == "ReplicaSet"
 | extend app = extract(@"^(.+)-[a-z0-9]+$", 1, ControllerName)
 | where isnotempty(app)
