@@ -30,4 +30,4 @@
 - [x] 5.5 [Azure] (V39, 4 full days, D57) After 7 days: Cost tab; apps plus shared equal Cost Management's cluster cost within 10 % (P004-C03-AC1)
 - [x] 5.6a Link fixed with the portal's `NotebookParams` input (D54, V34); verify `terraform validate`, the owner opens `orders-api` and `nightly-report` from the console
 - [x] 5.6b Zero instances in the Running instances chart (#22): provisioned and checked in the portal (V35, V38)
-- [ ] 5.6 [Azure] From `orders-api` in the console, open the workbook (D5); walkthrough of the PRD-004 demo with the owner; README (capabilities, roles to read the workbook, cost), runbook (M4 steps), verification
+- [x] 5.6 [Azure] (V40) From `orders-api` in the console, open the workbook (D5); walkthrough of the PRD-004 demo with the owner; README (capabilities, roles to read the workbook, cost), runbook (M4 steps), verification

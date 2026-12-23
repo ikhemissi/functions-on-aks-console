@@ -28,9 +28,12 @@ A step-by-step script to show the sample, written so that someone else can run i
 | 9 | `invoice-worker`: maximum 20, Save scaling | The page shows maximum 20 | KEDA applies it at once; the app's next deployment brings back its manifest's limits |
 | 10 | `orders-api`: add `ORDERS_DISCOUNT_PERCENT=5` under *Settings set in the console*, Save and restart; then on the jumpbox `azd deploy orders-api` | The setting in the settings table, still there after the deploy | Settings set here live in a ConfigMap the console owns, so the pipeline's deploy keeps them |
 | 11 | `orders-api`: History; then the private window, signed in as the test reader, `orders-api` | The deploy, the settings change and the restart as their own revisions; for the reader, the same buttons disabled | Each change is a revision; what you may change follows your role on the namespace, and the cluster's audit log shows each change under the person's name |
-| 12 | `orders-api` → an instance's ⋮ menu → Console: `ls /home/site/wwwroot`, then `for i in 1 2 3 4 5; do date; sleep 2; done`, then `tail -f /dev/null` and Ctrl+C | The app's files; the dates one by one as they come; `tail` stopped at once | Kudu's CMD console, as you: each command, and each stop, is one call in the cluster's audit log under your name |
+| 12 | `orders-api` → the Console button on an instance's row: `ls /home/site/wwwroot`, then `for i in 1 2 3 4 5; do date; sleep 2; done`, then `tail -f /dev/null` and Ctrl+C | The app's files; the dates one by one as they come; `tail` stopped at once | Kudu's CMD console, as you: each command, and each stop, is one call in the cluster's audit log under your name |
 | 13 | Files → `host.json` (download); Environment; Processes | The file; the runtime variables, secret ones masked; the processes refreshing | Browse and download only: an instance's files are replaced at its next restart |
 | 14 | The private window, as the test reader: `orders-api` → Console | "…need the Functions console debugger role on this namespace" | A shell reaches every secret of the instance, so it has its own role, separate from restarts and settings |
+| 15 | `orders-api` → "Usage, errors and cost"; Usage tab, then `invoice-worker` | The workbook opens on `orders` / `orders-api`; executions and p50/p95 per function per hour; `invoice-worker`'s running instances step up from 0 when orders arrive | Usage comes from the apps' own telemetry, sent with their identities, no key; the console only links to it |
+| 16 | Errors tab | Failures grouped by message; restarts with their reason | The questions after an incident, answered per app |
+| 17 | Cost tab, time range "Last 7 days" | Cost per app per day and "shared", adding up to the cluster's cost | Each app's share of the cluster by the CPU and memory it requests, no paid add-on; a Cost Management "too many requests" error goes away with a refresh |
 
 ## If something fails
 
@@ -39,4 +42,5 @@ A step-by-step script to show the sample, written so that someone else can run i
 - **The page stops answering:** the session may have ended (the reaper removes Bastion at its time): `infra/scripts/bastion-up.sh 2`, then `keep-console-open.sh` again.
 - **The log page of `invoice-worker` says no instance is running:** it is scaled to zero; step 3's orders start instances, and the page switches to streaming by itself.
 - **The session ended:** `infra/scripts/bastion-up.sh 2` starts a new one, or `infra/scripts/bastion-extend.sh 1` moves the end of the current one.
+- **The Cost tab says "Too many requests":** Cost Management limits how often it answers; refresh after a minute.
 - **No instance appears in step 4:** check the ScaledObject with `kubectl -n invoices describe scaledobject invoice-worker` (its `Ready` condition and events).

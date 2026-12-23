@@ -27,5 +27,5 @@ Start from [TEMPLATE.md](TEMPLATE.md) and [TEMPLATE-capabilities.md](TEMPLATE-ca
 | [PRD-001](PRD-001-see.md) | M1 See | delivered |
 | [PRD-002](PRD-002-manage.md) | M2 Manage | delivered |
 | [PRD-003](PRD-003-debug.md) | M3 Debug | delivered |
-| [PRD-004](PRD-004-observe.md) | M4 Observe | planned |
+| [PRD-004](PRD-004-observe.md) | M4 Observe | delivered |
 | [PRD-005](PRD-005-design.md) | M5 Design | delivered |

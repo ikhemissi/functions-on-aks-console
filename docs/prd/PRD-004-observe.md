@@ -1,6 +1,6 @@
 # PRD-004 — Observe: usage, errors and cost per app
 
-**Status:** planned · **Capabilities:** [PRD-004-observe-capabilities.md](PRD-004-observe-capabilities.md)
+**Status:** delivered (2026-12-23) · **Capabilities:** [PRD-004-observe-capabilities.md](PRD-004-observe-capabilities.md)
 
 ## Goal
 
@@ -22,9 +22,9 @@ M1 delivered; monitoring of the cluster and the apps in place (the sample's moni
 
 | # | Capability | Change | Status |
 |---|---|---|---|
-| 1 | P004-C01 — Usage per app | `m4-observe-function-apps` | planned |
-| 2 | P004-C02 — Errors per app | `m4-observe-function-apps` | planned |
-| 3 | P004-C03 — Cost per app | `m4-observe-function-apps` | planned |
+| 1 | P004-C01 — Usage per app | `m4-observe-function-apps` | delivered |
+| 2 | P004-C02 — Errors per app | `m4-observe-function-apps` | delivered |
+| 3 | P004-C03 — Cost per app | `m4-observe-function-apps` | delivered |
 
 ## Demo
 
