@@ -12,7 +12,7 @@
 
 </div>
 
-> **Status:** milestones 1 (See, 2026-12-11), 2 (Manage: restart, scale, edit settings, history, 2026-12-16), 3 (Debug: console, files, environment, processes, 2026-12-17) and 5 (Design: a Material 3-inspired console, each app's functions and triggers, 2026-12-19) delivered and checked on the private cluster, and the instance console streams its output with Stop and Ctrl+C since 2026-12-21 ([verification](docs/verification.md)). Milestone 4 (Observe) is deployed and mostly checked: telemetry without keys, errors per app, a day of usage per function and the workbook opened on the app ([V28](docs/verification.md), [V29](docs/verification.md), [V32](docs/verification.md), [V34](docs/verification.md)); the cost per app needs a week of data, checked from 2026-12-25 ([PRD-004](docs/prd/PRD-004-observe.md)).
+> **Status (2026-12-23):** milestones 1 See, 2 Manage, 3 Debug and 5 Design are delivered and checked on the private cluster; since 2026-12-21 the instance console streams its output and stops a command with Stop or Ctrl+C ([V37](docs/verification.md)). Milestone 4 Observe is deployed and checked except one view: telemetry without keys, errors per app, a day of usage per function and the workbook opened on the app are checked ([V28](docs/verification.md), [V29](docs/verification.md), [V32](docs/verification.md), [V34](docs/verification.md), [V38](docs/verification.md)); the cost per app needs a week of data and is checked from 2026-12-25 ([PRD-004](docs/prd/PRD-004-observe.md)).
 
 ![A developer's browser signs in with Microsoft Entra ID and reaches the console through an Azure Bastion tunnel, opened per session, and the console's internal address; nothing in the virtual network takes inbound traffic from the internet. The console, a Kudu-style web app in the private AKS cluster with no rights of its own, exchanges the user's token on their behalf with Entra ID, using its service account's federated token (no secret), and calls the private API server as the user, where three Azure RBAC custom roles (reader, operator, debugger) decide whether the user reads, restarts, scales, changes settings or opens a shell in the Function apps orders-api (HTTP), invoice-worker (Storage queue) and nightly-report (timer). The apps send their telemetry to Azure Monitor with Entra authentication through their workload identities; Container Insights records their instances and restarts; a workbook shows usage, errors and cost per app. Azure Monitor keeps public ingestion with Entra authentication only.](docs/overview.svg)
 
@@ -39,7 +39,7 @@ The scenario is fictional: Tailwind Traders runs `orders-api` (HTTP), `invoice-w
 |---|---|---|
 | [![The app list: three apps with their status, trigger, namespace, instances and image tag; a summary above with 3 apps, 2 instances running, 0 failing.](docs/images/console-app-list.png)](docs/images/console-app-list.png) | [![The page of orders-api: status, image tag, Logs, History, Usage, errors and cost, and Restart in the header; the Overview tab with its function create_order (HTTP POST /api/orders), its scaling and its instance.](docs/images/console-app-page.png)](docs/images/console-app-page.png) | [![The console of an orders-api instance after ls -la and python --version, each with its output and exit code, and the prompt for the next command.](docs/images/console-instance-console.png)](docs/images/console-instance-console.png) |
 
-Screenshots taken on the sample's cluster on 2026-12-19, the signed-in user replaced by a fictional one.
+Screenshots taken on the sample's cluster on 2026-12-19, the signed-in user replaced by a fictional one; they predate the Console and Files buttons on each instance row and the streamed console's Stop button ([D55](docs/DECISIONS.md), [D56](docs/DECISIONS.md)).
 
 ## How it works
 
@@ -123,7 +123,7 @@ Set with `azd env set <name> <value>` before `azd provision`; each one is a vari
 |---|---|---|
 | What it records | Every call to the API server, reads (get, list, watch) included | Only calls that change something (create, update, patch, delete, exec) |
 | The console's calls it shows | All of them: every page, log stream and settings read, under the person's name | Only changes: restarts, scaling, edits and shells (milestones 2 and 3); the read-only pages of milestone 1 leave no trace |
-| Volume and cost | Higher: most records come from the cluster's own components (controllers, kubelets, KEDA, add-ons), around the clock, whether or not anyone uses the console. Measured on the idle sample: about 1.2 GB a day, about $100 a month at the francecentral list price ([V15](docs/verification.md)) | Lower, and the option Microsoft recommends for cost (not measured yet) |
+| Volume and cost | Higher: most records come from the cluster's own components (controllers, kubelets, KEDA, add-ons), around the clock, whether or not anyone uses the console. Measured on the idle sample: 1.37 GB a day, about $114 a month at the francecentral list price ([V33](docs/verification.md)) | Lower, and the option Microsoft recommends for cost (not measured yet) |
 | When to choose it | When you must answer "who looked at this app's settings or logs" | When auditing changes is enough |
 
 Either way, the cost runs while the cluster runs and the setting is on, not while the console is used: it is a setting of the cluster, not of the console. Change it with `azd env set AKS_AUDIT_LOG_CATEGORY kube-audit-admin`, then `azd provision --preview` and `azd provision`.
@@ -145,11 +145,12 @@ Give developers the *Functions console reader* role on their namespaces (`<clust
 - **Restarts replace instances in place.** The sample apps roll out with `maxSurge: 0, maxUnavailable: 1`: on the small sample cluster an extra instance had no room (CPU requested at 94–99 %), and a restart waited 4 minutes for it; restart with two instances so that one keeps serving ([D35](docs/DECISIONS.md), [V21](docs/verification.md)).
 - **Observability in a workbook, not in the console.** The Kubernetes API holds no history, so usage, errors and cost need a monitoring backend anyway; the console keeps its rights (the AKS API only) and links to the workbook ([D45](docs/DECISIONS.md)). Cost per app is the cluster's cost split by each app's requested CPU and memory, without the AKS cost analysis add-on and its Standard tier ([D44](docs/DECISIONS.md)).
 - **A console without a build step.** Its look is Material 3-inspired CSS, icons vendored as SVG and a little vanilla JavaScript; forms still post without JavaScript, so the change guard is unchanged ([D48](docs/DECISIONS.md)).
+- **Each console command, and each stop, is one call as the user.** A command runs in its own process group and streams its output to the page; Stop, Ctrl+C or the 5-minute limit send an interrupt, then a kill, as separate execs, so the command ends in the instance and the audit log shows who stopped it ([D52](docs/DECISIONS.md), [D53](docs/DECISIONS.md), [V36](docs/verification.md)).
 - **KEDA objects need a broad permission.** Azure has no data action per custom resource kind, so the console's roles read custom resources in their scope; an ABAC condition on the assignment can narrow them (in preview) ([D7](docs/DECISIONS.md), [V5](docs/verification.md)).
 
 ## Tech stack
 
-| Technology | Role | Version (2026-12-10) |
+| Technology | Role | Version (checked 2026-12-23) |
 |---|---|---|
 | Azure Kubernetes Service, private cluster, Azure CNI Overlay | Runs the console and the Function apps | 1.36.6, Free tier |
 | KEDA, AKS managed add-on | Scales `invoice-worker` on its queue | add-on version of AKS 1.36 |
@@ -157,7 +158,7 @@ Give developers the *Functions console reader* role on their namespaces (`<clust
 | Azure Monitor: Log Analytics, Application Insights, Container Insights, workbooks | Telemetry, audit log, instances and the usage, errors and cost workbook | — |
 | Python, FastAPI, MSAL, Kubernetes client | The console | 3.13, 0.166, 1.39, 37.0 |
 | Azure Bastion Standard, Flex Consumption (.NET 10) | Operator access on demand, the session reaper | — |
-| Terraform, azurerm, azd | Infrastructure | 1.15.8, 4.81, 1.40 |
+| Terraform, azurerm, azd | Infrastructure | 1.15.8, 4.81, 1.40–1.41 |
 
 ## Documentation
 
