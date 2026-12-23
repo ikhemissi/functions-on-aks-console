@@ -2,6 +2,7 @@
 // namespace is selected by default (the dropdown's value, label and selected columns).
 KubePodInventory
 | where TimeGenerated {TimeRange}
+| where Namespace != "kube-system"
 | distinct Namespace
 | order by Namespace asc
 | project value = Namespace, label = Namespace, selected = row_number() == 1

@@ -6,7 +6,8 @@
 let sample_interval = 5m;
 let app_pods = KubePodInventory
     | where TimeGenerated {TimeRange}
-    | where ControllerKind == "ReplicaSet"
+    // Container Insights' own agent (ama-logs-rs) reports itself from kube-system: it is shared, not an app (V39).
+    | where ControllerKind == "ReplicaSet" and Namespace != "kube-system"
     | extend app = extract(@"^(.+)-[a-z0-9]+$", 1, ControllerName), PodUid = tostring(PodUid)
     | distinct PodUid, app;
 let node_capacity = Perf

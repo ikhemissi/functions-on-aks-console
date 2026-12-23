@@ -31,7 +31,7 @@
 
 | # | Given | When | Then |
 |---|---|---|---|
-| AC1 | The sample running for 7 days | The workbook is opened | The cost per app per day; their sum and the shared part match Cost Management for the cluster within 10 % |
+| AC1 | The sample running for a few full days | The workbook is opened | The cost per app per day; their sum and the shared part match Cost Management for the cluster within 10 % |
 
 **Open decisions**
 

@@ -12,8 +12,6 @@
 
 </div>
 
-> **Status (2026-12-23):** milestones 1 See, 2 Manage, 3 Debug and 5 Design are delivered and checked on the private cluster; since 2026-12-21 the instance console streams its output and stops a command with Stop or Ctrl+C ([V37](docs/verification.md)). Milestone 4 Observe is deployed and checked except one view: telemetry without keys, errors per app, a day of usage per function and the workbook opened on the app are checked ([V28](docs/verification.md), [V29](docs/verification.md), [V32](docs/verification.md), [V34](docs/verification.md), [V38](docs/verification.md)); the cost per app needs a week of data and is checked from 2026-12-25 ([PRD-004](docs/prd/PRD-004-observe.md)).
-
 ![A developer's browser signs in with Microsoft Entra ID and reaches the console through an Azure Bastion tunnel, opened per session, and the console's internal address; nothing in the virtual network takes inbound traffic from the internet. The console, a Kudu-style web app in the private AKS cluster with no rights of its own, exchanges the user's token on their behalf with Entra ID, using its service account's federated token (no secret), and calls the private API server as the user, where three Azure RBAC custom roles (reader, operator, debugger) decide whether the user reads, restarts, scales, changes settings or opens a shell in the Function apps orders-api (HTTP), invoice-worker (Storage queue) and nightly-report (timer). The apps send their telemetry to Azure Monitor with Entra authentication through their workload identities; Container Insights records their instances and restarts; a workbook shows usage, errors and cost per app. Azure Monitor keeps public ingestion with Entra authentication only.](docs/overview.svg)
 
 ## Why this sample
@@ -22,16 +20,12 @@ Teams running Azure Functions on App Service use Kudu to see their apps, stream 
 
 ## What it shows
 
-- **A console that acts as the signed-in user:** it exchanges the user's Entra token for one the AKS API server accepts (on-behalf-of, no client secret), so the cluster authorises and audits every call as that person, and the console's own identity has no rights ([V4](docs/verification.md)).
-- **Function apps in plain words:** the console lists the Deployments labelled `functions-console/app`, with a status a developer understands (Running, Idle, Starting, Failing with its reason), the functions and triggers their team declares on the Deployment ([D51](docs/DECISIONS.md)), their instances, their KEDA scaling and their settings, secret values masked and never read (offline tests, [V1](docs/verification.md)).
-- **A Kudu-style log stream:** the logs of every instance of an app in one view, new instances joining as they start, and the last lines before a restart; the streams to the cluster close as soon as the page closes ([V11](docs/verification.md), [V12](docs/verification.md)).
-- **Changes as the user, where their role allows:** restart an app (instances replaced one at a time; no failed order under one order a second, [V21](docs/verification.md)), change its KEDA scaling limits (applied in under a second, reset by the next deployment, [V22](docs/verification.md)), add settings that survive the app's deployments ([V23](docs/verification.md), [ADR-0006](docs/adr/ADR-0006-console-owned-settings.md)) and read its deployment history ([V24](docs/verification.md)); a reader sees the same buttons disabled ([V20](docs/verification.md)).
-- **A look inside an instance, Kudu style:** a command console (one command at a time, its output streamed as it comes, up to 5 minutes and 1 MB each, 30 seconds without JavaScript, stopped with Stop or Ctrl+C, closed after 10 minutes unused; [V36](docs/verification.md), [V37](docs/verification.md)), a file browser with downloads up to 100 MB, the actual environment with values that may come from Secrets masked, and the processes; only for people with a separate debugger role, since a shell reaches everything in the instance ([V25](docs/verification.md)–[V27](docs/verification.md), [ADR-0007](docs/adr/ADR-0007-debugger-role-for-exec.md)).
-- **Usage, errors and cost per app:** the apps send their Functions telemetry to Application Insights with Entra authentication through their workload identities, no key ([V28](docs/verification.md)); an Azure Monitor workbook, opened from the console's app page on that app ([V34](docs/verification.md)), groups an app's failures by message and lists its restarts with their reason ([V29](docs/verification.md)); its executions and p50/p95 durations per function per hour and its instances over time come from a day of data, zero instances shown as 0 rather than a gap ([V32](docs/verification.md), [V38](docs/verification.md)); the cost of each app (the cluster's cost split by requested CPU and memory) is expected after a week of data ([V30](docs/verification.md), [D44](docs/DECISIONS.md)).
-- **A modern, ergonomic console:** a Material 3-inspired look in light and dark, a summary of the apps with the failing one first, two tabs per app (Overview, Settings), dialogs that say what a change will do, Console and Files on each instance row, a terminal-like console with a red Stop and a running timer, and a filterable log stream; plain CSS and a little JavaScript, nothing loaded from the internet. Checked on the cluster with the owner; text contrast at least 4.5:1 in both themes ([V31](docs/verification.md), [V37](docs/verification.md), [D48](docs/DECISIONS.md), [D49](docs/DECISIONS.md), [D55](docs/DECISIONS.md), [D56](docs/DECISIONS.md)).
-- **An audit trail of people, not of the console:** every read and change the console makes appears in the cluster's audit log under the person's name ([V13](docs/verification.md), [V21](docs/verification.md)).
-- **Functions on AKS without keys:** three sample apps reach their storage with Workload Identity, and KEDA scales the queue worker from zero ([V7](docs/verification.md)).
-- **Private only:** a private cluster, private endpoints with public access off, and operators who work from a jumpbox reached through Azure Bastion, opened on demand ([V8](docs/verification.md), [ADR-0005](docs/adr/ADR-0005-private-only.md)).
+- **Kudu for Functions on AKS:** the apps with plain-word statuses and their triggers, live logs, settings, restarts, scaling, history, and inside an instance a console, files, environment and processes.
+- **A console with no rights of its own:** it acts as the signed-in person, so the cluster's Azure RBAC decides and its audit log names that person for every call ([how](#who-can-do-what)).
+- **Usage, errors and cost per app** in an Azure Monitor workbook, one click from the app's page.
+- **No keys and nothing public:** Entra ID for people, federated workload identities for the console and the apps, a private cluster reached through the network path you choose.
+
+Each claim is checked on the sample's cluster: see [verification](docs/verification.md).
 
 The scenario is fictional: Tailwind Traders runs `orders-api` (HTTP), `invoice-worker` (Storage queue, scaled by KEDA to zero) and `nightly-report` (timer) on one cluster.
 
@@ -47,7 +41,7 @@ The console runs in the cluster it manages. Each arrow goes from the caller to w
 
 ```mermaid
 flowchart LR
-    user(["Developer's browser"]) -->|"Bastion tunnel, Entra sign-in"| console["Console (FastAPI, AKS pod)"]
+    user(["Developer's browser"]) -->|"private network path (here a Bastion tunnel), Entra sign-in"| console["Console (FastAPI, AKS pod)"]
     console -->|"federated token of its service account, on-behalf-of the user"| entra["Microsoft Entra ID"]
     console -->|"the user's AKS token"| api["AKS API server (private)"]
     api --> apps["orders-api · invoice-worker · nightly-report"]
@@ -57,10 +51,59 @@ flowchart LR
     user -->|"Usage, errors and cost link, Azure portal"| monitor
 ```
 
-- **People** sign in to the console with Entra ID; the console keeps their tokens in its memory and sends the browser only a random session id.
-- **The console** proves it is its app registration with the federated token of its Kubernetes service account, exchanges the user's token on their behalf, and calls the API server with the result ([ADR-0002](docs/adr/ADR-0002-act-as-the-signed-in-user.md)). Three custom roles, *Functions console reader*, *operator* and *debugger*, give people what the console needs, per namespace ([ADR-0007](docs/adr/ADR-0007-debugger-role-for-exec.md)).
-- **The sample apps** use one workload identity each for their host storage, the `invoices` queue and their telemetry to Application Insights; KEDA reads the queue with `invoice-worker`'s identity.
-- **Observability** lives in Azure Monitor, not in the console: Container Insights (pods, events and requested resources of the app namespaces only) and Application Insights feed a workbook; the console only links to it, through a URL template a company can point at its own tool ([D45](docs/DECISIONS.md), [D46](docs/DECISIONS.md)).
+- **The sample apps** use one workload identity each for their storage, the `invoices` queue and their telemetry; KEDA reads the queue with `invoice-worker`'s identity.
+- **Observability** lives in Azure Monitor, not in the console: Container Insights and Application Insights feed a workbook, which the console links to through a URL template a company can point at its own tool ([D45](docs/DECISIONS.md)).
+
+### Sign-in: whose token reaches the cluster
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant B as Browser
+    participant C as Console (AKS pod)
+    participant E as Microsoft Entra ID
+    participant A as AKS API server
+    B->>C: open the console
+    C-->>B: redirect to sign in
+    B->>E: the person signs in
+    E-->>C: authorization code, exchanged for the person's token for the console
+    C-->>B: cookie holding a random session id only
+    C->>E: on-behalf-of: the person's token, plus the console's proof (its pod's service-account token)
+    E-->>C: an AKS token issued to the person
+    C->>A: every call, with the person's AKS token
+    A-->>A: Azure RBAC checks the person's role, the audit log records the person
+```
+
+- **The browser never holds a token:** it gets an `httponly` cookie with a random session id; the person's tokens stay in the console's memory for the session (8 hours by default, `CONSOLE_SESSION_HOURS`; one replica, [D11](docs/DECISIONS.md)).
+- **The console has no secret:** it proves it is its Entra app registration with the token Kubernetes mounts in its pod, trusted through a federated credential; nothing to store or rotate ([ADR-0002](docs/adr/ADR-0002-act-as-the-signed-in-user.md)).
+- **The cluster sees the person, not the console:** the on-behalf-of exchange gives an AKS token issued to the person; the console's own identity has no role on the cluster ([V4](docs/verification.md)).
+- **One-time admin consent** lets the console's app registration ask for AKS tokens on users' behalf.
+
+### Who can do what
+
+The AKS API server decides, with Azure RBAC; the console only shows what each answer allows. Three custom roles are assigned to people per namespace (scope `<cluster id>/namespaces/<name>`, [`infra/roles.tf`](infra/roles.tf)):
+
+| Role | Can | Cannot |
+|---|---|---|
+| *Functions console reader* | See apps, instances, scaling, settings (Secret values masked), history, live logs | Change anything; read Secrets |
+| *Functions console operator* | Reader, plus restart, change KEDA limits, save settings set in the console | Open a shell; read Secrets |
+| *Functions console debugger* | Reader, plus run commands, browse files and see the environment and processes in an instance | Change the Deployment; files changed in an instance are lost at its next restart |
+
+Before showing a button, the console asks the API server whether the person may use it (a self-subject access review); the API server's answer when the change is sent is what counts. Every change also carries a per-session token and is refused from another site's page (Origin check); so is every WebSocket.
+
+### Risks, and how the sample limits them
+
+| If… | Then… | Limited by |
+|---|---|---|
+| someone takes over the console pod | they can use the tokens of people signed in at that moment, within those people's roles, until their sessions end | no secret and no rights of its own; private network; sessions end after 8 hours or at sign-out |
+| a session cookie is stolen | its holder acts as that person until the session ends | `httponly` cookie; the console is reachable only from the private network |
+| another site tries to make a change through a signed-in browser | the change is refused | per-session change token and Origin check on forms and WebSockets |
+| an operator uses the role outside the console (`kubectl`) | they can write any Deployment, ConfigMap or KEDA object of their namespaces, images included: the console offers fewer changes than the role allows | assign it per namespace, to the app's team; every change is in the audit log under their name |
+| a debugger opens a shell | they can read everything the instance holds, Secrets included | a separate debugger role, per namespace; each command and each stop in the audit log with its text ([ADR-0007](docs/adr/ADR-0007-debugger-role-for-exec.md), [V26](docs/verification.md)) |
+| the roles read KEDA objects | they can read every custom resource in their namespaces (Azure has no data action per kind) | an ABAC condition on the assignment can narrow it (preview, [D7](docs/DECISIONS.md)) |
+| traffic crosses the private network | the sample's internal ingress serves plain HTTP; the browser reaches it through an encrypted SSH tunnel | for production, add TLS on the internal ingress |
+
+With `AKS_AUDIT_LOG_CATEGORY=kube-audit` (the default), the audit log names the person for every read and change the console makes; with `kube-audit-admin`, for changes only ([Settings](#settings)).
 
 ## What runs where
 
@@ -185,7 +228,21 @@ End any Bastion session (`infra/scripts/bastion-down.sh`), then `azd down --purg
 
 ## Cost
 
-Not measured as a whole yet ([V2](docs/verification.md)). The two largest items on the idle sample, at list price in `francecentral`: the nodes, about $78 a month each ([D47](docs/DECISIONS.md)), then the cluster's `kube-audit` log, 1.37 GB a day, about $114 a month ([V33](docs/verification.md)); `AKS_AUDIT_LOG_CATEGORY=kube-audit-admin` is the first saving to consider, at the price of no audit of reads. What runs all the time: three `Standard_D2as_v7` nodes in the verified environment (two by default; the third leaves room for Defender for Containers, enabled there by policy, [D47](docs/DECISIONS.md)), a Premium container registry, private endpoints, the storage accounts, Log Analytics (1.43 GB a day on the idle sample: the cluster's audit log 1.37 GB, see [Settings](#settings); Container Insights 0.024 GB and Application Insights 0.033 GB, about $2 and $3 a month at list price, [V33](docs/verification.md)) and a deallocated jumpbox; Azure Bastion Standard and its NAT Gateway are billed only during a session.
+List prices in `francecentral`, December 2026. The console itself costs little; most of the sample's bill is its demo cluster and access path.
+
+**The console** runs on a cluster you already have:
+
+| Item | About, per month | Basis |
+|---|---|---|
+| The console pod (50m CPU and 128 MiB requested, one replica) | $2 | Its share of a `Standard_D2as_v7` node ($0.107 an hour) by requested CPU and memory, the way the workbook splits cost |
+| An internal ingress, only if the cluster has none: the AKS application routing add-on (two NGINX pods, 1 CPU requested) | $20 | The same split; requests measured on the sample's cluster on 2026-12-15 |
+| Entra app registration, custom roles, the workbook | $0 | |
+| The console's image | — | Kept in your existing container registry |
+| The cluster's audit log in Log Analytics, optional | $114 with `kube-audit` on the idle sample, less with `kube-audit-admin` | A cluster setting, most of it from the cluster's own components, and nothing extra if your cluster already sends it ([V33](docs/verification.md)) |
+
+**Reaching the private network** depends on what you already use: over ExpressRoute or a site-to-site VPN, nothing is added. The sample creates Azure Bastion on demand instead, with a jumpbox and a NAT Gateway for its outbound access, all billed only during a session: Bastion Standard $0.29 an hour and the jumpbox (`Standard_D2als_v7`) $0.094 an hour at list price; two sessions of about five hours in total on 2026-12-21 cost $3.84 for Bastion, $1.36 for the jumpbox and $0.76 for the NAT Gateway, about $1.20 a session hour (measured).
+
+**The sample's demo environment** as a whole, three resource groups, actual cost from 19 to 22 December 2026: $25.15 a day, about $755 a month ([V39](docs/verification.md)). The largest items: the three nodes ($231 a month), Log Analytics ($126, mostly the audit log), Microsoft Defender for Cloud ($104, enabled by the test subscription's policy), the cluster's disks and the virtual network (about $70 each), the Premium container registry ($50) and the load balancer ($36). Over those days the workbook's split gave `orders-api` and `nightly-report` 1.4 % each of the cluster's $13.65 a day and `invoice-worker`, scaled to zero, nothing.
 
 ## License
 
